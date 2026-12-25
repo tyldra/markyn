@@ -7,7 +7,7 @@
 #   rust     format, Clippy and tests of the app around it
 #   app      build the app and check it in its real web view, light and dark, without a window
 #   native   the part of rust that differs between systems: Clippy and tests
-#   open     the part of app that does: every element, and saving
+#   open     the part of app that does: every element, saving, and on a Mac Quick Look
 #   scripts  shellcheck, the tests of ci-scope.sh, actionlint and zizmor
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -48,6 +48,10 @@ open() {
   trap 'rm -rf "$work"' EXIT
   printf '# Throwaway\n\nSome text.\n' >"$work/Throwaway.md"
   scripts/smoke.sh "$work/Throwaway.md" light
+  if [ "$(uname -s)" = Darwin ]; then
+    scripts/quicklook.sh --check demo/Everything.md "$work/preview.png"
+    scripts/quicklook.sh --check demo/Examples/Components.mdx "$work/preview.png"
+  fi
 }
 
 scripts() {

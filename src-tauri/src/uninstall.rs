@@ -133,7 +133,14 @@ fn remove(app: &AppHandle) -> Vec<String> {
             note(place, delete(place));
         }
     }
-    // The system writes some of them again while the app quits.
+    // The system writes some of them again while the app quits. It guards the folder it gives the
+    // Quick Look preview, which is empty, so whether that one goes is not reported.
+    let mut places = places;
+    if cfg!(target_os = "macos")
+        && let Some(home) = dirs::home_dir()
+    {
+        places.push(home.join(format!("Library/Containers/{identifier}.preview")));
+    }
     note(&plan.folder, delete_after_exit(&names, &places, installer));
     failures
 }

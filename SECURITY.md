@@ -17,7 +17,7 @@ targets, not guarantees. Please allow up to 90 days for a fix before publishing.
 A Markdown file is untrusted. It must not be able to:
 
 - run code: its HTML is cleaned with DOMPurify, and the content security policy blocks scripts;
-- read other files: it can load only images, video and audio;
+- read other files: it can load only images, video and audio, also in the Mac's Quick Look preview;
 - start programs: a link to anything but a web page, mail address or Markdown file only shows that
   file in its folder.
 

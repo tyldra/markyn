@@ -21,7 +21,7 @@ is_full() {
 # The page, and what the built app is checked with.
 is_page() {
   case $1 in
-    src/* | public/* | test/* | demo/* | examples/* | index.html | scripts/smoke.sh) return 0 ;;
+    src/* | public/* | test/* | demo/* | examples/* | *.html | scripts/smoke.sh) return 0 ;;
     package.json | bun.lock | bunfig.toml | biome.json | tsconfig.json | vite.config.ts) return 0 ;;
     .editorconfig | .gitignore) return 0 ;;
   esac
@@ -31,6 +31,8 @@ is_page() {
 is_rust() {
   case $1 in
     src-tauri/* | rust-toolchain.toml | src/commands.json | examples/* | package.json) return 0 ;;
+    # The Mac draws its Quick Look preview with these.
+    quicklook.html | src/quicklook.ts | scripts/quicklook.sh) return 0 ;;
   esac
   return 1
 }

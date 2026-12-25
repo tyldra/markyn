@@ -90,7 +90,7 @@ function browserHost(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [svelte(), browserHost()],
   clearScreen: false,
   server: {
@@ -99,5 +99,11 @@ export default defineConfig({
     strictPort: true,
     watch: { ignored: ["**/src-tauri/**"] },
   },
-  build: { target: ["safari18", "chrome120"], assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
-});
+  build: {
+    target: ["safari18", "chrome120"],
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 900,
+    // scripts/quicklook.sh builds the page of the Mac's preview with this mode.
+    ...(mode === "quicklook" ? { rollupOptions: { input: "quicklook.html" } } : {}),
+  },
+}));

@@ -66,6 +66,8 @@ bun run demo path/to/file.md
 - **Edit in place.** Type in table cells, tick boxes, and change the properties between `---` as
   text, dates and tags. Typing `/` on an empty line lists what you can insert.
 - **Holds a whole folder.** The sidebar lists its files, and `⌘⇧O` opens one by name.
+- **Space shows it in the Finder.** On a Mac, Quick Look shows a file as the same finished page, in
+  your theme.
 - **Images and pages.** Paste or drop an image and it is saved beside the document. Export a PDF
   or one HTML file with everything in it. With [Pandoc](https://pandoc.org) installed, also Word,
   OpenDocument, EPUB, LaTeX and more.
@@ -135,7 +137,7 @@ your documents and their pictures stay. This is everything Markyn adds:
 | What | macOS | Windows | Linux |
 | --- | --- | --- | --- |
 | Settings, shortcuts, recent files, themes, styles and icons | `~/Library/Application Support/Markyn` | `%APPDATA%\Markyn` | `~/.config/Markyn` |
-| What the system keeps for it | `com.tyldra.markyn` in `WebKit`, `Caches`, `HTTPStorages`, `Preferences` and `Saved Application State` of `~/Library` | `%LOCALAPPDATA%\com.tyldra.markyn` | `~/.local/share/com.tyldra.markyn` and `~/.cache/com.tyldra.markyn` |
+| What the system keeps for it | `com.tyldra.markyn` in `WebKit`, `Caches`, `HTTPStorages`, `Preferences` and `Saved Application State` of `~/Library`, and an empty `Containers/com.tyldra.markyn.preview` | `%LOCALAPPDATA%\com.tyldra.markyn` | `~/.local/share/com.tyldra.markyn` and `~/.cache/com.tyldra.markyn` |
 
 The settings folder goes to the Trash, so themes you made can be taken back. A copy run from source
 uses the name `markyn` for what the system keeps.
