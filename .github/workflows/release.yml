@@ -1,0 +1,572 @@
+# Builds, tests and publishes a release when a signed version tag is pushed:
+#
+#   git tag -s v1.0.0 -m "Markyn 1.0.0" && git push origin v1.0.0
+#
+# Run by hand (Actions > Release > Run workflow), it is a dry run: the same builds and tests for the
+# version in the source, and nothing is signed with a real key, attested or published.
+#
+#   verify     the tag, the notes and the credits
+#   build      what people download, on each system, from scratch, and an old version 0.0.1 for the
+#              update test (scripts/package.sh)
+#   mac        signs the Mac app and makes the disk image (scripts/package-mac.sh)
+#   try        lets the old version update itself to the new one, then installs, opens and removes
+#              the new one (scripts/e2e-test.sh). The pictures are kept with the run
+#   packages   installs, opens and removes the .deb and .rpm in containers (scripts/package-test.sh)
+#   cask       the Homebrew tap's own checks (scripts/check-cask.sh)
+#   attest     build provenance for every file, in a job that runs no project code
+#   publish    the GitHub release
+#   homebrew   a pull request in tyldra/homebrew-tools, which merges itself once its checks pass
+#   linux      asks tyldra/packages to rebuild its apt and dnf repositories
+#   feed       after the maintainer approves it: signs the downloads and lists them in latest.json on
+#              the feed branch, the moment installed copies are offered the version
+#
+# The last three can be run again on their own.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+# One release at a time, never cancelled halfway. Each dry run has a group of its own.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'release' || format('release-dry-run-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+env:
+  # The certificate every Mac version is signed with, so that macOS keeps the folder permissions
+  # people gave. Empty until it exists: a release then stops.
+  MAC_CERTIFICATE_SHA1: ""
+
+jobs:
+  verify:
+    name: Check the tag, notes and credits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # credits.sh reads who wrote each pull request
+      issues: read # and who reported the issues they fix
+      checks: read # the required ci check on the tagged commit
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The tag must be signed by a key GitHub knows, so it shows Verified:
+      # git tag -s, never -a.
+      - name: Check that the tag is signed
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          read -r type sha < <(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '"\(.object.type) \(.object.sha)"')
+          verified=false name='' commit=''
+          if [[ "$type" == tag ]]; then
+            read -r verified name commit < <(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq '"\(.verification.verified) \(.tag) \(.object.sha)"')
+          fi
+          if [[ "$verified" != true ]]; then
+            echo "::error::Tag $TAG is not signed. Sign release tags with git tag -s and check them with git tag -v before pushing."
+            exit 1
+          fi
+          # A tag moved after this run started must not release another commit.
+          if [[ "$name" != "$TAG" || "$commit" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag $TAG no longer points at $GITHUB_SHA, the commit this run builds. Start a new run from the tag."
+            exit 1
+          fi
+
+      - name: Check the version and its notes
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(./scripts/version.sh)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT" != push ]]; then
+            ./scripts/release-notes.sh "$version" --draft
+            exit 0
+          fi
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::Tag $TAG does not match the version in the source, $version."
+            exit 1
+          fi
+          ./scripts/release-notes.sh "$version"
+          # Without them, installed copies could never update themselves.
+          if [[ -z "$(jq -r .plugins.updater.pubkey src-tauri/tauri.conf.json)" ]]; then
+            echo "::error::src-tauri/tauri.conf.json has no key to check updates with."
+            exit 1
+          fi
+          if [[ -z "$MAC_CERTIFICATE_SHA1" ]]; then
+            echo "::error::MAC_CERTIFICATE_SHA1 in release.yml is empty."
+            exit 1
+          fi
+
+      - name: Check the credits in CHANGELOG.md
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/credits.sh "$(./scripts/version.sh)"
+
+      # Only the merged release pull request is released, after CI passed on it.
+      - name: Check that the tag is a release commit on main that passed ci
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(./scripts/version.sh)
+          # main is the tagged commit or comes after it.
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status)
+          if [[ "$status" != identical && "$status" != ahead ]]; then
+            echo "::error::$GITHUB_SHA is not on main. Tag the merged release commit."
+            exit 1
+          fi
+          subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.commit.message | split("\n")[0]')
+          pattern='^chore: release ([0-9]+\.[0-9]+\.[0-9]+) \(#[0-9]+\)$'
+          if [[ ! "$subject" =~ $pattern || "${BASH_REMATCH[1]}" != "$version" ]]; then
+            echo "::error::The tagged commit is \"$subject\", not \"chore: release $version (#N)\". Tag the merged release pull request."
+            exit 1
+          fi
+          # The required check, as GitHub Actions reported it on this commit's push to main.
+          ci=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=ci&filter=latest" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions")][0] | if . == null then "missing" else (.conclusion // .status) end')
+          if [[ "$ci" != success ]]; then
+            echo "::error::The required ci check on $GITHUB_SHA is $ci, not success. Tag it once CI on main passes."
+            exit 1
+          fi
+
+  build:
+    name: Build on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Linux still supported, because programs built there also run on newer ones.
+        os: [macos-26, windows-2025, ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - name: Install the Linux web view
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev patchelf xdg-utils
+      - name: Install the second Mac target
+        if: runner.os == 'macOS'
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      # Without a cache: what is published comes only from this commit.
+      - name: Build
+        run: ./scripts/package.sh "$RUNNER_TEMP/dist" --old "$RUNNER_TEMP/old"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # The Mac app becomes a download only once the mac job has signed it.
+          name: ${{ runner.os == 'macOS' && 'unsigned' || format('dist-{0}', matrix.os) }}
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: old-${{ matrix.os }}
+          path: ${{ runner.temp }}/old/
+          if-no-files-found: error
+          retention-days: 7
+
+  mac:
+    name: Sign the Mac app
+    needs: [verify, build]
+    runs-on: macos-26
+    timeout-minutes: 15
+    # Only version tags can read the certificate. A dry run signs without one.
+    environment: ${{ github.event_name == 'push' && 'release' || '' }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/unsigned
+      - name: Sign the app and make the disk image
+        env:
+          EVENT: ${{ github.event_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          CERTIFICATE: ${{ secrets.MAC_SIGNING_CERTIFICATE }}
+          PASSWORD: ${{ secrets.MAC_SIGNING_PASSWORD }}
+        run: |
+          archive="$RUNNER_TEMP/unsigned/markyn-$VERSION-macos.app.tar.gz"
+          if [[ "$EVENT" != push ]]; then
+            ./scripts/package-mac.sh "$archive" "$RUNNER_TEMP/dist"
+            exit 0
+          fi
+          if [[ -z "$CERTIFICATE" ]]; then
+            echo "::error::The certificate's secrets are missing."
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          keychain_password=$(openssl rand -base64 24)
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          printf '%s' "$CERTIFICATE" | base64 -D > "$RUNNER_TEMP/release.p12"
+          security import "$RUNNER_TEMP/release.p12" -f pkcs12 -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/release.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
+          # Made by ourselves, so find-identity -v would not list it.
+          sha1=$(security find-identity -p codesigning "$keychain" | awk '/[0-9A-F]{40}/ && !found { print $2; found = 1 }')
+          if [[ "$sha1" != "$MAC_CERTIFICATE_SHA1" ]]; then
+            echo "::error::The certificate is '$sha1', not $MAC_CERTIFICATE_SHA1."
+            exit 1
+          fi
+          ./scripts/package-mac.sh "$archive" "$RUNNER_TEMP/dist" "$sha1" "$keychain"
+          security delete-keychain "$keychain"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-macos-26
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  try:
+    name: Try it on ${{ matrix.os }}
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, built: macos-26 }
+          - { os: macos-15-intel, built: macos-26 }
+          - { os: windows-2025, built: windows-2025 }
+          - { os: ubuntu-24.04, built: ubuntu-22.04 }
+          - { os: ubuntu-24.04-arm, built: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-${{ matrix.built }}
+          path: ${{ runner.temp }}/dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: old-${{ matrix.built }}
+          path: ${{ runner.temp }}/old
+      - name: Install a display nobody sees
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes xvfb imagemagick dbus-x11
+      - name: Try it
+        run: |
+          try=(./scripts/e2e-test.sh "$RUNNER_TEMP/dist" "$RUNNER_TEMP/old" "$RUNNER_TEMP/pictures")
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run --auto-servernum --server-args='-screen 0 1440x900x24' dbus-run-session -- "${try[@]}"
+          else
+            "${try[@]}"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: ${{ runner.temp }}/pictures/
+          retention-days: 7
+
+  packages:
+    name: Install the packages on ${{ matrix.os }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, built: ubuntu-22.04 }
+          - { os: ubuntu-24.04-arm, built: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-${{ matrix.built }}
+          path: ${{ runner.temp }}/dist
+      - name: Install, open and remove them
+        run: |
+          failed=0
+          for image in ubuntu:22.04 ubuntu:24.04 ubuntu:26.04 debian:12 debian:13; do
+            ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.deb "$image" || { echo "::error::The .deb failed on $image"; failed=1; }
+          done
+          for image in fedora:43 fedora:44; do
+            ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.rpm "$image" || { echo "::error::The .rpm failed on $image"; failed=1; }
+          done
+          exit "$failed"
+
+  cask:
+    name: Check the cask
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        with:
+          token: ${{ github.token }}
+      - run: ./scripts/check-cask.sh
+
+  attest:
+    name: Attest build provenance
+    needs: [verify, build, mac, try, packages, cask]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write # sign provenance through OIDC
+      attestations: write # store it as a GitHub attestation
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/dist/*
+
+  publish:
+    name: Publish the release
+    needs: [verify, attest]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub release
+      attestations: read # read the provenance back
+    outputs:
+      dmg: ${{ steps.files.outputs.dmg }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/dist
+      - name: Check that every download is there
+        id: files
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/dist"
+          expected=(macos.app.tar.gz macos.dmg windows-x86_64-setup.exe)
+          for arch in x86_64 aarch64; do expected+=("linux-$arch.AppImage" "linux-$arch.deb" "linux-$arch.rpm"); done
+          diff <(printf "markyn-$VERSION-%s\n" "${expected[@]}" | LC_ALL=C sort) <(find . -type f | sed 's|^./||' | LC_ALL=C sort)
+          for file in markyn-*; do sha256sum "$file" > "$file.sha256"; done
+          echo "dmg=$(cut -d ' ' -f 1 "markyn-$VERSION-macos.dmg.sha256")" >> "$GITHUB_OUTPUT"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          ./scripts/release-notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Markyn $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/dist/*
+      - name: Read it back
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published"
+          cd "$RUNNER_TEMP/published"
+          sha256sum --check --strict ./*.sha256
+          for file in *; do
+            cmp "$file" "$RUNNER_TEMP/dist/$file"
+            [[ "$file" == *.sha256 ]] || gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref "refs/tags/$TAG" > /dev/null
+          done
+
+  homebrew:
+    name: Update the Homebrew tap
+    needs: [verify, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get a token for the tap
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
+          owner: tyldra
+          repositories: homebrew-tools
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tyldra/homebrew-tools
+          token: ${{ steps.token.outputs.token }}
+          path: tap
+          # The push below needs them, and nothing in this job uploads the folder.
+          persist-credentials: true # zizmor: ignore[artipacked]
+      - name: Open a pull request with the new cask
+        working-directory: tap
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          SHA256: ${{ needs.publish.outputs.dmg }}
+          BOT: ${{ steps.token.outputs.app-slug }}[bot]
+        run: |
+          branch="markyn-$VERSION"
+          title="feat(markyn): update to $VERSION"
+          git switch -c "$branch"
+          mkdir -p Casks
+          ../scripts/cask.sh "$VERSION" "$SHA256" > Casks/markyn.rb
+          git add Casks/markyn.rb
+          if git diff --cached --quiet; then
+            echo "The tap already has Markyn $VERSION."
+            exit 0
+          fi
+          user_id=$(gh api "/users/$BOT" --jq .id)
+          git config user.name "$BOT"
+          git config user.email "$user_id+$BOT@users.noreply.github.com"
+          git commit -q -m "$title"
+          # Replaces the branch only as it is now, for when this job runs again.
+          lease=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          git push --force-with-lease="$branch:$lease" origin "$branch"
+          cat > "$RUNNER_TEMP/body.md" <<BODY
+          \`Casks/markyn.rb\` at $VERSION, from the [v$VERSION release](https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION).
+
+          The release workflow installed, opened and removed this disk image on Apple silicon and Intel. It merges by itself when CI passes.
+          BODY
+          url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [[ -z "$url" ]]; then
+            url=$(gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md")
+          fi
+          gh pr merge "$url" --auto --squash --subject "$title (#${url##*/})" --body ""
+          echo "Pull request: $url"
+
+  linux:
+    name: Update the Linux package repositories
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: release
+    permissions: {}
+    steps:
+      - name: Get a token for the repositories
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
+          owner: tyldra
+          repositories: packages
+          # A repository_dispatch event needs write access to the repository's contents.
+          permission-contents: write
+      - name: Ask tyldra/packages to publish the release
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh api repos/tyldra/packages/dispatches -f event_type=release \
+            -f "client_payload[repository]=$GITHUB_REPOSITORY" -f "client_payload[tag]=$TAG"
+
+  feed:
+    name: Offer it to installed copies
+    needs: [verify, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Only version tags can read the signing key, and each run waits for the maintainer.
+    environment: feed
+    permissions:
+      contents: write # push latest.json to the feed branch
+      attestations: read # check each file's provenance before signing it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: feed
+          path: feed
+          persist-credentials: true # zizmor: ignore[artipacked] the last step pushes with them
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: source/package.json
+          no-cache: true
+      - run: bun install --frozen-lockfile
+        working-directory: source
+      - name: Download the release and check where it came from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/dist" \
+            --pattern '*.app.tar.gz' --pattern '*.exe' --pattern '*.AppImage'
+          for file in "$RUNNER_TEMP"/dist/*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref "refs/tags/$TAG"
+          done
+      - name: Sign the downloads
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.UPDATE_SIGNING_PASSWORD }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          source/scripts/update-feed.sh "$RUNNER_TEMP/dist" "$VERSION" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" > "$RUNNER_TEMP/latest.json"
+      - name: Publish the list
+        working-directory: feed
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          cp "$RUNNER_TEMP/latest.json" latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -q -m "feed: offer $VERSION"
+          git push origin HEAD:feed

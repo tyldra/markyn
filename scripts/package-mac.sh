@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Signs the Mac app and makes its two downloads: the disk image, and the archive that updates it.
+#
+# Usage: scripts/package-mac.sh <app.tar.gz> <folder> [identity] [keychain]
+#
+# The identity is a certificate's SHA-1. Without one the app is signed ad hoc.
+set -euo pipefail
+if [ $# -lt 2 ]; then
+  echo 'Usage: scripts/package-mac.sh <app.tar.gz> <folder> [identity] [keychain]' >&2
+  exit 2
+fi
+archive=$1 out=$2 identity=${3:--} keychain=${4:-}
+name=$(basename "$archive" .app.tar.gz)
+mkdir -p "$out"
+work=$(mktemp -d "${TMPDIR:-/tmp}/markyn-package.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+mkdir "$work/image"
+tar -xzf "$archive" -C "$work/image"
+app="$work/image/Markyn.app"
+codesign --force --sign "$identity" ${keychain:+--keychain "$keychain"} "$app"
+codesign --verify --strict "$app"
+COPYFILE_DISABLE=1 tar -czf "$out/$name.app.tar.gz" -C "$work/image" Markyn.app
+
+ln -s /Applications "$work/image/Applications"
+# The system's own scan of a new volume sometimes keeps it busy.
+for attempt in 1 2 3; do
+  if hdiutil create -quiet -volname Markyn -srcfolder "$work/image" -fs HFS+ -format UDZO -ov "$out/$name.dmg"; then
+    break
+  fi
+  [ "$attempt" -lt 3 ] || exit 1
+  sleep 5
+done
+hdiutil verify -quiet "$out/$name.dmg"
