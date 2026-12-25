@@ -29,6 +29,7 @@ export interface Settings {
   readonly remoteImages: boolean;
   /** Folders also show .txt files. */
   readonly textFiles: boolean;
+  readonly checkForUpdates: boolean;
   /** Where added pictures go, relative to the document. */
   readonly imageFolder: string;
 }
@@ -96,5 +97,6 @@ export const defaultSettings: Settings = {
   tabSize: 4,
   remoteImages: true,
   textFiles: false,
+  checkForUpdates: true,
   imageFolder: "assets",
 };

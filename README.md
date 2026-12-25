@@ -120,8 +120,9 @@ page updates; if you have unsaved changes, Markyn asks which version to keep.
 ## Privacy and safety
 
 There is no account or telemetry. The only thing Markyn loads from the web by itself is the images,
-video and audio a document links to, and one setting stops the images. **Check for Updates** asks
-GitHub for the newest version, only when you choose it, and installs nothing.
+video and audio a document links to, and one setting stops the images. Once a day it also asks GitHub
+for the newest version number. That sends nothing about you, installs nothing until you say so, and
+can be turned off in **Settings → About**.
 
 A document is untrusted: its HTML is cleaned, and it cannot run code or read your other files.
 [SECURITY.md](SECURITY.md) says what is protected and how to report a problem.

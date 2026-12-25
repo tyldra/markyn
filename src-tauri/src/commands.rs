@@ -14,6 +14,7 @@ use crate::customization::{Config, Customization};
 use crate::documents::{Documents, Opened, Place, Quitting, SaveResult};
 use crate::folders::{self, Entry, Folders};
 use crate::recent::{Item, Recent};
+use crate::updates::{self, Updates};
 use crate::watcher::Watcher;
 use crate::{convert, fonts, images, menu, protocol, uninstall, windows};
 
@@ -33,6 +34,7 @@ pub struct Start {
     /// The window was opened on a folder, so it starts with its files in view.
     folder: bool,
     version: String,
+    update: updates::State,
     smoke: bool,
 }
 
@@ -62,6 +64,7 @@ pub fn start(
         media_base: protocol::BASE,
         folder: folders.is_chosen(window.label()),
         version: window.app_handle().package_info().version.to_string(),
+        update: window.state::<Updates>().state(),
         smoke,
     })
 }
@@ -323,6 +326,27 @@ pub fn uninstall_plan(app: AppHandle) -> Result<uninstall::Plan> {
 pub fn uninstall(app: AppHandle, quitting: State<'_, Quitting>) {
     quitting.begin_uninstall();
     windows::close_all(&app);
+}
+
+/// The answer arrives as an event, in every window.
+#[tauri::command]
+pub async fn check_for_update(app: AppHandle) {
+    updates::check(&app, true).await;
+}
+
+#[tauri::command]
+pub async fn download_update(app: AppHandle) {
+    updates::download(&app).await;
+}
+
+#[tauri::command(async)]
+pub fn restart_to_update(app: AppHandle) {
+    updates::restart(&app);
+}
+
+#[tauri::command(async)]
+pub fn skip_update(updates: State<'_, Updates>, version: String) -> Result<()> {
+    updates.skip(version).map_err(explain)
 }
 
 #[tauri::command(async)]

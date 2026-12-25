@@ -52,6 +52,7 @@ struct Document {
 pub struct Quitting {
     on: AtomicBool,
     uninstall: AtomicBool,
+    restart: AtomicBool,
 }
 
 impl Quitting {
@@ -66,13 +67,19 @@ impl Quitting {
         self.on.store(true, Ordering::Relaxed);
     }
 
+    /// Quits to start again as the version that was downloaded.
+    pub fn begin_restart(&self) {
+        self.restart.store(true, Ordering::Relaxed);
+        self.on.store(true, Ordering::Relaxed);
+    }
+
     /// The user kept a window open.
     pub fn cancel(&self) {
         self.on.store(false, Ordering::Relaxed);
         self.uninstall.store(false, Ordering::Relaxed);
+        self.restart.store(false, Ordering::Relaxed);
     }
 
-    #[cfg(target_os = "macos")]
     pub fn is_on(&self) -> bool {
         self.on.load(Ordering::Relaxed)
     }
@@ -80,6 +87,10 @@ impl Quitting {
     /// True once, so nothing is removed twice.
     pub fn take_uninstall(&self) -> bool {
         self.uninstall.swap(false, Ordering::Relaxed)
+    }
+
+    pub fn take_restart(&self) -> bool {
+        self.restart.swap(false, Ordering::Relaxed)
     }
 }
 
@@ -118,6 +129,14 @@ impl Documents {
         self.lock()
             .get(window)
             .map(|document| document.path.clone())
+    }
+
+    /// Every file that is open.
+    pub fn paths(&self) -> Vec<PathBuf> {
+        self.lock()
+            .values()
+            .map(|document| document.path.clone())
+            .collect()
     }
 
     pub fn window_showing(&self, path: &Path) -> Option<String> {

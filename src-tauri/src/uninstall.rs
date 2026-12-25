@@ -2,26 +2,26 @@
 //!
 //! README.md lists the same places. Change both together.
 
+use std::env;
 use std::path::{Path, PathBuf};
-use std::{env, fs, io};
+use std::{fs, io};
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use crate::customization::Customization;
-use crate::recent;
+use crate::installation::{Installation, Kind};
+use crate::{recent, updates};
 
-/// How this copy got here, which decides who removes the program.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-#[serde(tag = "kind", content = "path", rename_all = "lowercase")]
-pub enum Program {
-    /// A Mac app or an AppImage, which is one thing to throw away.
-    App(PathBuf),
-    /// The uninstaller that the Windows installer left beside the program.
-    Installer(PathBuf),
-    /// Belongs to a package manager, or was built from source.
-    Other(PathBuf),
+/// Who removes the program.
+#[derive(Serialize)]
+struct Program {
+    /// "app" goes to the Trash, "installer" has its own uninstaller, "manager" is removed with a
+    /// command, and "other" stays.
+    kind: &'static str,
+    path: PathBuf,
+    command: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -31,31 +31,20 @@ pub struct Plan {
 }
 
 pub fn plan(app: &AppHandle) -> io::Result<Plan> {
+    let copy = Installation::find()?;
     Ok(Plan {
-        program: program(
-            &env::current_exe()?,
-            env::var_os("APPIMAGE").map(PathBuf::from),
-        ),
+        program: Program {
+            kind: match copy.kind {
+                Kind::App | Kind::AppImage => "app",
+                Kind::Installer => "installer",
+                Kind::Homebrew | Kind::Apt | Kind::Dnf => "manager",
+                Kind::Other => "other",
+            },
+            command: copy.uninstall_command(),
+            path: copy.path,
+        },
         folder: app.state::<Customization>().folder().to_owned(),
     })
-}
-
-fn program(executable: &Path, app_image: Option<PathBuf>) -> Program {
-    if cfg!(target_os = "macos") {
-        // Markyn.app/Contents/MacOS/markyn
-        let bundle = executable.ancestors().nth(3);
-        if let Some(bundle) = bundle.filter(|path| path.extension().is_some_and(|it| it == "app")) {
-            return Program::App(bundle.to_owned());
-        }
-    } else if cfg!(windows) {
-        let uninstaller = executable.with_file_name("uninstall.exe");
-        if uninstaller.is_file() {
-            return Program::Installer(uninstaller);
-        }
-    } else if let Some(path) = app_image.filter(|path| path.is_file()) {
-        return Program::App(path);
-    }
-    Program::Other(executable.to_owned())
 }
 
 /// What the system keeps for an app under its identifier, or for a copy that is not an installed
@@ -130,10 +119,12 @@ fn remove(app: &AppHandle) -> Vec<String> {
     let identifier = app.config().identifier.as_str();
     let mut names = vec![identifier];
     let mut installer = None;
-    match &plan.program {
-        Program::App(path) => note(path, trash(path)),
-        Program::Installer(path) => installer = Some(path.as_path()),
-        Program::Other(_) => names.push(env!("CARGO_PKG_NAME")),
+    let path = plan.program.path.as_path();
+    match plan.program.kind {
+        "app" => note(path, trash(path)),
+        "installer" => installer = Some(path),
+        "other" => names.push(env!("CARGO_PKG_NAME")),
+        _ => {}
     }
     let places = leftovers(&names);
     // Windows does not delete what a running program holds open.
@@ -177,6 +168,7 @@ fn remove_own_files(folder: &Path) -> io::Result<()> {
         "settings.json",
         "keymap.json",
         recent::FILE,
+        updates::FILE,
         "user.css",
         "themes",
         "icons",
@@ -264,18 +256,6 @@ if ($env:MARKYN_UNINSTALLER) { Start-Process -FilePath $env:MARKYN_UNINSTALLER }
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    #[cfg(target_os = "macos")]
-    fn only_an_app_is_thrown_away() {
-        let app = Path::new("/Applications/Markyn.app");
-        assert_eq!(
-            program(&app.join("Contents/MacOS/markyn"), None),
-            Program::App(app.to_owned())
-        );
-        let built = Path::new("/src/markyn/target/debug/markyn");
-        assert_eq!(program(built, None), Program::Other(built.to_owned()));
-    }
 
     #[test]
     fn a_folder_of_the_users_keeps_what_is_not_markyns() {

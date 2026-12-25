@@ -19,7 +19,7 @@ import { iconStyles } from "./icons";
 import { imageMarkdown, pictureName, picturesIn, tooLarge, webPictureIn } from "./images";
 import { commands, matches, parseKey, systemCommands } from "./keys";
 import { activeTable } from "./preview/table";
-import { Updates } from "./updates.svelte";
+import { describeUpdate, releasePage, type UpdateState } from "./updates";
 import { relativePath } from "./urls";
 
 export type Panel = "palette" | "files" | "recent" | "look" | "settings" | "rename" | null;
@@ -47,6 +47,8 @@ const drawnFormats: ReadonlySet<string> = new Set(["docx", "odt", "rtf", "epub"]
 export interface Notice {
   readonly text: string;
   readonly actions: readonly { readonly title: string; run(): void }[];
+  /** The button that only closes it; "Dismiss" unless named. */
+  readonly close?: string;
 }
 
 /** One window: its document, its editor and what the interface around it shows. */
@@ -69,7 +71,7 @@ export class Session {
   panel: Panel = $state(null);
   /** The page of the settings that is open, or opens next. */
   settingsSection: SettingsSection = $state("appearance");
-  readonly updates: Updates;
+  update: UpdateState = $state.raw({ kind: "idle" });
   notice: Notice | null = $state.raw(null);
   headings: readonly Heading[] = $state.raw([]);
   topPosition = $state(0);
@@ -104,7 +106,7 @@ export class Session {
     this.#start = start;
     this.mac = start.platform === "macos";
     this.version = start.version;
-    this.updates = new Updates(start.version);
+    this.update = start.update;
     this.config = start.config;
     this.document = start.document;
     document.documentElement.dataset.platform = start.platform;
@@ -172,6 +174,8 @@ export class Session {
     host.onCommand((id) => (this.recorder ? this.recorder(id) : this.run(id)));
     host.onConfig((config) => this.#configChanged(config));
     host.onFileChanged(() => this.#fileChanged());
+    host.onUpdate((state) => this.#updateChanged(state));
+    host.onUpdateFound(() => this.#tellUpdate());
     host.onCloseRequested(() => this.#report(this.#close(), "Could not close the window"));
     const opened = this.#start.folder ? this.#openReadme() : Promise.resolve();
     this.#report(opened, "Could not open the file");
@@ -287,7 +291,7 @@ export class Session {
       case "app.checkUpdates":
         this.settingsSection = "about";
         this.panel = "settings";
-        this.#report(this.updates.check(), "Could not check for updates");
+        this.#report(host.checkForUpdate(), "Could not check for updates");
         return;
       case "app.look":
         this.toggle("look");
@@ -359,6 +363,61 @@ export class Session {
   uninstall(): void {
     this.closePanel();
     this.#report(host.uninstall(), "Could not uninstall");
+  }
+
+  /** This window says when the download is done, unless the settings show it. */
+  #awaitsUpdate = false;
+
+  installUpdate(): void {
+    this.#awaitsUpdate = true;
+    this.#report(host.downloadUpdate(), "Could not download the new version");
+  }
+
+  restartToUpdate(): void {
+    this.closePanel();
+    this.#report(host.restartToUpdate(), "Could not restart");
+  }
+
+  #updateChanged(state: UpdateState): void {
+    this.update = state;
+    if (!this.#awaitsUpdate || (state.kind !== "ready" && state.kind !== "failed")) return;
+    this.#awaitsUpdate = false;
+    if (this.page === "settings") return;
+    const restart = { title: "Restart Now", run: () => this.restartToUpdate() };
+    const text = describeUpdate(state, true);
+    this.notice =
+      state.kind === "ready" ? { text, actions: [restart], close: "Later" } : { text, actions: [] };
+  }
+
+  #tellUpdate(): void {
+    const { update } = this;
+    if (update.kind !== "available") return;
+    const { version } = update;
+    const done = (then: () => void) => () => {
+      this.notice = null;
+      then();
+    };
+    this.notice = {
+      text: `Markyn ${version} is out.`,
+      actions: [
+        update.itself
+          ? { title: "Install", run: done(() => this.installUpdate()) }
+          : {
+              title: "How to Update",
+              run: () => {
+                this.notice = null;
+                this.settingsSection = "about";
+                this.panel = "settings";
+              },
+            },
+        { title: "What’s New", run: () => this.openLink(releasePage(version)) },
+        {
+          title: "Skip This Version",
+          run: done(() => this.#report(host.skipUpdate(version), "Could not skip the version")),
+        },
+      ],
+      close: "Later",
+    };
   }
 
   clearRecent(): void {

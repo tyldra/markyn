@@ -19,14 +19,30 @@
         "font-src": "'self' markyn: http://markyn.localhost",
         "img-src": "'self' https: data: markyn: http://markyn.localhost",
         "media-src": "https: markyn: http://markyn.localhost",
-        "connect-src": "'self' https://api.github.com ipc: http://ipc.localhost markyn: http://markyn.localhost"
+        "connect-src": "'self' ipc: http://ipc.localhost markyn: http://markyn.localhost"
       },
       "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://raw.githubusercontent.com/tyldra/markyn/feed/latest.json"],
+      "pubkey": "",
+      "requireSignedVersion": true,
+      "windows": { "installMode": "quiet" }
     }
   },
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "tyldra",
+    "homepage": "https://github.com/tyldra/markyn",
+    "license": "Apache-2.0",
+    "macOS": { "minimumSystemVersion": "15.0", "signingIdentity": "-" },
+    "linux": { "deb": { "section": "editors" } },
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

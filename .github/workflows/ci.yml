@@ -60,11 +60,14 @@ jobs:
       - run: ./scripts/check.sh scripts
 
   page:
-    name: Page
+    name: TypeScript and Svelte
     needs: changes
     if: needs.changes.outputs.page == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40
+    env:
+      # The Rust job opens the app too, so this one does it only when that job does not run.
+      OPEN_APP: ${{ needs.changes.outputs.rust != 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,8 +77,24 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: ./scripts/check.sh page
+      - name: Install the Linux web view and a display nobody sees
+        if: env.OPEN_APP == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev xvfb
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.OPEN_APP == 'true'
+        with:
+          workspaces: src-tauri
+          shared-key: app
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Open the app and check what it shows
+        if: env.OPEN_APP == 'true'
+        run: xvfb-run --auto-servernum dbus-run-session -- ./scripts/check.sh app
 
   rust:
+    # Some code compiles on one system only, and each shows the page in its own web view (WebKitGTK,
+    # WebKit or WebView2). Linux checks everything; the others only what can differ there.
     name: Rust on ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.rust == 'true'
@@ -84,9 +103,10 @@ jobs:
       matrix:
         include:
           - { name: Linux, os: ubuntu-24.04 }
+          - { name: macOS, os: macos-26 }
           - { name: Windows, os: windows-2025 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,52 +114,31 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - name: Install the Linux web view
+      - name: Install the Linux web view and a display nobody sees
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev xvfb
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
+          shared-key: app
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: bun install --frozen-lockfile
-      - shell: bash
-        run: ./scripts/check.sh rust
-
-  macos:
-    # The Mac also opens the built app and checks what its web view shows, so changes to the page
-    # run here too.
-    name: App on macOS
-    needs: changes
-    if: needs.changes.outputs.page == 'true' || needs.changes.outputs.rust == 'true'
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: src-tauri
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: bun install --frozen-lockfile
-      - name: Check
-        env:
-          RUST: ${{ needs.changes.outputs.rust }}
+      - name: Test, then open the app
+        shell: bash
         run: |
-          stages=(app)
-          if [ "$RUST" = true ]; then stages=(rust app); fi
-          ./scripts/check.sh "${stages[@]}"
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run --auto-servernum dbus-run-session -- ./scripts/check.sh rust app
+          else
+            ./scripts/check.sh native open
+          fi
 
   ci:
     # The one required check: every job passed, or was skipped because the change did not need it.
     name: ci
     if: always()
-    needs: [changes, scripts, page, rust, macos]
+    needs: [changes, scripts, page, rust]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

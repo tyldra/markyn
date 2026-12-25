@@ -3,6 +3,7 @@ import { onDestroy, untrack } from "svelte";
 import icon from "../../src-tauri/icons/128x128@2x.png";
 import type { Settings } from "../config";
 import type { Session, SettingsSection } from "../session.svelte";
+import { describeUpdate, releasePage } from "../updates";
 import { appearances, symbols } from "./choices";
 import Fonts from "./Fonts.svelte";
 import PageSliders from "./PageSliders.svelte";
@@ -32,7 +33,7 @@ const shapeSliders = [
   { key: "iconThickness", title: "Icon thickness", min: 50, max: 200, step: 10, unit: "%" },
 ] as const;
 const section = $derived(session.settingsSection);
-const newest = $derived(session.updates.state);
+const newest = $derived(session.update);
 /** The one in use now comes first, and stays there while others are tried. */
 const themeOrder = untrack(() => (session.dark ? [true, false] : [false, true]));
 onDestroy(() => {
@@ -203,32 +204,42 @@ function open(id: SettingsSection): void {
         <section>
           <h2>Updates</h2>
           <div class="actions">
-            {#if newest.kind === "available"}
-              <button type="button" class="action main" onclick={() => session.openLink(newest.url)}
-                >Get version {newest.version}</button
+            {#if newest.kind === "available" && newest.itself}
+              <button type="button" class="action main" onclick={() => session.installUpdate()}
+                >Install version {newest.version}</button
+              >
+            {:else if newest.kind === "ready"}
+              <button type="button" class="action main" onclick={() => session.restartToUpdate()}
+                >Restart now</button
               >
             {/if}
-            <button
-              type="button"
-              class="action"
-              disabled={newest.kind === "checking"}
-              onclick={() => session.run("app.checkUpdates")}
-              >{newest.kind === "checking" ? "Checking…" : "Check for updates"}</button
-            >
-          </div>
-          <p class="note" role="status">
             {#if newest.kind === "available"}
-              Version {newest.version} is out. The button opens its page on GitHub.
-            {:else if newest.kind === "current"}
-              This is the newest version.
-            {:else if newest.kind === "unreleased"}
-              No version has been released yet, so there is nothing newer.
-            {:else if newest.kind === "failed"}
-              {newest.reason}. Try again in a moment.
-            {:else}
-              Markyn asks GitHub only when you press this.
+              <button
+                type="button"
+                class="action"
+                onclick={() => session.openLink(releasePage(newest.version))}>What’s new</button
+              >
+            {:else if newest.kind !== "ready"}
+              <button
+                type="button"
+                class="action"
+                disabled={newest.kind === "checking" || newest.kind === "downloading"}
+                onclick={() => session.run("app.checkUpdates")}>Check for updates</button
+              >
             {/if}
-          </p>
+          </div>
+          <p class="note" role="status">{describeUpdate(newest, settings.checkForUpdates)}</p>
+          {#if newest.kind === "available" && newest.command}
+            <p class="note"><code>{newest.command}</code></p>
+          {/if}
+          <div class="list">
+            <Switch
+              title="Check once a day"
+              note="Only asks for the newest version number, and sends nothing about you."
+              checked={settings.checkForUpdates}
+              onchange={(checkForUpdates) => update({ checkForUpdates })}
+            />
+          </div>
         </section>
         <section>
           <h2>Settings</h2>
@@ -350,6 +361,13 @@ function open(id: SettingsSection): void {
     color: var(--ui-muted);
     font-size: 12.5px;
     line-height: 1.5;
+  }
+
+  code {
+    font-family: var(--md-code-font);
+    font-size: 12px;
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   .lead {

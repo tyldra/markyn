@@ -24,7 +24,9 @@ const attachEditor = (element: HTMLElement) => session.attach(element);
     {#each session.notice.actions as action (action.title)}
       <button type="button" onclick={() => action.run()}>{action.title}</button>
     {/each}
-    <button type="button" class="quiet" onclick={() => (session.notice = null)}>Dismiss</button>
+    <button type="button" class="quiet" onclick={() => (session.notice = null)}
+      >{session.notice.close ?? "Dismiss"}</button
+    >
   </div>
 {/if}
 

@@ -35,11 +35,13 @@ const short = (path: string) => path.replace(/^(?:\/Users|\/home)\/[^/]+/, "~");
       <p>
         Your documents and their pictures stay where they are.
         {#if plan.program.kind === "other"}
-          So does the program itself, as a package manager or a build put it there: {short(
-            plan.program.path,
-          )}
+          So does the program itself, as a build put it there: {short(plan.program.path)}
         {/if}
       </p>
+      {#if plan.program.command}
+        <p>Your package manager removes the app itself. Run this afterwards:</p>
+        <p><code>{plan.program.command}</code></p>
+      {/if}
       <div class="actions">
         <button
           type="button"
@@ -106,6 +108,13 @@ const short = (path: string) => path.replace(/^(?:\/Users|\/home)\/[^/]+/, "~");
 
   .ask p {
     margin-top: 14px;
+  }
+
+  code {
+    font-family: var(--md-code-font);
+    font-size: 12px;
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   .actions {

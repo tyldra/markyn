@@ -50,6 +50,7 @@ function browserHost(): Plugin {
               mediaBase: "/__markyn",
               folder: false,
               version: "dev",
+              update: JSON.parse(process.env.MARKYN_UPDATE ?? '{"kind":"idle"}'),
               smoke: false,
             }),
           );
