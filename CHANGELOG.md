@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
 The first version.
+
+### Action needed
+
+None. Windows and Linux are previews: they pass the tests, but have had little real use.
 
 ### Editing
 
