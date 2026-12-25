@@ -89,7 +89,7 @@ fn find(executable: &Path) -> Option<Installation> {
 }
 
 /// Whether Homebrew's receipt is for the app at this place, not for another copy of it.
-#[cfg(any(target_os = "macos", test))]
+#[cfg(any(target_os = "macos", all(test, unix)))]
 fn names(receipt: &str, bundle: &Path) -> bool {
     let in_applications = bundle.parent().is_some_and(|folder| {
         folder == Path::new("/Applications")
