@@ -32,7 +32,9 @@ The first version.
   diagrams and SVG pictures at four times their size.
 - The File menu duplicates, renames and moves a document, shows it in its folder or moves it to the
   Trash, and Save All saves every window. The Mac menus have icons.
-- Check for Updates asks GitHub for the newest version, only when you choose it.
+- Markyn looks for a new version once a day and asks before it installs one. It goes in when you quit,
+  or when you choose to restart. One setting turns the daily look off, and copies from a package
+  manager are told its command instead.
 - Uninstall Markyn lists everything the app added and removes it. Your documents stay.
 
 ### Look

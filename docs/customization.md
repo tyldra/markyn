@@ -19,6 +19,7 @@ user.css          styles on top of any theme
 themes/*.css      your own themes
 icons/*.svg       your own icons
 recent.json       the files and folders opened last
+updates.json      when Markyn last looked for a new version
 ```
 
 The first time you open it there, Markyn adds a `user.css` that lists what you can change and an
@@ -49,6 +50,7 @@ and the rest keeps working.
 | `tabSize` | `4` | 1 to 16 |
 | `remoteImages` | `true` | `false` never loads images from the web |
 | `textFiles` | `false` | `true` shows `.txt` files in folders, beside the Markdown ones |
+| `checkForUpdates` | `true` | `false` looks for a new version only when you ask |
 | `imageFolder` | `"assets"` | Where pasted and dropped images are saved, beside the document |
 
 ## Themes

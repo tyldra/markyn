@@ -8,12 +8,14 @@ mod documents;
 mod folders;
 mod fonts;
 mod images;
+mod installation;
 mod menu;
 mod protocol;
 mod recent;
 mod settings;
 mod text_file;
 mod uninstall;
+mod updates;
 mod watcher;
 mod windows;
 
@@ -27,6 +29,7 @@ use watcher::Watcher;
 fn main() {
     let customization = Customization::open(customization::folder());
     let recent = recent::Recent::new(customization.folder());
+    let updates = updates::Updates::new(customization.folder());
     let builder = tauri::Builder::default();
     #[cfg(not(target_os = "macos"))]
     let builder = builder.plugin(tauri_plugin_single_instance::init(
@@ -41,8 +44,10 @@ fn main() {
     let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(customization)
         .manage(recent)
+        .manage(updates)
         .manage(Documents::default())
         .manage(folders::Folders::default())
         .manage(Quitting::default())
@@ -65,6 +70,10 @@ fn main() {
             commands::keep_open,
             commands::uninstall_plan,
             commands::uninstall,
+            commands::check_for_update,
+            commands::download_update,
+            commands::restart_to_update,
+            commands::skip_update,
             commands::reload,
             commands::confirm_close,
             commands::update_settings,
@@ -96,8 +105,12 @@ fn main() {
             let folder = std::env::current_dir().unwrap_or_default();
             open_arguments(
                 handle,
-                std::env::args_os().skip(1).map(|path| folder.join(path)),
+                std::env::args_os()
+                    .skip(1)
+                    .map(|path| folder.join(path))
+                    .chain(app.state::<updates::Updates>().take_reopen()),
             );
+            updates::watch(handle);
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -114,6 +127,16 @@ fn on_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
             api.prevent_exit();
             let app = app.clone();
             tauri::async_runtime::spawn_blocking(move || uninstall::finish(&app));
+        }
+        tauri::RunEvent::ExitRequested {
+            code: None, api, ..
+        } if app.state::<updates::Updates>().is_ready()
+            && (cfg!(not(target_os = "macos")) || app.state::<Quitting>().is_on()) =>
+        {
+            api.prevent_exit();
+            let restart = app.state::<Quitting>().take_restart();
+            let app = app.clone();
+            tauri::async_runtime::spawn_blocking(move || updates::finish(&app, restart));
         }
         #[cfg(target_os = "macos")]
         tauri::RunEvent::Opened { urls } => {

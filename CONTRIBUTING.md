@@ -29,7 +29,7 @@ bun run demo
 | `bun test` | Page tests |
 | `bun run fix` | Fixes formatting |
 | `scripts/smoke.sh file.md dark` | Opens a file in the real app without a window and reports what loaded |
-| `scripts/check.sh` | Everything CI runs. One part: `scripts/check.sh page` |
+| `scripts/check.sh` | Everything CI runs. One part: `scripts/check.sh page`. CI opens the app on Linux for every change, and on macOS and Windows too when the Rust side changes |
 | `scripts/ci-scope.sh areas origin/main` | Which parts CI will run for your branch |
 
 `bun run app` runs the app with live reload, but with your real Markyn settings. Set

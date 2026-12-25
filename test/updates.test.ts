@@ -1,23 +1,22 @@
 import { expect, test } from "bun:test";
-import { isNewer, readRelease } from "../src/updates.svelte";
+import { describeUpdate, releasePage } from "../src/updates";
 
-test("versions compare by number, and a finished one comes after its previews", () => {
-  expect(isNewer("v0.10.0", "0.9.9")).toBe(true);
-  expect(isNewer("1.0", "1.0.0")).toBe(false);
-  expect(isNewer("0.1.0", "0.2.0")).toBe(false);
-  expect(isNewer("1.0.0", "1.0.0-beta.1")).toBe(true);
-  expect(isNewer("1.0.0-beta.1", "1.0.0")).toBe(false);
+test("a copy a package manager owns is told its command, not offered a download", () => {
+  const version = "0.2.0";
+  const say = (itself: boolean, command: string | null) =>
+    describeUpdate({ kind: "available", version, itself, command }, true);
+  expect(say(true, null)).toBe("Version 0.2.0 is out.");
+  expect(say(false, "brew upgrade")).toEndWith("your package manager:");
+  expect(say(false, null)).toContain("page");
 });
 
-test("a release leads only to Markyn's own page", () => {
-  const page = "https://github.com/tyldra/markyn/releases/tag/v0.2.0";
-  expect(readRelease({ tag_name: "v0.2.0", html_url: page }, "0.1.0")).toEqual({
-    kind: "available",
-    version: "0.2.0",
-    url: page,
-  });
-  const other = readRelease({ tag_name: "v0.2.0", html_url: "https://example.com/" }, "0.1.0");
-  expect(other).toMatchObject({ url: "https://github.com/tyldra/markyn/releases" });
-  expect(readRelease({ tag_name: "v0.1.0" }, "0.1.0")).toEqual({ kind: "current" });
-  expect(readRelease(null, "0.1.0").kind).toBe("failed");
+test("a download without a known size shows no percentage", () => {
+  const state = { kind: "downloading", version: "0.2.0" } as const;
+  expect(describeUpdate({ ...state, percent: null }, true)).toBe("Downloading version 0.2.0…");
+  expect(describeUpdate({ ...state, percent: 0 }, true)).toBe("Downloading version 0.2.0, 0%");
+});
+
+test("a version leads only to Markyn's own pages", () => {
+  expect(releasePage("0.2.0")).toBe("https://github.com/tyldra/markyn/releases/tag/v0.2.0");
+  expect(releasePage("../../x")).toBe("https://github.com/tyldra/markyn/releases/tag/v..%2F..%2Fx");
 });

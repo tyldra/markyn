@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Config, Settings } from "./config";
+import type { UpdateState } from "./updates";
 
 export interface OpenedDocument {
   readonly text: string;
@@ -18,6 +19,7 @@ export interface Start {
   /** The window was opened on a folder. */
   readonly folder: boolean;
   readonly version: string;
+  readonly update: UpdateState;
   readonly smoke: boolean;
 }
 
@@ -39,7 +41,12 @@ export type Place = Pick<OpenedDocument, "name" | "dir">;
 
 /** What uninstalling removes besides what the system keeps for the app. */
 export interface UninstallPlan {
-  readonly program: { readonly kind: "app" | "installer" | "other"; readonly path: string };
+  readonly program: {
+    readonly kind: "app" | "installer" | "manager" | "other";
+    readonly path: string;
+    /** What a package manager removes it with. */
+    readonly command: string | null;
+  };
   readonly folder: string;
 }
 
@@ -89,6 +96,13 @@ export interface Host {
   keepOpen(): Promise<void>;
   uninstallPlan(): Promise<UninstallPlan>;
   uninstall(): Promise<void>;
+  /** The answer comes to onUpdate, in every window. */
+  checkForUpdate(): Promise<void>;
+  downloadUpdate(): Promise<void>;
+  /** Every window asks about unsaved changes first. */
+  restartToUpdate(): Promise<void>;
+  /** Says nothing more about this version. */
+  skipUpdate(version: string): Promise<void>;
   reload(): Promise<OpenedDocument>;
   confirmClose(): Promise<"save" | "discard" | "cancel">;
   close(): Promise<void>;
@@ -116,6 +130,9 @@ export interface Host {
   onCommand(run: (id: string) => void): void;
   onConfig(apply: (config: Config) => void): void;
   onFileChanged(changed: () => void): void;
+  onUpdate(apply: (state: UpdateState) => void): void;
+  /** The daily look found a version the user has not heard of; only one window is told. */
+  onUpdateFound(tell: () => void): void;
   onCloseRequested(ask: () => void): void;
 }
 
@@ -137,6 +154,10 @@ const desktop: Host = {
   keepOpen: () => invoke("keep_open"),
   uninstallPlan: () => invoke("uninstall_plan"),
   uninstall: () => invoke("uninstall"),
+  checkForUpdate: () => invoke("check_for_update"),
+  downloadUpdate: () => invoke("download_update"),
+  restartToUpdate: () => invoke("restart_to_update"),
+  skipUpdate: (version) => invoke("skip_update", { version }),
   reload: () => invoke("reload"),
   confirmClose: () => invoke("confirm_close"),
   close: () => getCurrentWindow().destroy(),
@@ -159,6 +180,8 @@ const desktop: Host = {
   onCommand: (run) => subscribe<string>("command", run),
   onConfig: (apply) => subscribe<Config>("config", apply),
   onFileChanged: (changed) => subscribe<null>("file-changed", changed),
+  onUpdate: (apply) => subscribe<UpdateState>("update", apply),
+  onUpdateFound: (tell) => subscribe<null>("update-found", tell),
   onCloseRequested: (ask) => {
     getCurrentWindow()
       .onCloseRequested((event) => {
@@ -201,10 +224,14 @@ const browser: Host = {
   reveal: async () => {},
   keepOpen: async () => {},
   uninstallPlan: async () => ({
-    program: { kind: "app", path: "/Applications/Markyn.app" },
+    program: { kind: "app", path: "/Applications/Markyn.app", command: null },
     folder: "/Users/you/Library/Application Support/Markyn",
   }),
   uninstall: async () => {},
+  checkForUpdate: async () => {},
+  downloadUpdate: async () => {},
+  restartToUpdate: async () => {},
+  skipUpdate: async () => {},
   confirmClose: async () => "cancel",
   close: async () => {},
   updateSettings: async () => {},
@@ -235,6 +262,8 @@ const browser: Host = {
   onCommand: () => {},
   onConfig: () => {},
   onFileChanged: () => {},
+  onUpdate: () => {},
+  onUpdateFound: () => {},
   onCloseRequested: () => {},
 };
 

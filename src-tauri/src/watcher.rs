@@ -12,7 +12,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::customization::Customization;
 use crate::documents::Documents;
-use crate::{menu, recent, windows};
+use crate::{menu, recent, updates, windows};
 
 /// Programs often save in several steps; wait for this much quiet before reading.
 const QUIET: Duration = Duration::from_millis(120);
@@ -81,7 +81,11 @@ fn deliver(app: &AppHandle, receiver: &Receiver<Vec<PathBuf>>) {
             // The window may close at the same moment.
             let _ = app.emit_to(window, "file-changed", ());
         }
-        touched.retain(|path| path.file_name() != Some(OsStr::new(recent::FILE)));
+        touched.retain(|path| {
+            ![recent::FILE, updates::FILE]
+                .iter()
+                .any(|name| path.file_name() == Some(OsStr::new(name)))
+        });
         let customization = app.state::<Customization>();
         let folder = std::fs::canonicalize(customization.folder());
         if folder.is_ok_and(|folder| touched.iter().any(|path| path.starts_with(&folder)))
