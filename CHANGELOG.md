@@ -26,6 +26,8 @@ None. Windows and Linux are previews: they pass the tests, but have had little r
 
 - A sidebar shows the files of a folder and the outline of a document. Open Quickly finds a file by
   name, and Open Recent lists the files and folders opened last.
+- On a Mac, pressing Space on a file in the Finder shows it as a finished page, in the theme and fonts
+  chosen in Markyn.
 - MDX files open with their components, imports and expressions shown as code. Folders can show
   `.txt` files too.
 - Pasted and dropped images are saved beside the document. One dragged out of a web page is linked

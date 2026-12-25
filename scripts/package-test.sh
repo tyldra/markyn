@@ -28,7 +28,8 @@ else
   dnf install -y -q /markyn.rpm >/dev/null
   dnf install -y -q xorg-x11-server-Xvfb xauth dbus-daemon >/dev/null
   rpm --query --file /usr/bin/markyn
-  rpm --query --queryformat "%{VENDOR}\n" markyn | grep -q Tyldra || fail "no vendor"
+  # Tauri writes no vendor into this kind of package.
+  rpm --query --queryformat "%{URL}\n" markyn | grep -q /tyldra/markyn || fail "no homepage"
 fi
 if ldd /usr/bin/markyn | grep "not found"; then fail "a library is missing"; fi
 ls /usr/share/applications/*arkyn*.desktop /usr/share/icons/hicolor/128x128/apps/markyn.png

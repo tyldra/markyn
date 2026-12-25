@@ -28,6 +28,10 @@ build() {
       bundles=src-tauri/target/universal-apple-darwin/release/bundle
       rm -rf "$bundles"
       ./node_modules/.bin/tauri build --ci --target universal-apple-darwin --bundles app "$@" >&2
+      scripts/quicklook.sh arm64 x86_64
+      mkdir -p "$bundles/macos/Markyn.app/Contents/PlugIns"
+      ditto src-tauri/target/quicklook/MarkynPreview.appex "$bundles/macos/Markyn.app/Contents/PlugIns/MarkynPreview.appex"
+      codesign --force --sign - "$bundles/macos/Markyn.app"
       # Without the extra files that hold a Mac's own attributes.
       COPYFILE_DISABLE=1 tar -czf "$to/markyn-$version-macos.app.tar.gz" -C "$bundles/macos" Markyn.app
       ;;

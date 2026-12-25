@@ -5,6 +5,7 @@
 #
 # The identity is a certificate's SHA-1. Without one the app is signed ad hoc.
 set -euo pipefail
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 if [ $# -lt 2 ]; then
   echo 'Usage: scripts/package-mac.sh <app.tar.gz> <folder> [identity] [keychain]' >&2
   exit 2
@@ -18,8 +19,11 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/image"
 tar -xzf "$archive" -C "$work/image"
 app="$work/image/Markyn.app"
+# What is inside first, as the app's signature covers it.
+codesign --force --sign "$identity" ${keychain:+--keychain "$keychain"} \
+  --entitlements "$root/src-tauri/quicklook/Preview.entitlements" "$app/Contents/PlugIns/MarkynPreview.appex"
 codesign --force --sign "$identity" ${keychain:+--keychain "$keychain"} "$app"
-codesign --verify --strict "$app"
+codesign --verify --strict --deep "$app"
 COPYFILE_DISABLE=1 tar -czf "$out/$name.app.tar.gz" -C "$work/image" Markyn.app
 
 ln -s /Applications "$work/image/Applications"

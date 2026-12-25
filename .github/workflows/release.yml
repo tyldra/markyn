@@ -285,7 +285,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes xvfb imagemagick dbus-x11
+          # An AppImage uses the computer's own graphics library, which every desktop has.
+          sudo apt-get install --yes xvfb imagemagick dbus-x11 libegl1
       - name: Try it
         run: |
           try=(./scripts/e2e-test.sh "$RUNNER_TEMP/dist" "$RUNNER_TEMP/old" "$RUNNER_TEMP/pictures")

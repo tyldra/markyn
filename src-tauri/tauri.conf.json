@@ -35,7 +35,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "tyldra",
+    "publisher": "Tyldra",
     "homepage": "https://github.com/tyldra/markyn",
     "license": "Apache-2.0",
     "macOS": { "minimumSystemVersion": "15.0", "signingIdentity": "-" },
@@ -54,11 +54,34 @@
     "copyright": "Copyright 2026 Yogesh Prasad",
     "fileAssociations": [
       {
-        "ext": ["md", "markdown", "mdown", "mkd", "mdx"],
+        "ext": ["md", "markdown"],
+        "contentTypes": ["net.daringfireball.markdown"],
         "name": "Markdown",
         "mimeType": "text/markdown",
         "role": "Editor",
         "rank": "Alternate"
+      },
+      {
+        "ext": ["mdown", "mkd"],
+        "name": "Markdown text",
+        "mimeType": "text/markdown",
+        "role": "Editor",
+        "rank": "Alternate",
+        "exportedType": {
+          "identifier": "com.tyldra.markyn.markdown",
+          "conformsTo": ["net.daringfireball.markdown"]
+        }
+      },
+      {
+        "ext": ["mdx"],
+        "name": "MDX",
+        "mimeType": "text/mdx",
+        "role": "Editor",
+        "rank": "Alternate",
+        "exportedType": {
+          "identifier": "com.tyldra.markyn.mdx",
+          "conformsTo": ["net.daringfireball.markdown"]
+        }
       }
     ]
   }

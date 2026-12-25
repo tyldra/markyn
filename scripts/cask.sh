@@ -46,6 +46,7 @@ cask "markyn" do
   zap trash: [
     "~/Library/Application Support/Markyn",
     "~/Library/Caches/com.tyldra.markyn",
+    "~/Library/Containers/com.tyldra.markyn.preview",
     "~/Library/HTTPStorages/com.tyldra.markyn",
     "~/Library/HTTPStorages/com.tyldra.markyn.binarycookies",
     "~/Library/Preferences/com.tyldra.markyn.plist",

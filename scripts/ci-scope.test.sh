@@ -28,6 +28,8 @@ expect 'false true false' src-tauri/src/main.rs rust-toolchain.toml
 expect 'true true false' src/commands.json
 expect 'true true false' examples/user.css
 expect 'true true false' package.json
+expect 'true true false' quicklook.html src/quicklook.ts
+expect 'false true true' scripts/quicklook.sh
 expect 'true false true' scripts/smoke.sh
 expect 'false false true' scripts/demo.sh .github/dependabot.yml .github/actionlint.yaml
 expect 'false false true' .github/workflows/pull-requests.yml

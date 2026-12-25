@@ -25,7 +25,12 @@ cp -R demo "$work/demo"
 page="$work/demo/Everything.md"
 
 say() { printf '\n==> %s\n' "$*"; }
-fail() { echo "::error::e2e-test.sh: $*"; picture failed; exit 1; }
+fail() {
+  echo "::error::e2e-test.sh: $*"
+  picture failed
+  tail -n 40 "$work"/*.log || true
+  exit 1
+}
 # wait_for <seconds> <what> <command>...
 wait_for() {
   local tries=$1 what=$2
@@ -95,7 +100,8 @@ cp "$work/latest.json" "$work/feed/latest.json"
 "$python" -m http.server 8377 --bind 127.0.0.1 --directory "$work/feed" >"$work/server.log" 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
-sleep 2
+# It asks for the machine's own name before it answers, which can take long on a Mac.
+wait_for 90 'the server to answer' curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:8377/latest.json
 "$program" "$page" >"$work/refused.log" 2>&1 &
 fetched() { grep -Eq '"GET /markyn-[^"]*" 200' "$work/server.log"; }
 wait_for 90 'the changed download to be fetched' fetched
@@ -133,6 +139,18 @@ case $(uname -s) in
     sleep 12
     picture image
     stop
+    previewed() { pgrep -x MarkynPreview >/dev/null; }
+    registered() { grep -q com.tyldra.markyn.preview <<<"$(pluginkit -m -i com.tyldra.markyn.preview)"; }
+    wait_for 30 'macOS to know the Quick Look preview' registered
+    for file in Everything.md Examples/Components.mdx; do
+      qlmanage -p "$work/demo/$file" >/dev/null 2>&1 &
+      wait_for 30 "Quick Look to use it for $file" previewed
+      sleep 8
+      picture "space-$(basename "$file")"
+      pkill -x qlmanage || true
+      pkill -x MarkynPreview || true
+      sleep 2
+    done
     rm -rf "$app"
 
     say 'Homebrew'
