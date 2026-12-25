@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Everything that must pass, the same here and in CI.
 #
-# Usage: scripts/check.sh [stage...]     Stages: page rust app scripts (default: all)
+# Usage: scripts/check.sh [stage...]     Stages: page rust app scripts (default: these four)
 #
 #   page     lint, types, tests and build of the TypeScript and Svelte page
 #   rust     format, Clippy and tests of the app around it
 #   app      build the app and check it in its real web view, light and dark, without a window
+#   native   the part of rust that differs between systems: Clippy and tests
+#   open     the part of app that does: every element, and saving
 #   scripts  shellcheck, the tests of ci-scope.sh, actionlint and zizmor
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -18,21 +20,29 @@ page() {
 }
 
 rust() {
+  cargo fmt --manifest-path src-tauri/Cargo.toml --check
+  native
+}
+
+native() {
   # The app embeds the built page, so it has to exist first.
   [ -d dist ] || ./node_modules/.bin/vite build --logLevel warn
   cd src-tauri
-  cargo fmt --check
   cargo clippy --locked --all-targets -- -D warnings
   cargo test --locked
 }
 
 app() {
-  ./node_modules/.bin/tauri build --debug --no-bundle
+  open
   scripts/smoke.sh demo light
   scripts/smoke.sh demo/README.md dark
-  scripts/smoke.sh demo/Everything.md dark
   scripts/smoke.sh "demo/Examples/Project plan.md" light
   scripts/smoke.sh demo/Examples/Components.mdx dark
+}
+
+open() {
+  ./node_modules/.bin/tauri build --debug --no-bundle
+  scripts/smoke.sh demo/Everything.md dark
   # A file by this name is also written to, to check saving by itself.
   work=$(mktemp -d "${TMPDIR:-/tmp}/markyn-check.XXXXXX")
   trap 'rm -rf "$work"' EXIT
@@ -50,7 +60,7 @@ scripts() {
 if [ $# -eq 0 ]; then set -- page rust app scripts; fi
 for stage in "$@"; do
   case $stage in
-    page | rust | app | scripts) ;;
+    page | rust | app | scripts | native | open) ;;
     *) echo "check.sh: no stage named $stage" >&2; exit 2 ;;
   esac
   printf '\n==> %s\n' "$stage"

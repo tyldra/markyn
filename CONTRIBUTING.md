@@ -29,7 +29,7 @@ bun run demo
 | `bun test` | Page tests |
 | `bun run fix` | Fixes formatting |
 | `scripts/smoke.sh file.md dark` | Opens a file in the real app without a window and reports what loaded |
-| `scripts/check.sh` | Everything CI runs. One part: `scripts/check.sh page`. CI opens the app on Linux for every change, and on macOS and Windows too when the Rust side changes |
+| `scripts/check.sh` | Everything CI runs. One part: `scripts/check.sh page`. CI runs the parts your change needs: the page on Linux, and the Rust side on Linux, macOS and Windows |
 | `scripts/ci-scope.sh areas origin/main` | Which parts CI will run for your branch |
 
 `bun run app` runs the app with live reload, but with your real Markyn settings. Set
@@ -75,6 +75,7 @@ A pull request from anyone not in [`.github/MAINTAINERS`](.github/MAINTAINERS) f
 - `.github/`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`.
 - `AGENTS.md` and other agent instructions or settings.
 - `scripts/check.sh`, `scripts/smoke.sh` and `scripts/ci-scope.*`, which decide what CI checks.
+- The scripts that `.github/workflows/release.yml` runs, which build and sign a release.
 - `src-tauri/tauri.conf.json` and `src-tauri/capabilities/`, which decide what the app may do.
 
 ## License

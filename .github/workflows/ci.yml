@@ -64,7 +64,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.page == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40
+    env:
+      # The Rust job opens the app too, so this one does it only when that job does not run.
+      OPEN_APP: ${{ needs.changes.outputs.rust != 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,18 +77,34 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: ./scripts/check.sh page
+      - name: Install the Linux web view and a display nobody sees
+        if: env.OPEN_APP == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev xvfb
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.OPEN_APP == 'true'
+        with:
+          workspaces: src-tauri
+          shared-key: app
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Open the app and check what it shows
+        if: env.OPEN_APP == 'true'
+        run: xvfb-run --auto-servernum dbus-run-session -- ./scripts/check.sh app
 
-  app:
-    # Builds the app, opens it and checks what it shows. Linux does it for every change. Code for
-    # one system compiles only there, and each shows the page in its own web view, so a change to
-    # the Rust side, and every push to main, also runs on macOS and Windows.
-    name: App on ${{ matrix.os }}
+  rust:
+    # Some code compiles on one system only, and each shows the page in its own web view (WebKitGTK,
+    # WebKit or WebView2). Linux checks everything; the others only what can differ there.
+    name: Rust on ${{ matrix.name }}
     needs: changes
-    if: needs.changes.outputs.page == 'true' || needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.rust == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.changes.outputs.rust == 'true' && '["ubuntu-24.04", "macos-26", "windows-2025"]' || '["ubuntu-24.04"]') }}
+        include:
+          - { name: Linux, os: ubuntu-24.04 }
+          - { name: macOS, os: macos-26 }
+          - { name: Windows, os: windows-2025 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -103,26 +122,23 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
+          shared-key: app
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: bun install --frozen-lockfile
-      - name: Check
+      - name: Test, then open the app
         shell: bash
-        env:
-          RUST: ${{ needs.changes.outputs.rust }}
         run: |
-          stages=(app)
-          if [ "$RUST" = true ]; then stages=(rust app); fi
           if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run --auto-servernum ./scripts/check.sh "${stages[@]}"
+            xvfb-run --auto-servernum dbus-run-session -- ./scripts/check.sh rust app
           else
-            ./scripts/check.sh "${stages[@]}"
+            ./scripts/check.sh native open
           fi
 
   ci:
     # The one required check: every job passed, or was skipped because the change did not need it.
     name: ci
     if: always()
-    needs: [changes, scripts, page, app]
+    needs: [changes, scripts, page, rust]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
