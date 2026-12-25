@@ -1,0 +1,28 @@
+/* Kanagawa dark: Kanagawa Wave. */
+:root {
+  --md-paper: #1f1f28;
+  --md-raised: #2a2a37;
+  --md-text: #dcd7ba;
+  --md-heading: #ebe7d0;
+  --md-muted: #a09c8c;
+  --md-line: #3a3a3f;
+  --md-accent: #7e9cd8;
+  --md-accent-text: #7e9cd8;
+  --md-link: #7e9cd8;
+  --md-selection: #3b445b;
+  --md-quote: #b2ae9b;
+  --md-code-paper: #181820;
+  --md-code-text: #dcd7ba;
+  --md-code-keyword: #957fb8;
+  --md-code-string: #98bb6c;
+  --md-code-number: #ffa066;
+  --md-code-comment: #a09c8c;
+  --md-code-name: #7e9cd8;
+  --md-code-type: #e6c384;
+  --md-code-property: #7aa89f;
+  --md-note: #7e9cd8;
+  --md-tip: #98bb6c;
+  --md-important: #a18bc5;
+  --md-warning: #e6c384;
+  --md-caution: #eb6e7c;
+}

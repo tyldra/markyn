@@ -1,0 +1,28 @@
+/* Everforest dark: Everforest Dark. */
+:root {
+  --md-paper: #2d353b;
+  --md-raised: #3d484d;
+  --md-text: #ede0c4;
+  --md-heading: #fffaef;
+  --md-muted: #acb9b0;
+  --md-line: #4a4f51;
+  --md-accent: #a7c080;
+  --md-accent-text: #a7c080;
+  --md-link: #a7c080;
+  --md-selection: #515e52;
+  --md-quote: #c3bba7;
+  --md-code-paper: #232a2e;
+  --md-code-text: #ede0c4;
+  --md-code-keyword: #d699b6;
+  --md-code-string: #a7c080;
+  --md-code-number: #e69875;
+  --md-code-comment: #9da9a0;
+  --md-code-name: #7fbbb3;
+  --md-code-type: #dbbc7f;
+  --md-code-property: #83c092;
+  --md-note: #85c1ba;
+  --md-tip: #a7c080;
+  --md-important: #e3a5c3;
+  --md-warning: #dbbc7f;
+  --md-caution: #fe9a9b;
+}

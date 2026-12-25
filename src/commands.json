@@ -1,0 +1,597 @@
+[
+  {
+    "id": "app.checkUpdates",
+    "title": "Check for Updates…",
+    "menu": "Markyn",
+    "key": "",
+    "symbol": "arrow.triangle.2.circlepath"
+  },
+  {
+    "id": "app.settings",
+    "title": "Settings…",
+    "menu": "Markyn",
+    "key": "Mod-,",
+    "symbol": "gearshape"
+  },
+  {
+    "id": "app.look",
+    "title": "Change the Look…",
+    "menu": "Markyn",
+    "key": "",
+    "symbol": "paintpalette"
+  },
+  {
+    "id": "app.configFolder",
+    "title": "Open Customization Folder",
+    "menu": "Markyn",
+    "key": "",
+    "symbol": "folder.badge.gearshape"
+  },
+  {
+    "id": "app.palette",
+    "title": "Command Palette…",
+    "menu": "View",
+    "key": "Mod-Shift-p",
+    "symbol": "command"
+  },
+  {
+    "id": "file.new",
+    "title": "New",
+    "menu": "File",
+    "key": "Mod-n",
+    "symbol": "plus"
+  },
+  {
+    "id": "file.open",
+    "title": "Open…",
+    "menu": "File",
+    "key": "Mod-o",
+    "symbol": "doc.text"
+  },
+  {
+    "id": "file.openFolder",
+    "title": "Open Folder…",
+    "menu": "File",
+    "key": "",
+    "symbol": "folder"
+  },
+  {
+    "id": "file.openRecent",
+    "title": "Open Recent…",
+    "menu": "File",
+    "key": "Mod-r",
+    "symbol": "clock"
+  },
+  {
+    "id": "file.clearRecent",
+    "title": "Clear Recent Files",
+    "menu": "File",
+    "key": "",
+    "symbol": ""
+  },
+  {
+    "id": "file.quickOpen",
+    "title": "Open Quickly…",
+    "menu": "File",
+    "key": "Mod-Shift-o",
+    "symbol": "text.magnifyingglass"
+  },
+  {
+    "id": "file.close",
+    "title": "Close",
+    "menu": "File",
+    "key": "Mod-w",
+    "symbol": "xmark"
+  },
+  {
+    "id": "file.save",
+    "title": "Save",
+    "menu": "File",
+    "key": "Mod-s",
+    "symbol": "square.and.arrow.down"
+  },
+  {
+    "id": "file.saveAs",
+    "title": "Save As…",
+    "menu": "File",
+    "key": "Mod-Shift-s",
+    "symbol": "square.and.arrow.down.on.square"
+  },
+  {
+    "id": "file.saveAll",
+    "title": "Save All",
+    "menu": "File",
+    "key": "Mod-Alt-s",
+    "symbol": "square.stack.3d.down.right"
+  },
+  {
+    "id": "file.duplicate",
+    "title": "Duplicate",
+    "menu": "File",
+    "key": "",
+    "symbol": "plus.square.on.square"
+  },
+  {
+    "id": "file.rename",
+    "title": "Rename…",
+    "menu": "File",
+    "key": "",
+    "symbol": "pencil"
+  },
+  {
+    "id": "file.moveTo",
+    "title": "Move To…",
+    "menu": "File",
+    "key": "",
+    "symbol": "arrow.right.square"
+  },
+  {
+    "id": "file.reveal",
+    "title": "Show in Folder",
+    "menu": "File",
+    "key": "",
+    "symbol": "eye"
+  },
+  {
+    "id": "file.revert",
+    "title": "Revert to Saved",
+    "menu": "File",
+    "key": "",
+    "symbol": "arrow.counterclockwise"
+  },
+  {
+    "id": "file.exportPdf",
+    "title": "PDF…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "doc.richtext"
+  },
+  {
+    "id": "file.exportHtml",
+    "title": "Web Page…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "globe"
+  },
+  {
+    "id": "file.exportPlain",
+    "title": "Web Page without Styles…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "chevron.left.forwardslash.chevron.right"
+  },
+  {
+    "id": "file.exportDocx",
+    "title": "Word…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "doc.text"
+  },
+  {
+    "id": "file.exportOdt",
+    "title": "OpenDocument…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "doc.plaintext"
+  },
+  {
+    "id": "file.exportRtf",
+    "title": "Rich Text…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "textformat"
+  },
+  {
+    "id": "file.exportEpub",
+    "title": "EPUB…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "book"
+  },
+  {
+    "id": "file.exportLatex",
+    "title": "LaTeX…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "function"
+  },
+  {
+    "id": "file.exportRst",
+    "title": "reStructuredText…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "text.alignleft"
+  },
+  {
+    "id": "file.exportMediawiki",
+    "title": "MediaWiki…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "network"
+  },
+  {
+    "id": "file.exportTextile",
+    "title": "Textile…",
+    "menu": "Export",
+    "key": "",
+    "symbol": "text.quote"
+  },
+  {
+    "id": "file.exportAgain",
+    "title": "Export Again…",
+    "menu": "Export",
+    "key": "Ctrl-Mod-e",
+    "symbol": "arrow.clockwise"
+  },
+  {
+    "id": "file.print",
+    "title": "Print…",
+    "menu": "File",
+    "key": "Mod-p",
+    "symbol": "printer"
+  },
+  {
+    "id": "file.trash",
+    "title": "Move to Trash…",
+    "menu": "File",
+    "key": "",
+    "symbol": "trash"
+  },
+  {
+    "id": "edit.undo",
+    "title": "Undo",
+    "menu": "Edit",
+    "key": "Mod-z",
+    "symbol": "arrow.uturn.backward"
+  },
+  {
+    "id": "edit.redo",
+    "title": "Redo",
+    "menu": "Edit",
+    "key": "Mod-Shift-z",
+    "symbol": "arrow.uturn.forward"
+  },
+  {
+    "id": "edit.cut",
+    "title": "Cut",
+    "menu": "Edit",
+    "key": "Mod-x",
+    "symbol": "scissors"
+  },
+  {
+    "id": "edit.copy",
+    "title": "Copy",
+    "menu": "Edit",
+    "key": "Mod-c",
+    "symbol": "doc.on.doc"
+  },
+  {
+    "id": "edit.paste",
+    "title": "Paste",
+    "menu": "Edit",
+    "key": "Mod-v",
+    "symbol": "doc.on.clipboard"
+  },
+  {
+    "id": "edit.selectAll",
+    "title": "Select All",
+    "menu": "Edit",
+    "key": "Mod-a",
+    "symbol": "selection.pin.in.out"
+  },
+  {
+    "id": "edit.find",
+    "title": "Find and Replace…",
+    "menu": "Edit",
+    "key": "Mod-f",
+    "symbol": "magnifyingglass"
+  },
+  {
+    "id": "edit.findNext",
+    "title": "Find Next",
+    "menu": "Edit",
+    "key": "Mod-g",
+    "symbol": "chevron.down"
+  },
+  {
+    "id": "edit.findPrevious",
+    "title": "Find Previous",
+    "menu": "Edit",
+    "key": "Mod-Shift-g",
+    "symbol": "chevron.up"
+  },
+  {
+    "id": "paragraph.text",
+    "title": "Paragraph",
+    "menu": "Paragraph",
+    "key": "Mod-0",
+    "symbol": "paragraphsign"
+  },
+  {
+    "id": "paragraph.heading1",
+    "title": "Heading 1",
+    "menu": "Paragraph",
+    "key": "Mod-1",
+    "symbol": "1.square"
+  },
+  {
+    "id": "paragraph.heading2",
+    "title": "Heading 2",
+    "menu": "Paragraph",
+    "key": "Mod-2",
+    "symbol": "2.square"
+  },
+  {
+    "id": "paragraph.heading3",
+    "title": "Heading 3",
+    "menu": "Paragraph",
+    "key": "Mod-3",
+    "symbol": "3.square"
+  },
+  {
+    "id": "paragraph.heading4",
+    "title": "Heading 4",
+    "menu": "Paragraph",
+    "key": "Mod-4",
+    "symbol": "4.square"
+  },
+  {
+    "id": "paragraph.heading5",
+    "title": "Heading 5",
+    "menu": "Paragraph",
+    "key": "Mod-5",
+    "symbol": "5.square"
+  },
+  {
+    "id": "paragraph.heading6",
+    "title": "Heading 6",
+    "menu": "Paragraph",
+    "key": "Mod-6",
+    "symbol": "6.square"
+  },
+  {
+    "id": "paragraph.quote",
+    "title": "Quote",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-q",
+    "symbol": "text.quote"
+  },
+  {
+    "id": "paragraph.alert",
+    "title": "Alert",
+    "menu": "Paragraph",
+    "key": "",
+    "symbol": "exclamationmark.bubble"
+  },
+  {
+    "id": "paragraph.bulletList",
+    "title": "Bulleted List",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-u",
+    "symbol": "list.bullet"
+  },
+  {
+    "id": "paragraph.orderedList",
+    "title": "Numbered List",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-o",
+    "symbol": "list.number"
+  },
+  {
+    "id": "paragraph.taskList",
+    "title": "Task List",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-x",
+    "symbol": "checklist"
+  },
+  {
+    "id": "paragraph.codeBlock",
+    "title": "Code Block",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-c",
+    "symbol": "curlybraces"
+  },
+  {
+    "id": "paragraph.table",
+    "title": "Insert Table",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-t",
+    "symbol": "tablecells"
+  },
+  {
+    "id": "paragraph.math",
+    "title": "Math Block",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-b",
+    "symbol": "function"
+  },
+  {
+    "id": "paragraph.diagram",
+    "title": "Diagram",
+    "menu": "Paragraph",
+    "key": "Mod-Alt-d",
+    "symbol": "point.3.connected.trianglepath.dotted"
+  },
+  {
+    "id": "paragraph.details",
+    "title": "Folding Section",
+    "menu": "Paragraph",
+    "key": "",
+    "symbol": "chevron.right.square"
+  },
+  {
+    "id": "paragraph.contents",
+    "title": "Table of Contents",
+    "menu": "Paragraph",
+    "key": "",
+    "symbol": "list.bullet.indent"
+  },
+  {
+    "id": "paragraph.properties",
+    "title": "Properties",
+    "menu": "Paragraph",
+    "key": "",
+    "symbol": "tag"
+  },
+  {
+    "id": "paragraph.rule",
+    "title": "Horizontal Rule",
+    "menu": "Paragraph",
+    "key": "Mod-Alt--",
+    "symbol": "minus"
+  },
+  {
+    "id": "format.bold",
+    "title": "Bold",
+    "menu": "Format",
+    "key": "Mod-b",
+    "symbol": "bold"
+  },
+  {
+    "id": "format.italic",
+    "title": "Italic",
+    "menu": "Format",
+    "key": "Mod-i",
+    "symbol": "italic"
+  },
+  {
+    "id": "format.underline",
+    "title": "Underline",
+    "menu": "Format",
+    "key": "Mod-u",
+    "symbol": "underline"
+  },
+  {
+    "id": "format.code",
+    "title": "Inline Code",
+    "menu": "Format",
+    "key": "Ctrl-`",
+    "symbol": "chevron.left.forwardslash.chevron.right"
+  },
+  {
+    "id": "format.strikethrough",
+    "title": "Strikethrough",
+    "menu": "Format",
+    "key": "Ctrl-Shift-`",
+    "symbol": "strikethrough"
+  },
+  {
+    "id": "format.highlight",
+    "title": "Highlight",
+    "menu": "Format",
+    "key": "",
+    "symbol": "highlighter"
+  },
+  {
+    "id": "format.math",
+    "title": "Inline Math",
+    "menu": "Format",
+    "key": "Mod-Alt-m",
+    "symbol": "x.squareroot"
+  },
+  {
+    "id": "format.link",
+    "title": "Link",
+    "menu": "Format",
+    "key": "Mod-k",
+    "symbol": "link"
+  },
+  {
+    "id": "format.footnote",
+    "title": "Footnote",
+    "menu": "Format",
+    "key": "",
+    "symbol": "textformat.superscript"
+  },
+  {
+    "id": "format.image",
+    "title": "Insert Image…",
+    "menu": "Format",
+    "key": "Mod-Shift-i",
+    "symbol": "photo"
+  },
+  {
+    "id": "table.rowBelow",
+    "title": "Add Row Below",
+    "menu": "Table",
+    "key": "",
+    "symbol": "arrow.down.to.line"
+  },
+  {
+    "id": "table.columnRight",
+    "title": "Add Column to the Right",
+    "menu": "Table",
+    "key": "",
+    "symbol": "arrow.right.to.line"
+  },
+  {
+    "id": "table.deleteRow",
+    "title": "Delete Row",
+    "menu": "Table",
+    "key": "",
+    "symbol": "minus.square"
+  },
+  {
+    "id": "table.deleteColumn",
+    "title": "Delete Column",
+    "menu": "Table",
+    "key": "",
+    "symbol": "minus.square"
+  },
+  {
+    "id": "table.alignLeft",
+    "title": "Align Column Left",
+    "menu": "Table",
+    "key": "",
+    "symbol": "text.alignleft"
+  },
+  {
+    "id": "table.alignCenter",
+    "title": "Align Column Center",
+    "menu": "Table",
+    "key": "",
+    "symbol": "text.aligncenter"
+  },
+  {
+    "id": "table.alignRight",
+    "title": "Align Column Right",
+    "menu": "Table",
+    "key": "",
+    "symbol": "text.alignright"
+  },
+  {
+    "id": "view.toggleSource",
+    "title": "Source Mode",
+    "menu": "View",
+    "key": "Mod-/",
+    "symbol": "chevron.left.forwardslash.chevron.right"
+  },
+  {
+    "id": "view.toggleFiles",
+    "title": "Files",
+    "menu": "View",
+    "key": "Mod-Shift-e",
+    "symbol": "sidebar.left"
+  },
+  {
+    "id": "view.toggleOutline",
+    "title": "Outline",
+    "menu": "View",
+    "key": "Mod-Shift-l",
+    "symbol": "list.bullet.indent"
+  },
+  {
+    "id": "view.toggleFocus",
+    "title": "Focus Mode",
+    "menu": "View",
+    "key": "F8",
+    "symbol": "scope"
+  },
+  {
+    "id": "view.toggleTypewriter",
+    "title": "Typewriter Mode",
+    "menu": "View",
+    "key": "F9",
+    "symbol": "keyboard"
+  }
+]

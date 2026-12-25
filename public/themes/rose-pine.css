@@ -1,0 +1,28 @@
+/* Rosé Pine dark: Rosé Pine. */
+:root {
+  --md-paper: #191724;
+  --md-raised: #26233a;
+  --md-text: #e0def4;
+  --md-heading: #f0eefa;
+  --md-muted: #908caa;
+  --md-line: #353443;
+  --md-accent: #ebbcba;
+  --md-accent-text: #ebbcba;
+  --md-link: #ebbcba;
+  --md-selection: #544650;
+  --md-quote: #b3b1c6;
+  --md-code-paper: #1f1d2e;
+  --md-code-text: #e0def4;
+  --md-code-keyword: #c4a7e7;
+  --md-code-string: #95b1ac;
+  --md-code-number: #ebbcba;
+  --md-code-comment: #908caa;
+  --md-code-name: #9ccfd8;
+  --md-code-type: #f6c177;
+  --md-code-property: #9ccfd8;
+  --md-note: #9ccfd8;
+  --md-tip: #95b1ac;
+  --md-important: #c4a7e7;
+  --md-warning: #f6c177;
+  --md-caution: #eb6f92;
+}

@@ -1,0 +1,45 @@
+# Changelog
+
+## Unreleased
+
+The first version.
+
+### Editing
+
+- A Markdown file shows as a finished page you type in. Symbols appear only at the cursor, and one
+  shortcut switches the whole file to source and back.
+- Saving changes only what was typed. Documents can also save by themselves a moment after you stop.
+- Tables are edited in place, and the properties between `---` lines are fields.
+- Typing `/` on an empty line lists what can be inserted. Code languages, emoji, alerts and links are
+  completed as you type.
+- Math, Mermaid diagrams, footnotes, highlights, emoji names and `[TOC]` are drawn in the page.
+- Holding ⌘ or Ctrl and clicking opens links, also in tables and HTML. Resting the mouse on a link or
+  footnote shows where it leads or what it says.
+- A find bar counts matches and marks the current one.
+- Line numbers count every line, level with its text. The title bar counts lines and words.
+
+### Files
+
+- A sidebar shows the files of a folder and the outline of a document. Open Quickly finds a file by
+  name, and Open Recent lists the files and folders opened last.
+- MDX files open with their components, imports and expressions shown as code. Folders can show
+  `.txt` files too.
+- Pasted and dropped images are saved beside the document. One dragged out of a web page is linked
+  where it is.
+- A document exports to PDF and to HTML with or without styles. With Pandoc installed, it also exports
+  to Word, OpenDocument, rich text, EPUB, LaTeX, reStructuredText, MediaWiki and Textile.
+- Exports are sharp in print. Text, formulas and diagrams stay shapes in PDF and HTML, and Word gets
+  diagrams and SVG pictures at four times their size.
+- The File menu duplicates, renames and moves a document, shows it in its folder or moves it to the
+  Trash, and Save All saves every window. The Mac menus have icons.
+- Check for Updates asks GitHub for the newest version, only when you choose it.
+- Uninstall Markyn lists everything the app added and removes it. Your documents stay.
+
+### Look
+
+- 15 themes, each light and dark. The text of every one meets the same contrast floor.
+- The Look panel changes the theme, fonts and page beside your text. A settings page holds every
+  choice and records shortcuts as you press them.
+- The text and the page grow with the window, from a small laptop to a very wide screen. The page can
+  also have a fixed width or fill the window.
+- Your own themes, `user.css` and SVG icons can change every part of the window.

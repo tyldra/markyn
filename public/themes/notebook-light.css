@@ -1,0 +1,29 @@
+/* Notebook light: White paper, warm ink and red inline code, in the spirit of Notion. */
+:root {
+  --md-paper: #ffffff;
+  --md-raised: #ffffff;
+  --md-text: #37352f;
+  --md-heading: #2a2823;
+  --md-muted: #706e69;
+  --md-line: #dededd;
+  --md-accent: #2383e2;
+  --md-accent-text: #0068be;
+  --md-link: #37352f;
+  --md-selection: #d3e5f8;
+  --md-quote: #5a5954;
+  --md-code-paper: #f7f6f3;
+  --md-code-text: #37352f;
+  --md-code-keyword: #875ca7;
+  --md-code-string: #3b7a59;
+  --md-code-number: #b35300;
+  --md-code-comment: #706e69;
+  --md-code-name: #2c71bd;
+  --md-code-type: #906604;
+  --md-code-property: #2875a0;
+  --md-note: #2f74c0;
+  --md-tip: #41805e;
+  --md-important: #8d62ad;
+  --md-warning: #976b02;
+  --md-caution: #cd4542;
+  --md-inline-code: #c63f3c;
+}

@@ -1,0 +1,28 @@
+/* Dracula light: Alucard, the daytime side of Dracula. */
+:root {
+  --md-paper: #fffbeb;
+  --md-raised: #fffdf5;
+  --md-text: #1f1f1f;
+  --md-heading: #131313;
+  --md-muted: #6c664b;
+  --md-line: #d9d6c9;
+  --md-accent: #644ac9;
+  --md-accent-text: #644ac9;
+  --md-link: #644ac9;
+  --md-selection: #dcd9e8;
+  --md-quote: #454542;
+  --md-code-paper: #f5efd9;
+  --md-code-text: #1f1f1f;
+  --md-code-keyword: #a3144d;
+  --md-code-string: #14710a;
+  --md-code-number: #a34d14;
+  --md-code-comment: #6c664b;
+  --md-code-name: #036a96;
+  --md-code-type: #7e680b;
+  --md-code-property: #036a96;
+  --md-note: #036a96;
+  --md-tip: #14710a;
+  --md-important: #644ac9;
+  --md-warning: #846e15;
+  --md-caution: #cb3a2a;
+}

@@ -1,0 +1,4 @@
+Plain notes
+
+This is a .txt file. Folders show these when "Show .txt files in folders" is on,
+in the panel that ⌘, opens.

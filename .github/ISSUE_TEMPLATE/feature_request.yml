@@ -1,0 +1,42 @@
+name: Feature request
+description: Something Markyn should do, or do differently.
+title: "feat: "
+labels:
+  - enhancement
+  - needs-triage
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in Markyn
+      options:
+        - Editing and the preview
+        - Opening, saving or reloading files
+        - Themes, settings or shortcuts
+        - Windows and menus
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      placeholder: "What are you trying to write or read, and what gets in the way?"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      placeholder: "How you would like Markyn to behave. Could a theme do it?"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: I agree to follow the Code of Conduct.
+          required: true

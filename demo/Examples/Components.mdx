@@ -1,0 +1,34 @@
+---
+title: Components
+---
+
+import { Card, Tabs } from "../components";
+export const year = 2026;
+
+# A page with components
+
+An **MDX** file is Markdown with components in it, as documentation sites use. Markyn shows the
+components as code and formats the text between them. Nothing here runs.
+
+<Card title="Getting started" icon="rocket">
+
+Text inside a component is still **Markdown**, with [links](../README.md) and `code`.
+
+- [x] Lists work
+- [ ] So do tasks
+
+</Card>
+
+{/* A comment stays in view, so nothing in the file is a surprise. */}
+
+A small <Badge tone="new" /> can stand in a line, and so can {year}.
+
+<Tabs
+  items={["macOS", "Windows", "Linux"]}
+  onChange={(tab) => remember(tab)}
+/>
+
+| Component | Shows |
+| --- | --- |
+| `Card` | <Icon name="card" /> A box |
+| `Tabs` | One part at a time |

@@ -1,0 +1,28 @@
+/* Ink light: Black on white and nothing else, for the least distraction. */
+:root {
+  --md-paper: #ffffff;
+  --md-raised: #ffffff;
+  --md-text: #161616;
+  --md-heading: #000000;
+  --md-muted: #666666;
+  --md-line: #d7d7d8;
+  --md-accent: #161616;
+  --md-accent-text: #161616;
+  --md-link: #161616;
+  --md-selection: #dcdcdc;
+  --md-quote: #3d3d3d;
+  --md-code-paper: #f5f5f5;
+  --md-code-text: #161616;
+  --md-code-keyword: #161616;
+  --md-code-string: #555555;
+  --md-code-number: #444444;
+  --md-code-comment: #6b6b6b;
+  --md-code-name: #000000;
+  --md-code-type: #3a3a3a;
+  --md-code-property: #333333;
+  --md-note: #1f5aa8;
+  --md-tip: #1f6b3a;
+  --md-important: #6b3fa0;
+  --md-warning: #7a5b00;
+  --md-caution: #b3261e;
+}

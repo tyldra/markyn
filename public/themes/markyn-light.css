@@ -1,0 +1,28 @@
+/* Markyn Light: blue-black ink on white paper, with verdigris for what is alive. */
+:root {
+  --md-paper: #fdfdfc;
+  --md-raised: #ffffff;
+  --md-text: #1c232b;
+  --md-heading: #10161d;
+  --md-muted: #626c76;
+  --md-line: #dfe3e4;
+  --md-accent: #1b8071;
+  --md-accent-text: #13705f;
+  --md-link: #13705f;
+  --md-selection: #cfe8e1;
+  --md-quote: #4a545e;
+  --md-code-paper: #f3f5f4;
+  --md-code-text: #25303a;
+  --md-code-keyword: #8a3b73;
+  --md-code-string: #2b6e3f;
+  --md-code-number: #a1501c;
+  --md-code-comment: #66717a;
+  --md-code-name: #24599c;
+  --md-code-type: #7a5a0c;
+  --md-code-property: #1c6a7a;
+  --md-note: #24599c;
+  --md-tip: #1b7a4b;
+  --md-important: #7a4aa8;
+  --md-warning: #8f5f06;
+  --md-caution: #b5352f;
+}

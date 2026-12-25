@@ -1,0 +1,59 @@
+name: Bug report
+description: Markyn showed, changed or lost something it should not have.
+title: "bug: "
+labels:
+  - bug
+  - needs-triage
+body:
+  - type: markdown
+    attributes:
+      value: Report security problems privately (SECURITY.md), not here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in Markyn
+      options:
+        - Editing and the preview
+        - Opening, saving or reloading files
+        - Themes, settings or shortcuts
+        - Windows and menus
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      placeholder: "The table disappeared when I moved the cursor above it."
+    validations:
+      required: true
+  - type: textarea
+    id: markdown
+    attributes:
+      label: The Markdown it happened with
+      placeholder: "The smallest piece of the file that still shows the problem."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: "The table stays."
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Markyn version and system
+      placeholder: 0.1.0, or the commit you built; macOS 27.1, Windows 11 or your Linux desktop
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I agree to follow the Code of Conduct.
+          required: true

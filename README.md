@@ -1,0 +1,151 @@
+<p align="center">
+  <img src="docs/assets/icon.svg" alt="" width="112" height="112">
+</p>
+
+<h1 align="center">Markyn</h1>
+
+<p align="center">
+  <strong>A Markdown editor that formats as you type and never rewrites your files</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/tyldra/markyn/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tyldra/markyn/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
+  <a href="CONTRIBUTING.md"><img alt="Contributions welcome" src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg"></a>
+</p>
+
+<p align="center">
+  <a href="#try-it">Try it</a> ·
+  <a href="docs/customization.md">Customize</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/page-dark.png">
+    <img alt="Markyn with a travel plan open: a heading, a tip, a table and a task list drawn as a finished page, with stars around the bold words where the cursor is and the folder's files at the side" src="docs/assets/screenshots/page-light.png" width="880">
+  </picture>
+</p>
+
+---
+
+Markyn is a free, open-source Markdown editor for macOS, Windows and Linux. It shows a file as a
+finished page you can type in. The symbols appear only where your cursor is, and `⌘/` (`Ctrl+/` on
+Windows and Linux) switches the whole file to source and back. Saving changes only what you typed.
+
+> [!IMPORTANT]
+> Markyn is in early development and has no release yet, so for now you run it from source. It has
+> only been used on macOS so far. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Try it
+
+You need [Bun](https://bun.sh), [Rust](https://rustup.rs) and
+[Tauri's system packages](https://tauri.app/start/prerequisites/).
+
+```sh
+git clone https://github.com/tyldra/markyn.git
+cd markyn
+bun install
+bun run demo
+```
+
+The demo opens a copy of the sample folder, which shows every element, with temporary settings. It
+installs nothing, and quitting removes the copy. To open your own file, name it:
+
+```sh
+bun run demo path/to/file.md
+```
+
+## Features
+
+- **Your file stays yours.** Line endings, table spacing and list markers stay as they are, so Git
+  diffs stay small.
+- **Looks like GitHub.** Tables, task lists, alerts, footnotes, code colors, HTML and `<picture>`
+  images that follow light and dark, plus math and Mermaid diagrams.
+- **Edit in place.** Type in table cells, tick boxes, and change the properties between `---` as
+  text, dates and tags. Typing `/` on an empty line lists what you can insert.
+- **Holds a whole folder.** The sidebar lists its files, and `⌘⇧O` opens one by name.
+- **Images and pages.** Paste or drop an image and it is saved beside the document. Export a PDF
+  or one HTML file with everything in it. With [Pandoc](https://pandoc.org) installed, also Word,
+  OpenDocument, EPUB, LaTeX and more.
+- **Made to be changed.** 15 themes, each light and dark, any installed font, every shortcut, and
+  [your own themes, styles and icons](docs/customization.md).
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/source-dark.png">
+        <img alt="The same travel plan as Markdown source with colored symbols" src="docs/assets/screenshots/source-light.png" width="420">
+      </picture><br>
+      <b>Source</b><br>
+      <sub>The same file with every symbol, one shortcut away.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/math-dark.png">
+        <img alt="A page with an equation, a flowchart and a block of Python code" src="docs/assets/screenshots/math-light.png" width="420">
+      </picture><br>
+      <b>Math, diagrams and code</b><br>
+      <sub>Drawn in the page, in the theme’s colors.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/look-dark.png">
+        <img alt="The Look panel beside a document, with its list of themes open above the fonts and page sizes" src="docs/assets/screenshots/look-light.png" width="420">
+      </picture><br>
+      <b>Look</b><br>
+      <sub>Change the theme, fonts and page beside your own text.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/themes-dark.png">
+        <img alt="The settings, showing a preview of each of the 15 dark or light themes" src="docs/assets/screenshots/themes-light.png" width="420">
+      </picture><br>
+      <b>Themes</b><br>
+      <sub>15 families, each for light and for dark.</sub>
+    </td>
+  </tr>
+</table>
+
+## Files
+
+Markyn opens `.md`, `.markdown`, `.mdown`, `.mkd` and `.mdx`, and `.txt` as Markdown. In MDX files,
+components and imports show as code and never run. When another program changes an open file, the
+page updates; if you have unsaved changes, Markyn asks which version to keep.
+
+## Privacy and safety
+
+There is no account or telemetry. The only thing Markyn loads from the web by itself is the images,
+video and audio a document links to, and one setting stops the images. **Check for Updates** asks
+GitHub for the newest version, only when you choose it, and installs nothing.
+
+A document is untrusted: its HTML is cleaned, and it cannot run code or read your other files.
+[SECURITY.md](SECURITY.md) says what is protected and how to report a problem.
+
+## Uninstall
+
+Open **Settings → About → Uninstall Markyn…**. It lists what goes before it removes anything, and
+your documents and their pictures stay. This is everything Markyn adds:
+
+| What | macOS | Windows | Linux |
+| --- | --- | --- | --- |
+| Settings, shortcuts, recent files, themes, styles and icons | `~/Library/Application Support/Markyn` | `%APPDATA%\Markyn` | `~/.config/Markyn` |
+| What the system keeps for it | `com.tyldra.markyn` in `WebKit`, `Caches`, `HTTPStorages`, `Preferences` and `Saved Application State` of `~/Library` | `%LOCALAPPDATA%\com.tyldra.markyn` | `~/.local/share/com.tyldra.markyn` and `~/.cache/com.tyldra.markyn` |
+
+The settings folder goes to the Trash, so themes you made can be taken back. A copy run from source
+uses the name `markyn` for what the system keeps.
+
+## Contributing
+
+Bug reports, ideas, themes and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) goes
+from a fresh clone to `./scripts/check.sh`, which runs everything CI does.
+
+## License
+
+[Apache-2.0](LICENSE), copyright Yogesh Prasad. The bundled fonts, Hanken Grotesk and JetBrains
+Mono, are under the SIL Open Font License 1.1. The Catppuccin, Dracula, Everforest, GitHub, Gruvbox,
+Kanagawa, Nord, Rosé Pine, Solarized and Tokyo Night themes follow the color schemes of those names.

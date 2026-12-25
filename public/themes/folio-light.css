@@ -1,0 +1,29 @@
+/* Folio light: A printed book: cream paper, brown ink and a serif face. */
+:root {
+  --md-paper: #f8f1e3;
+  --md-raised: #fdf9ef;
+  --md-text: #3b2f24;
+  --md-heading: #2a2018;
+  --md-muted: #73634c;
+  --md-line: #d9d1c4;
+  --md-accent: #9c4a2f;
+  --md-accent-text: #95442a;
+  --md-link: #9c4a2f;
+  --md-selection: #e7cfbe;
+  --md-quote: #5d5146;
+  --md-code-paper: #efe6d3;
+  --md-code-text: #3b2f24;
+  --md-code-keyword: #7d4c7c;
+  --md-code-string: #526d2c;
+  --md-code-number: #9e4f17;
+  --md-code-comment: #73634c;
+  --md-code-name: #3d6189;
+  --md-code-type: #805f12;
+  --md-code-property: #2f7070;
+  --md-note: #3d6189;
+  --md-tip: #55702f;
+  --md-important: #7d4c7c;
+  --md-warning: #86651a;
+  --md-caution: #a8382b;
+  --md-font: var(--user-font, ui-serif), "Iowan Old Style", Charter, Georgia, serif;
+}

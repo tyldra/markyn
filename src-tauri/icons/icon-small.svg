@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Markyn</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a2d2f"/><stop offset="1" stop-color="#060707"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="270" y1="400" x2="505" y2="520"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#d5d8da"/></linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="519" y1="520" x2="754" y2="400"><stop stop-color="#6d7478"/><stop offset=".8" stop-color="#b4bbbf"/></linearGradient>
+  </defs>
+  <path d="M512 100C712 100 812.7 95.3 870.7 153.3C928.7 211.3 924 312 924 512C924 712 928.7 812.7 870.7 870.7C812.7 928.7 712 924 512 924C312 924 211.3 928.7 153.3 870.7C95.3 812.7 100 712 100 512C100 312 95.3 211.3 153.3 153.3C211.3 95.3 312 100 512 100Z" fill="url(#tile)"/>
+  <g transform="translate(512 512) scale(1.36) translate(-512 -532)" stroke-linejoin="round" stroke-width="44">
+    <path d="M296 352L480 470V712L296 594Z" fill="url(#left)" stroke="url(#left)"/>
+    <path d="M728 352L544 470V712L728 594Z" fill="url(#right)" stroke="url(#right)"/>
+  </g>
+</svg>

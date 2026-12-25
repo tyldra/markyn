@@ -1,0 +1,28 @@
+/* Everforest light: Everforest Light, darkened where it was hard to read. */
+:root {
+  --md-paper: #fdf6e3;
+  --md-raised: #fffbef;
+  --md-text: #435159;
+  --md-heading: #37434a;
+  --md-muted: #5f6e5f;
+  --md-line: #dfdbce;
+  --md-accent: #7f9106;
+  --md-accent-text: #5d6b04;
+  --md-link: #657500;
+  --md-selection: #e5e5bf;
+  --md-quote: #5f696d;
+  --md-code-paper: #f4f0d9;
+  --md-code-text: #435159;
+  --md-code-keyword: #af3d8e;
+  --md-code-string: #637200;
+  --md-code-number: #aa5005;
+  --md-code-comment: #5f6e5f;
+  --md-code-name: #0572a2;
+  --md-code-type: #8b6304;
+  --md-code-property: #037a56;
+  --md-note: #0d75a5;
+  --md-tip: #657500;
+  --md-important: #b64395;
+  --md-warning: #936800;
+  --md-caution: #d02c31;
+}

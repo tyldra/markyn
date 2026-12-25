@@ -1,0 +1,28 @@
+/* Kanagawa light: Kanagawa Lotus on a lighter paper. */
+:root {
+  --md-paper: #f7f3da;
+  --md-raised: #fdfae9;
+  --md-text: #494959;
+  --md-heading: #3e3e66;
+  --md-muted: #686559;
+  --md-line: #dad7c6;
+  --md-accent: #4d699b;
+  --md-accent-text: #425d8f;
+  --md-link: #4d699b;
+  --md-selection: #d3d7cf;
+  --md-quote: #62626c;
+  --md-code-paper: #eee8c4;
+  --md-code-text: #494959;
+  --md-code-keyword: #624c83;
+  --md-code-string: #556e34;
+  --md-code-number: #9d5303;
+  --md-code-comment: #686559;
+  --md-code-name: #4a6698;
+  --md-code-type: #6b6534;
+  --md-code-property: #4b6c67;
+  --md-note: #4d699b;
+  --md-tip: #5b743a;
+  --md-important: #624c83;
+  --md-warning: #746e3c;
+  --md-caution: #c1394e;
+}

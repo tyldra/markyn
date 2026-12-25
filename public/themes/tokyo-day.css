@@ -1,0 +1,28 @@
+/* Tokyo Night light: Tokyo Night Day, with ink for text in place of its blue. */
+:root {
+  --md-paper: #eceef4;
+  --md-raised: #f8f9fc;
+  --md-text: #343b58;
+  --md-heading: #252b45;
+  --md-muted: #575f88;
+  --md-line: #cdd1dc;
+  --md-accent: #2e7de9;
+  --md-accent-text: #015bc2;
+  --md-link: #1367d1;
+  --md-selection: #c7d8f4;
+  --md-quote: #555c76;
+  --md-code-paper: #e1e2e7;
+  --md-code-text: #343b58;
+  --md-code-keyword: #7847bd;
+  --md-code-string: #4d692e;
+  --md-code-number: #984e00;
+  --md-code-comment: #575f88;
+  --md-code-name: #015ec7;
+  --md-code-type: #7d5e30;
+  --md-code-property: #006b8f;
+  --md-note: #1367d1;
+  --md-tip: #557236;
+  --md-important: #7847bd;
+  --md-warning: #836336;
+  --md-caution: #d20851;
+}

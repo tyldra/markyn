@@ -1,0 +1,111 @@
+/* Blueprint: an example of how far a theme can go. It changes the colors, fonts, sizes, lines,
+   corners, numbers, panels, headings, tables, quotes and one icon. Copy it to start your own. */
+:root {
+  --md-paper: #12304f;
+  --md-raised: #1b3f63;
+  --md-text: #dfeaf5;
+  --md-heading: #ffffff;
+  --md-muted: #a3bfd9;
+  --md-line: #5f86ab;
+  --md-accent: #ffd166;
+  --md-accent-text: #ffd166;
+  --md-link: #9fd8ff;
+  --md-selection: #35618a;
+  --md-quote: #c8dbed;
+  --md-code-paper: #0d2540;
+  --md-code-text: #dfeaf5;
+  --md-code-keyword: #ffb4a2;
+  --md-code-string: #b5e48c;
+  --md-code-number: #ffd166;
+  --md-code-comment: #a3bfd9;
+  --md-code-name: #9fd8ff;
+  --md-code-type: #f4c2ff;
+  --md-code-property: #8fe3d9;
+  --md-note: #9fd8ff;
+  --md-tip: #b5e48c;
+  --md-important: #f4c2ff;
+  --md-warning: #ffd166;
+  --md-caution: #ffb4a2;
+
+  /* Fonts and sizes. A choice in the settings still goes first. */
+  --ui-font: "JetBrains Mono Variable", monospace;
+  --md-font: var(--user-font, "JetBrains Mono Variable"), monospace;
+  --md-size: 15px;
+  --md-leading: 1.75;
+  --md-width: 780px;
+
+  /* Shapes */
+  --md-corners: 0;
+  --md-line-width: 1.5px;
+  --md-bar-width: 6px;
+  --md-icon-weight: 1.2;
+  --md-cursor-width: 8px;
+  --md-cursor: rgb(255 209 102 / 60%);
+
+  /* Line numbers */
+  --md-number: #7fa3c4;
+  --md-number-size: 11px;
+  --md-number-active: #12304f;
+  --md-number-active-paper: #ffd166;
+
+  /* The window */
+  --ui-side: #0d2540;
+  --ui-title-bar: #0d2540;
+  --ui-hover: #1b3f63;
+  --ui-selected: #ffd166;
+  --ui-selected-text: #12304f;
+}
+
+/* Graph paper */
+.cm-editor .cm-scroller {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+#title-bar {
+  border-bottom: var(--md-line-width) solid var(--md-line);
+}
+
+/* Headings: those you write, and those in HTML and exported pages */
+.md-h1,
+.md-block h1 {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.md-h2,
+.md-block h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--md-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+/* Tables with a filled first row and stripes */
+.md-block th {
+  background: var(--md-code-paper);
+}
+.md-block tbody tr:nth-child(even) td {
+  background: rgb(255 255 255 / 4%);
+}
+.md-block :is(th, td),
+.md-block tbody tr:last-child td {
+  border: var(--md-line-width) solid var(--md-line);
+  padding: 0.5em 0.9em;
+}
+
+.md-quote {
+  font-style: italic;
+}
+
+/* One icon: a compass for the Look button */
+svg[data-icon="look"] {
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M8 1.5v2M7 4 3 14M9 4l4 10M4.8 10h6.4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+svg[data-icon="look"] > * {
+  display: none;
+}

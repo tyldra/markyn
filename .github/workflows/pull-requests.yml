@@ -1,0 +1,122 @@
+# Pull request checks that judge, in one file. Every job reads metadata from
+# the API and never checks out or runs the pull request's code, so
+# pull_request_target is safe here: the workflow and its config come from the
+# default branch, and a pull request cannot rewrite the checks that judge it.
+# This file is the only one the repository's Actions policy allows
+# pull_request_target for
+# (docs.github.com/en/actions/reference/security/securely-using-pull_request_target).
+#
+# - protected-files (required): only the maintainers in .github/MAINTAINERS
+#   change what decides how the project is run, checked, released, signed or
+#   licensed. A Dependabot pull request may change workflow files only, to
+#   update action pins, and only while every commit in it is Dependabot's own
+#   signed commit. Nothing else is exempt, other workflows' pull requests
+#   (github-actions[bot]) included: anyone with write access can push to
+#   those. With no bypass on the ruleset, a failing pull request cannot merge.
+#
+# Until outside contributions cause a real problem, this is the only check. The
+# linked-issue, pr-messages, labeler and contributors jobs, and the issues
+# trigger they need, come back then; git history has them.
+name: pull-requests
+
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout; reads API metadata and default-branch config only
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  protected-files:
+    name: protected-files
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check the files this pull request changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+          COMMITS: ${{ github.event.pull_request.commits }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # The only accounts that change protected files, whatever access anyone
+          # else is given: .github/MAINTAINERS on the default branch. A failed
+          # read stops the step (bash -e) instead of passing it.
+          maintainers=$(gh api "repos/$REPO/contents/.github/MAINTAINERS" -H 'Accept: application/vnd.github.raw')
+          while IFS= read -r line; do
+            login=${line%%#*}
+            login=${login//[[:space:]]/}
+            if [ -n "$login" ] && [ "${login,,}" = "${AUTHOR,,}" ]; then
+              echo "Opened by $AUTHOR, a maintainer: any file may change."
+              exit 0
+            fi
+          done <<< "$maintainers"
+          # The file listing stops at 3000 files; past that nothing can be judged.
+          if [ "$CHANGED" -gt 3000 ]; then
+            echo "::error::$CHANGED changed files: only a maintainer can open a pull request this large."
+            exit 1
+          fi
+          protected() {
+            case $1 in
+              .github/*) return 0 ;;
+              LICENSE | LICENSE.* | LICENSE-* | COPYING | COPYING.* | NOTICE | NOTICE.*) return 0 ;;
+              SECURITY.md | CODE_OF_CONDUCT.md | CONTRIBUTING.md | GOVERNANCE.md | SUPPORT.md) return 0 ;;
+              docs/SECURITY.md | docs/CODE_OF_CONDUCT.md | docs/CONTRIBUTING.md) return 0 ;;
+              docs/GOVERNANCE.md | docs/SUPPORT.md) return 0 ;;
+              MAINTAINERS | MAINTAINERS.md | CODEOWNERS | docs/CODEOWNERS) return 0 ;;
+              # Agent instructions and settings steer maintainers' tools.
+              AGENTS.md | */AGENTS.md | CLAUDE.md | */CLAUDE.md | GEMINI.md | */GEMINI.md) return 0 ;;
+              .claude/* | .agents/* | .cursor/* | .mcp.json) return 0 ;;
+              */.claude/* | */.agents/* | */.cursor/* | */.mcp.json) return 0 ;;
+              # What CI runs and checks, and what the app may do.
+              scripts/check.sh | scripts/ci-scope.* | scripts/smoke.sh | src-tauri/tauri.conf.json | src-tauri/capabilities/*) return 0 ;;
+            esac
+            return 1
+          }
+          # A failed listing stops the step (bash -e) instead of passing it.
+          files=$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          # Dependabot may update action pins in workflow files while nobody else
+          # has added to its pull request: every commit is authored by
+          # Dependabot, committed and signed by GitHub. A failed read, or more
+          # commits than the API lists (250), leaves the files protected.
+          dependabot=false
+          if [ "$AUTHOR" = 'dependabot[bot]' ] && [ "$COMMITS" -lt 250 ]; then
+            foreign=$(gh api --paginate "repos/$REPO/pulls/$NUMBER/commits" --jq '.[]
+              | select(.author.login != "dependabot[bot]" or .committer.login != "web-flow"
+                or .commit.verification.verified != true) | .sha')
+            if [ -z "$foreign" ]; then dependabot=true; fi
+          fi
+          # The lists show the pull request as it is now; the result lands on the
+          # commit that started this run. A moved head fails.
+          head=$(gh api "repos/$REPO/pulls/$NUMBER" --jq .head.sha)
+          if [ "$head" != "$HEAD_SHA" ]; then
+            echo "::error::The head moved since this run started; the newer run judges it."
+            exit 1
+          fi
+          blocked=()
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            if [ "$dependabot" = true ]; then
+              case $file in .github/workflows/*) continue ;; esac
+            fi
+            if protected "$file"; then blocked+=("$file"); fi
+          done <<< "$files"
+          if [ ${#blocked[@]} -eq 0 ]; then
+            echo "No maintainer-owned files changed."
+            exit 0
+          fi
+          # File names come from the pull request; keep them from being read as
+          # workflow commands.
+          stop=$(openssl rand -hex 16)
+          echo "::stop-commands::$stop"
+          echo "Only maintainers change these files:"
+          printf '  %s\n' "${blocked[@]}"
+          echo "::$stop::"
+          echo "::error::This pull request changes files only maintainers change. Open an issue describing the change instead (CONTRIBUTING.md)."
+          exit 1

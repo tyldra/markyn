@@ -1,0 +1,28 @@
+/* Solarized light: Solarized Light, darkened where it was hard to read. */
+:root {
+  --md-paper: #fdf6e3;
+  --md-raised: #fffbf0;
+  --md-text: #3a4f56;
+  --md-heading: #073642;
+  --md-muted: #546a72;
+  --md-line: #dddbcd;
+  --md-accent: #268bd2;
+  --md-accent-text: #0067a4;
+  --md-link: #0172b5;
+  --md-selection: #d5e1e2;
+  --md-quote: #58686b;
+  --md-code-paper: #eee8d5;
+  --md-code-text: #3a4f56;
+  --md-code-keyword: #5b5fb1;
+  --md-code-string: #5e6d02;
+  --md-code-number: #b83c00;
+  --md-code-comment: #546a72;
+  --md-code-name: #0469a7;
+  --md-code-type: #826203;
+  --md-code-property: #00746d;
+  --md-note: #0172b5;
+  --md-tip: #667605;
+  --md-important: #6468ba;
+  --md-warning: #8d6a00;
+  --md-caution: #d52929;
+}

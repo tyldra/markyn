@@ -1,0 +1,156 @@
+# Every job runs scripts/check.sh, as developers do. "changes" first picks the jobs a change needs
+# (scripts/ci-scope.sh), so a pull request that only edits documents finishes in seconds. Only the
+# "ci" job is meant to be required, so the others can change without touching the repository's
+# rules. There are no paths filters: a skipped workflow never reports, and a merge would wait
+# forever.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        # With pipefail, a failing scope script fails the job. Empty outputs would skip every check.
+        shell: bash
+    outputs:
+      page: ${{ steps.scope.outputs.page }}
+      rust: ${{ steps.scope.outputs.rust }}
+      scripts: ${{ steps.scope.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request checks out its merge commit, whose first parent is the base branch.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Decide what to check
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # A push to main checks everything.
+          base=""
+          if [ "$EVENT" = pull_request ]; then base=$(git rev-parse HEAD^1); fi
+          ./scripts/ci-scope.sh areas "$base" | tee -a "$GITHUB_OUTPUT"
+
+  scripts:
+    name: Scripts and workflows
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-lint-tools
+      - run: ./scripts/check.sh scripts
+
+  page:
+    name: Page
+    needs: changes
+    if: needs.changes.outputs.page == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: ./scripts/check.sh page
+
+  rust:
+    name: Rust on ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-24.04 }
+          - { name: Windows, os: windows-2025 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Install the Linux web view
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: bun install --frozen-lockfile
+      - shell: bash
+        run: ./scripts/check.sh rust
+
+  macos:
+    # The Mac also opens the built app and checks what its web view shows, so changes to the page
+    # run here too.
+    name: App on macOS
+    needs: changes
+    if: needs.changes.outputs.page == 'true' || needs.changes.outputs.rust == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: bun install --frozen-lockfile
+      - name: Check
+        env:
+          RUST: ${{ needs.changes.outputs.rust }}
+        run: |
+          stages=(app)
+          if [ "$RUST" = true ]; then stages=(rust app); fi
+          ./scripts/check.sh "${stages[@]}"
+
+  ci:
+    # The one required check: every job passed, or was skipped because the change did not need it.
+    name: ci
+    if: always()
+    needs: [changes, scripts, page, rust, macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "::error::A job finished with: $result"; exit 1 ;;
+            esac
+          done

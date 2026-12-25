@@ -1,0 +1,28 @@
+/* Nord dark: Nord. */
+:root {
+  --md-paper: #2e3440;
+  --md-raised: #3b4252;
+  --md-text: #d8dee9;
+  --md-heading: #f2f6fb;
+  --md-muted: #a6b0c3;
+  --md-line: #484e5a;
+  --md-accent: #88c0d0;
+  --md-accent-text: #88c0d0;
+  --md-link: #88c0d0;
+  --md-selection: #495d6b;
+  --md-quote: #b3b9c5;
+  --md-code-paper: #272c36;
+  --md-code-text: #d8dee9;
+  --md-code-keyword: #b48ead;
+  --md-code-string: #a3be8c;
+  --md-code-number: #d08770;
+  --md-code-comment: #a3adbf;
+  --md-code-name: #81a1c1;
+  --md-code-type: #ebcb8b;
+  --md-code-property: #8fbcbb;
+  --md-note: #93b4d5;
+  --md-tip: #a3be8c;
+  --md-important: #caa4c3;
+  --md-warning: #ebcb8b;
+  --md-caution: #f9959d;
+}

@@ -1,0 +1,28 @@
+/* Tokyo Night dark: Tokyo Night. */
+:root {
+  --md-paper: #1a1b26;
+  --md-raised: #292e42;
+  --md-text: #c0caf5;
+  --md-heading: #dfe5fb;
+  --md-muted: #9098bf;
+  --md-line: #323544;
+  --md-accent: #7aa2f7;
+  --md-accent-text: #7aa2f7;
+  --md-link: #7aa2f7;
+  --md-selection: #374262;
+  --md-quote: #9ba3c7;
+  --md-code-paper: #16161e;
+  --md-code-text: #c0caf5;
+  --md-code-keyword: #bb9af7;
+  --md-code-string: #9ece6a;
+  --md-code-number: #ff9e64;
+  --md-code-comment: #8189af;
+  --md-code-name: #7aa2f7;
+  --md-code-type: #e0af68;
+  --md-code-property: #7dcfff;
+  --md-note: #7aa2f7;
+  --md-tip: #9ece6a;
+  --md-important: #bb9af7;
+  --md-warning: #e0af68;
+  --md-caution: #f7768e;
+}

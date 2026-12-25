@@ -1,0 +1,120 @@
+# Dependabot's pull requests, kept as pull requests so every change can be
+# read, land on main by themselves once the ruleset's required checks pass:
+# "ci", plus "protected-files" from pull-requests.yml, which passes for
+# Dependabot while every commit is its own signed one. Patch
+# and minor updates merge, GitHub Actions ones included. A failing check
+# leaves any of them open.
+#
+# Merged only while the pull request is one commit at the head this run read,
+# authored by Dependabot and committed and signed by GitHub. After anyone
+# pushes or presses "Update branch", it waits for a maintainer, who asks
+# Dependabot to recreate it ("@dependabot recreate"). The merge names that
+# head (--match-head-commit) and writes the commit subject itself.
+#
+# A major update (semver-major in Dependabot's commit message, or below 1.0 a
+# new minor version, 0.3 to 0.4) can remove or change what the project uses,
+# so it never merges by itself: the run comments once on Dependabot's pull
+# request and leaves it to a maintainer. When the update needs no other
+# change, the maintainer merges Dependabot's pull request. When it does, the
+# maintainer opens their own pull request from Dependabot's commit: no
+# workflow opens one, because protected-files exempts no pull request opened
+# with GITHUB_TOKEN (github-actions[bot]), and a GitHub Actions update changes
+# workflow files.
+#
+# GitHub's auto-merge, which the usual setup arms on the pull request event,
+# needs the repository's "Allow auto-merge" setting, and that stays off:
+# merging is a maintainer's (or their agent's) decision, not a setting. So
+# this workflow runs hourly (and by hand), looks only at open pull requests
+# Dependabot opened in this repository, and merges those whose required
+# checks have all passed. A schedule, unlike pull request or workflow_run
+# triggers, never runs on anyone else's pull request, and zizmor accepts it.
+# A merge by GITHUB_TOKEN starts no push workflows on main; the next push
+# runs them.
+name: dependabot-auto-merge
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: merge
+    if: github.repository == 'tyldra/markyn'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    steps:
+      - name: Merge minor and patch updates, and flag a major one for a maintainer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BASE: main
+        run: |
+          set -euo pipefail
+          # A major update: Dependabot's semver-major, or below 1.0 a new minor
+          # version, which Cargo and npm read as breaking too (0.3 to 0.4).
+          breaking() {
+            local old_major old_minor new_major new_minor
+            grep -q 'update-type: version-update:semver-major' <<<"$1" && return 0
+            while read -r old_major old_minor new_major new_minor; do
+              if [ "$old_major" = 0 ] && [ "$new_major" = 0 ] && [ "$old_minor" != "$new_minor" ]; then
+                return 0
+              fi
+            done < <(sed -nE 's/.*[Ff]rom v?([0-9]+)\.([0-9]+)[^ ]* to v?([0-9]+)\.([0-9]+).*/\1 \2 \3 \4/p' <<<"$1")
+            return 1
+          }
+          export MARKER='<!-- dependabot-auto-merge: major -->'
+          mapfile -t open < <(gh pr list --base "$BASE" --author "app/dependabot" --state open \
+            --json number,headRefOid --jq '.[] | "\(.number) \(.headRefOid)"')
+          for line in "${open[@]}"; do
+            read -r number sha <<<"$line"
+            # One line per commit: its SHA, and whether Dependabot wrote it and
+            # GitHub committed and signed it. Anything but one such line at the
+            # head listed above is left alone.
+            commits=$(gh api --paginate "repos/$GH_REPO/pulls/$number/commits" --jq '.[] | [.sha,
+              (.author.login == "dependabot[bot]" and .committer.login == "web-flow"
+              and .commit.verification.verified == true)] | @tsv' </dev/null)
+            if [ "$commits" != "$sha"$'\t'true ]; then
+              echo "::warning::#$number is not a single signed Dependabot commit at its head: left for a maintainer."
+              continue
+            fi
+            # Dependabot's commit message lists each update with its versions and
+            # update-type.
+            message=$(gh api "repos/$GH_REPO/commits/$sha" --jq .commit.message </dev/null)
+            if breaking "$message"; then
+              # Commented once: the marker says this run already did.
+              flagged=$(gh pr view "$number" --json comments \
+                --jq '[.comments[] | select(.body | contains(env.MARKER))] | length' </dev/null)
+              if [ "$flagged" = 0 ]; then
+                {
+                  echo "A major update, so it doesn't merge by itself. A maintainer reads the release notes linked above. If nothing else needs to change, they merge this pull request. If the update needs changes, they open their own pull request from this commit (\`git switch -c deps/major/$number $sha\` after \`git fetch origin\`) with those changes, and this one closes when that one merges."
+                  echo
+                  echo "$MARKER"
+                } >"$RUNNER_TEMP/body.md"
+                gh pr comment "$number" --body-file "$RUNNER_TEMP/body.md" </dev/null
+              fi
+              echo "#$number: a major update; left for a maintainer."
+              continue
+            fi
+            ready=$(gh pr checks "$number" --required --json bucket \
+              --jq 'length > 0 and all(.[]; .bucket == "pass" or .bucket == "skipping")' </dev/null || echo false)
+            if [ "$ready" != "true" ]; then
+              echo "#$number: required checks are not all green."
+              continue
+            fi
+            title=$(gh pr view "$number" --json title --jq .title </dev/null)
+            gh pr merge "$number" --squash --delete-branch --match-head-commit "$sha" \
+              --subject "$title (#$number)" --body "" </dev/null ||
+              echo "::warning::#$number did not merge"
+          done

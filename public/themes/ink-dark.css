@@ -1,0 +1,28 @@
+/* Ink dark: White on true black, which an OLED screen shows by going dark. */
+:root {
+  --md-paper: #000000;
+  --md-raised: #161616;
+  --md-text: #e4e4e4;
+  --md-heading: #ffffff;
+  --md-muted: #969696;
+  --md-line: #0c0c0c;
+  --md-accent: #e4e4e4;
+  --md-accent-text: #e4e4e4;
+  --md-link: #e4e4e4;
+  --md-selection: #3a3a3a;
+  --md-quote: #a9a9a9;
+  --md-code-paper: #101010;
+  --md-code-text: #e4e4e4;
+  --md-code-keyword: #ffffff;
+  --md-code-string: #a8a8a8;
+  --md-code-number: #c0c0c0;
+  --md-code-comment: #8c8c8c;
+  --md-code-name: #f4f4f4;
+  --md-code-type: #d0d0d0;
+  --md-code-property: #c8c8c8;
+  --md-note: #8fbcf5;
+  --md-tip: #7fce96;
+  --md-important: #c9a5f0;
+  --md-warning: #e3c06a;
+  --md-caution: #ff8a80;
+}

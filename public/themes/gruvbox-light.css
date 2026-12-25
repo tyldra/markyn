@@ -1,0 +1,28 @@
+/* Gruvbox light: Gruvbox Light, darkened where it was hard to read. */
+:root {
+  --md-paper: #fbf1c7;
+  --md-raised: #fdf7dc;
+  --md-text: #3c3836;
+  --md-heading: #282828;
+  --md-muted: #6d6156;
+  --md-line: #dbd3b0;
+  --md-accent: #af3a03;
+  --md-accent-text: #a73500;
+  --md-link: #af3a03;
+  --md-selection: #efcda3;
+  --md-quote: #5e5951;
+  --md-code-paper: #f2e5bc;
+  --md-code-text: #3c3836;
+  --md-code-keyword: #8f3f71;
+  --md-code-string: #6d6802;
+  --md-code-number: #af3a03;
+  --md-code-comment: #6d6156;
+  --md-code-name: #076678;
+  --md-code-type: #8c5900;
+  --md-code-property: #366f4d;
+  --md-note: #076678;
+  --md-tip: #736e01;
+  --md-important: #8f3f71;
+  --md-warning: #986000;
+  --md-caution: #9d0006;
+}

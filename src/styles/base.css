@@ -1,0 +1,766 @@
+/* The window: reset, interface tokens and the editor's own chrome.
+   Themes set the --md-* values; the --ui-* values are mixed from them. */
+:where(:root) {
+  --md-cursor: var(--md-accent);
+  --md-cursor-width: 2px;
+  --md-number: var(--md-muted);
+  --md-number-font: var(--ui-font);
+  --md-number-size: 12px;
+  --page-number-size: calc(var(--md-number-size) + var(--md-grow) * 0.0015);
+  --md-number-weight: 450;
+  --md-number-active: var(--md-accent-text);
+  --md-number-active-paper: color-mix(in srgb, var(--md-accent) 16%, transparent);
+  --md-number-line: var(--md-line);
+  --md-number-line-width: var(--md-line-width);
+  --ui-text: var(--md-text);
+  --ui-muted: var(--md-muted);
+  /* Dark paper needs more to show the same step. */
+  --ui-fill: color-mix(in srgb, var(--md-text) var(--ui-step, 7%), transparent);
+  --ui-fill-hover: color-mix(in srgb, var(--md-text) calc(var(--ui-step, 7%) + 5%), transparent);
+  --ui-track: color-mix(in srgb, var(--md-text) 24%, transparent);
+  --ui-knob: #fff;
+  --ui-raised: var(--md-raised);
+  --ui-side: var(--md-paper);
+  --ui-title-bar: var(--md-paper);
+  --ui-hover: var(--ui-fill);
+  --ui-selected: var(--ui-fill);
+  --ui-selected-text: var(--md-accent-text);
+  --ui-scrim: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 45%));
+  --ui-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--md-text) 14%, transparent), 0 2px 6px rgb(0 0 0 / 6%),
+    0 16px 40px rgb(0 0 0 / 14%);
+  --ui-font: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --md-font: var(--user-font, "Hanken Grotesk Variable"), system-ui, sans-serif;
+  --md-heading-font: var(--user-heading-font, var(--md-font)), var(--md-font);
+  --md-code-font: var(--user-code-font, "JetBrains Mono Variable"), ui-monospace, monospace;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--md-paper);
+}
+
+body {
+  color: var(--md-text);
+  font-family: var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+button,
+label {
+  cursor: default;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--md-accent);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: var(--md-selection);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: calc(6px * var(--md-corners));
+  background: color-mix(in srgb, var(--md-text) 22%, transparent) content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--md-text) 38%, transparent);
+}
+
+.cm-editor {
+  height: 100%;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-editor .cm-scroller {
+  --text-left: max(48px, (100% - var(--page-width)) / 2);
+
+  overflow-x: hidden;
+  font-family: var(--md-font);
+  line-height: var(--md-leading);
+}
+
+.cm-editor .cm-content {
+  box-sizing: border-box;
+  /* A wide table must not push the page out of a narrow window. */
+  min-width: 0;
+  /* The text keeps to the page. What is left at its right is room for what is wider. */
+  max-width: calc(var(--page-wide) + 96px);
+  margin-inline: calc(var(--text-left) - 48px) 0;
+  padding: 36px 48px 40vh;
+  caret-color: var(--md-cursor);
+  font-size: var(--page-size);
+}
+
+.cm-editor .cm-line {
+  padding: 0;
+}
+
+.cm-editor .cm-content > :is(.cm-line, .md-block) {
+  box-sizing: border-box;
+  max-width: var(--page-width);
+}
+
+.cm-editor .cm-content > .md-block-table {
+  max-width: calc(100% - var(--md-depth, 0) * 1.6em);
+}
+
+/* As wide as its longest line needs, where the window has the room. */
+.cm-editor .cm-content > .md-fence {
+  max-width: calc(
+    max(var(--page-width), min(var(--page-wide), var(--md-columns, 0) * 1ch + 2.4em)) -
+    var(--md-inset, 0px)
+  );
+}
+
+.cm-editor .cm-cursor {
+  border-left: var(--md-cursor-width) solid var(--md-cursor);
+}
+
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: var(--md-selection);
+}
+
+/* A selection that goes on to the next line is drawn from edge to edge; keep it to the text. */
+.cm-editor .cm-selectionLayer {
+  width: 100%;
+  clip-path: inset(
+    0 max(48px, 100% - var(--text-left) - var(--page-width)) -10000000px var(--text-left)
+  );
+}
+
+.cm-editor .cm-scroller:has(.md-fence[style*="--md-columns"]) .cm-selectionLayer {
+  clip-path: inset(
+    0 max(48px, 100% - var(--text-left) - var(--page-wide)) -10000000px var(--text-left)
+  );
+}
+
+/* The paper of code covers that layer, so what is selected in code is marked by the browser. */
+.cm-editor .cm-scroller .cm-content .md-fence::selection,
+.cm-editor .cm-scroller .cm-content .md-fence ::selection {
+  background: var(--md-selection) !important;
+}
+
+/* Line numbers stand in the page's own margin, so turning them on moves nothing unless the
+   window is too narrow for them. */
+.cm-editor .cm-scroller:has(> .cm-gutters) {
+  --text-left: max(90px, (100% - var(--page-width)) / 2);
+}
+
+.cm-editor .cm-gutters {
+  width: 90px;
+  margin-inline: calc(var(--text-left) - 90px) -48px;
+  border: 0;
+  background: none;
+  color: var(--md-muted);
+  font-family: var(--md-font);
+  font-size: var(--page-size);
+}
+
+/* Sets the numbers apart from the text, from its first line to its last. */
+.cm-editor .cm-gutters::after {
+  position: absolute;
+  top: 36px;
+  right: 28px;
+  bottom: 40vh;
+  width: var(--md-number-line-width);
+  background: var(--md-number-line);
+  content: "";
+}
+
+.cm-editor .cm-gutters + .cm-content {
+  margin-left: 0;
+}
+
+.cm-editor .md-numbers {
+  width: 100%;
+}
+
+/* Each number takes the shape of its line, which puts it on the same baseline. From there it
+   moves up until the middle of its digits meets the middle of the line's capitals. */
+.cm-editor .md-number {
+  margin-inline: 0 !important;
+  padding-inline: 0 51px !important;
+  border-radius: 0;
+  background: none;
+  color: var(--md-number);
+  letter-spacing: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cm-editor .md-number > span {
+  position: relative;
+  top: calc(var(--page-number-size) * 0.35 - 0.35em);
+}
+
+.cm-editor .md-number > span > span {
+  display: inline-block;
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border-radius: calc(6px * var(--md-corners));
+  font-family: var(--md-number-font);
+  font-size: var(--page-number-size);
+  font-weight: var(--md-number-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    color 0.12s ease-out,
+    background-color 0.12s ease-out;
+}
+
+.cm-editor .md-number:is(.md-number-selected, :hover):not(.md-number-active) > span > span {
+  color: var(--md-text);
+}
+
+.cm-editor .md-number.md-number-active > span > span {
+  background: var(--md-number-active-paper);
+  color: var(--md-number-active);
+  font-weight: 600;
+}
+
+.cm-editor .md-number-first.md-heading {
+  padding-top: 0 !important;
+}
+
+/* Rendered blocks have space of their own above the first row. */
+.cm-editor .md-number:is(.md-number-html, .md-number-math, .md-number-toc) {
+  padding-top: 0.45em;
+}
+
+.cm-editor .md-number-properties {
+  padding-top: 1em;
+}
+
+.cm-editor .md-number-table {
+  padding-top: 0.9em;
+}
+
+.cm-editor .md-number-rule {
+  line-height: 0.85;
+}
+
+/* Empty lines keep the count going without asking for attention. */
+.cm-editor
+  .md-number:is(.md-blank, .md-fence-last.md-fence-closed):not(
+    .md-number-active,
+    .md-number-selected,
+    :hover
+  ) {
+  opacity: 0.5;
+}
+
+.cm-editor.md-source .cm-gutters {
+  font-family: var(--md-code-font);
+  font-size: calc(var(--page-size) * 0.88);
+}
+
+.cm-editor.md-focus .md-number:not(.md-number-active) {
+  opacity: 0.32;
+}
+
+.cm-editor .cm-activeLine {
+  background: none;
+}
+
+.cm-editor.md-source .cm-content {
+  font-family: var(--md-code-font);
+  font-size: calc(var(--page-size) * 0.88);
+}
+
+.cm-editor.md-focus :is(.cm-line, .md-block):not(.cm-activeLine) {
+  opacity: 0.32;
+}
+
+/* Find and replace: floats over the page, so opening it moves nothing. */
+.cm-editor .cm-panels-top {
+  position: absolute;
+  top: 4px;
+  right: 20px;
+  left: auto;
+  border: 0;
+  background: none;
+  color: var(--ui-text);
+}
+
+.md-find {
+  display: grid;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(430px, calc(100vw - 40px));
+  padding: 8px;
+  border-radius: calc(12px * var(--md-corners));
+  background: var(--ui-raised);
+  box-shadow: var(--ui-shadow);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  animation: find-open 0.16s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.md-find-row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.md-find-row[hidden] {
+  display: none;
+}
+
+.md-find-row + .md-find-row {
+  padding-left: 28px;
+}
+
+.md-find-box {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+  align-items: center;
+  min-width: 0;
+  height: 32px;
+  margin-right: 4px;
+  padding-right: 4px;
+  border-radius: calc(8px * var(--md-corners));
+  background: var(--ui-fill);
+}
+
+.md-find-box:focus-within {
+  box-shadow: 0 0 0 1.5px var(--md-accent);
+}
+
+.md-find-none .md-find-box:has(.md-find-count) {
+  box-shadow: 0 0 0 1.5px var(--md-caution);
+}
+
+.md-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 10px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ui-text);
+  font: inherit;
+}
+
+.md-find input::placeholder {
+  color: var(--ui-muted);
+}
+
+.md-find-count {
+  padding-inline: 4px 6px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.md-find-none .md-find-count {
+  color: var(--md-caution);
+}
+
+.md-find button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(6px * var(--md-corners));
+  background: none;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.md-find button:hover:not(:disabled) {
+  background: var(--ui-fill-hover);
+  color: var(--ui-text);
+}
+
+.md-find button:disabled {
+  opacity: 0.4;
+}
+
+.md-find .md-find-option {
+  min-width: 24px;
+  height: 24px;
+}
+
+.md-find .md-find-option[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--md-accent) 20%, transparent);
+  color: var(--md-accent-text);
+}
+
+.md-find .md-find-text {
+  padding-inline: 10px;
+  background: var(--ui-fill);
+  color: var(--ui-text);
+}
+
+.md-find-expand svg {
+  transition: rotate 0.14s ease-out;
+}
+
+.md-find-expand[aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+
+.md-find svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(1.5 * var(--md-icon-weight));
+}
+
+/* Amber, as green already means the symbols you type. The current match is solid. */
+.cm-editor .cm-searchMatch {
+  border-radius: calc(3px * var(--md-corners));
+  background: color-mix(in srgb, var(--md-find, #ffbf1f) 36%, transparent);
+}
+
+.cm-editor .cm-searchMatch-selected {
+  background: var(--md-find, #ffbf1f);
+  box-shadow:
+    0 0 0 2px var(--md-find, #ffbf1f),
+    inset 0 0 0 1px var(--md-find, #ffbf1f);
+  animation: find-match 0.38s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.cm-editor .cm-searchMatch-selected,
+.cm-editor .cm-searchMatch-selected * {
+  color: #1d1500 !important;
+}
+
+/* Editing properties */
+.md-block-properties {
+  position: relative;
+  padding-block: 0.4em 0.9em;
+}
+
+.md-property-field {
+  flex: 1;
+  min-width: 2em;
+  outline: none;
+  cursor: text;
+}
+
+.md-property-field:empty::before,
+.md-properties-empty {
+  color: var(--md-muted);
+  content: attr(data-placeholder);
+}
+
+.md-properties-empty {
+  padding: 0.25em 0.5em;
+}
+
+.md-property:hover {
+  background: color-mix(in srgb, var(--md-text) 3.5%, transparent);
+}
+
+.md-property:focus-within {
+  background: var(--ui-fill);
+}
+
+.md-property .md-checkbox {
+  margin: 0;
+  font-size: 1em;
+}
+
+.md-property input[type="date"] {
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-property input[type="date"]::-webkit-calendar-picker-indicator {
+  margin-left: 4px;
+  opacity: 0;
+}
+
+.md-property:is(:hover, :focus-within) input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+}
+
+.md-chip-new {
+  flex: 0 1 auto;
+}
+
+/* While it is out of sight it must not start a line of its own. */
+.md-chip-new:empty:not(:focus) {
+  margin-right: -4em;
+}
+
+/* What can be done appears with the mouse or the keyboard, and takes no room until then. */
+.md-chip-new:empty:not(:focus)::before,
+.md-properties-bar,
+.md-property > button {
+  opacity: 0;
+}
+
+.md-property:is(:hover, :focus-within) .md-chip-new::before,
+.md-block-properties:is(:hover, :focus-within) .md-properties-bar,
+.md-property:is(:hover, :focus-within) > button {
+  opacity: 1;
+}
+
+.md-properties-bar {
+  position: absolute;
+  top: -1.1em;
+  right: 0.6em;
+  display: flex;
+  padding: 2px;
+  border-radius: calc(8px * var(--md-corners));
+  background: var(--ui-raised);
+  box-shadow: var(--ui-shadow);
+  font-size: 14px;
+  transition: opacity 0.12s ease-out;
+}
+
+.md-block-properties button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(6px * var(--md-corners));
+  background: none;
+  color: var(--ui-muted);
+}
+
+.md-block-properties button:hover {
+  background: var(--ui-fill-hover);
+  color: var(--ui-text);
+}
+
+.md-block-properties button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(1.4 * var(--md-icon-weight));
+}
+
+.md-block-properties .md-chip button {
+  width: 18px;
+  height: 18px;
+  margin: 0 -0.4em 0 0.15em;
+  border-radius: 50%;
+  color: inherit;
+  opacity: 0.65;
+}
+
+.md-block-properties .md-chip button svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Insert menu and completions */
+.cm-editor .cm-tooltip:is(.md-complete, .cm-tooltip-hover) {
+  border: 0;
+  border-radius: calc(12px * var(--md-corners));
+  background: var(--ui-raised);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text);
+}
+
+.cm-editor .cm-tooltip.md-complete {
+  overflow: hidden;
+  animation: find-open 0.12s ease-out;
+}
+
+.cm-editor .cm-tooltip.md-complete > ul {
+  box-sizing: border-box;
+  min-width: 250px;
+  max-width: min(400px, 90vw);
+  max-height: 330px;
+  padding: 6px;
+  font-family: var(--ui-font);
+  font-size: 13.5px;
+}
+
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete.md-complete > ul > completion-section {
+  display: block;
+  padding: 8px 8px 4px;
+  border: 0;
+  color: var(--ui-muted);
+  font-size: 11.5px;
+  font-weight: 550;
+  opacity: 1;
+}
+
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete.md-complete > ul > li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: calc(7px * var(--md-corners));
+  line-height: 1.5;
+}
+
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete.md-complete > ul > li[aria-selected] {
+  background: var(--ui-fill-hover);
+  color: var(--ui-text);
+}
+
+.md-complete .cm-completionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-complete .cm-completionMatchedText {
+  color: var(--md-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.md-complete .cm-completionDetail {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.md-complete-insert .cm-completionDetail {
+  font-family: var(--md-code-font);
+  font-size: 11px;
+}
+
+.md-complete-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  color: var(--ui-muted);
+}
+
+.md-complete-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(1.3 * var(--md-icon-weight));
+}
+
+.cm-editor .cm-placeholder {
+  color: var(--md-muted);
+}
+
+/* What a link or footnote leads to */
+.md-hover {
+  max-width: min(420px, 80vw);
+  padding: 8px 12px;
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.md-hover-link {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+}
+
+.md-hover kbd {
+  flex: none;
+  color: var(--ui-muted);
+  font: inherit;
+  font-size: 12px;
+}
+
+@keyframes find-open {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes find-match {
+  from {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--md-find, #ffbf1f) 0%, transparent);
+  }
+  35% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--md-find, #ffbf1f) 55%, transparent);
+  }
+}
+
+/* A new theme arrives everywhere at once. */
+[data-switching] :is(*, ::before, ::after) {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Printing shows a page made for it instead of the window. */
+.print-page {
+  display: none;
+}
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+  html,
+  body {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  body > :not(.print-page) {
+    display: none !important;
+  }
+  .print-page {
+    display: block;
+    color-scheme: light;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

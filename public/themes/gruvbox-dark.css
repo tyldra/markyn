@@ -1,0 +1,28 @@
+/* Gruvbox dark: Gruvbox Dark. */
+:root {
+  --md-paper: #282828;
+  --md-raised: #3c3836;
+  --md-text: #ebdbb2;
+  --md-heading: #fbf1c7;
+  --md-muted: #b1a28d;
+  --md-line: #45433d;
+  --md-accent: #fe8019;
+  --md-accent-text: #fe862d;
+  --md-link: #fe862d;
+  --md-selection: #674430;
+  --md-quote: #c0b494;
+  --md-code-paper: #1d2021;
+  --md-code-text: #ebdbb2;
+  --md-code-keyword: #d3869b;
+  --md-code-string: #b8bb26;
+  --md-code-number: #fe8019;
+  --md-code-comment: #a89984;
+  --md-code-name: #83a598;
+  --md-code-type: #fabd2f;
+  --md-code-property: #8ec07c;
+  --md-note: #89ab9e;
+  --md-tip: #b8bb26;
+  --md-important: #dd8fa5;
+  --md-warning: #fabd2f;
+  --md-caution: #fe806d;
+}

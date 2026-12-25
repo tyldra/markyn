@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" role="img">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#10181f"/><stop offset="1" stop-color="#24424a"/></linearGradient><clipPath id="card"><rect width="1240" height="560" rx="24"/></clipPath></defs>
+  <g clip-path="url(#card)">
+  <rect width="1240" height="560" fill="url(#sky)"/>
+  <circle cx="180" cy="90" r="3" fill="#dfe8e6"/>
+  <circle cx="330" cy="160" r="3" fill="#dfe8e6"/>
+  <circle cx="470" cy="70" r="3" fill="#dfe8e6"/>
+  <circle cx="640" cy="130" r="3" fill="#dfe8e6"/>
+  <circle cx="760" cy="60" r="3" fill="#dfe8e6"/>
+  <circle cx="1050" cy="90" r="3" fill="#dfe8e6"/>
+  <circle cx="1130" cy="190" r="3" fill="#dfe8e6"/>
+  <circle cx="900" cy="170" r="62" fill="#e8ecdf"/>
+  <path d="M0 372c170-90 330-96 520-30s380 60 720-70v288H0z" fill="#2a5650"/>
+  <path d="M0 440c220-70 420-40 610 4s420 30 630-54v170H0z" fill="#1c413c"/>
+  <path d="M0 500c260-40 520-10 760 10s360 0 480-30v80H0z" fill="#112a28"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+/* Catppuccin dark: Catppuccin Mocha. */
+:root {
+  --md-paper: #1e1e2e;
+  --md-raised: #313244;
+  --md-text: #cdd6f4;
+  --md-heading: #e3e8fa;
+  --md-muted: #a6adc8;
+  --md-line: #38394c;
+  --md-accent: #cba6f7;
+  --md-accent-text: #cba6f7;
+  --md-link: #cba6f7;
+  --md-selection: #504568;
+  --md-quote: #a6adc9;
+  --md-code-paper: #181825;
+  --md-code-text: #cdd6f4;
+  --md-code-keyword: #cba6f7;
+  --md-code-string: #a6e3a1;
+  --md-code-number: #fab387;
+  --md-code-comment: #a6adc8;
+  --md-code-name: #89b4fa;
+  --md-code-type: #f9e2af;
+  --md-code-property: #94e2d5;
+  --md-note: #89b4fa;
+  --md-tip: #a6e3a1;
+  --md-important: #cba6f7;
+  --md-warning: #f9e2af;
+  --md-caution: #f38ba8;
+}

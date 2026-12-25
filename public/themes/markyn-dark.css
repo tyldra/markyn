@@ -1,0 +1,28 @@
+/* Markyn Dark: the same ink reversed, at night. */
+:root {
+  --md-paper: #15191c;
+  --md-raised: #1f2529;
+  --md-text: #dde3e5;
+  --md-heading: #f1f5f5;
+  --md-muted: #94a0a7;
+  --md-line: #2d353a;
+  --md-accent: #4fb3a0;
+  --md-accent-text: #74cdbb;
+  --md-link: #7ccfbe;
+  --md-selection: #244f49;
+  --md-quote: #b1bbc0;
+  --md-code-paper: #1d2327;
+  --md-code-text: #d3dbde;
+  --md-code-keyword: #dc9bc6;
+  --md-code-string: #93c99c;
+  --md-code-number: #e2a578;
+  --md-code-comment: #89959c;
+  --md-code-name: #8fb9ec;
+  --md-code-type: #d9bd74;
+  --md-code-property: #86c8d3;
+  --md-note: #8fb9ec;
+  --md-tip: #7ccb9b;
+  --md-important: #c5a3ea;
+  --md-warning: #dcb35f;
+  --md-caution: #f0918a;
+}

@@ -1,0 +1,60 @@
+/* Your styles, on top of every theme. Nothing here has an effect until you remove the comment
+   marks around a line. Save the file and the window changes. */
+
+:root {
+  /* Colors */
+  /* --md-paper: #fdfdfc; */
+  /* --md-text: #1c232b; */
+  /* --md-heading: #10161d; */
+  /* --md-muted: #626c76; */
+  /* --md-accent: #1b8071; */
+  /* --md-link: #17695d; */
+  /* --md-selection: #cfe8e2; */
+  /* Lines, corners and icons */
+  /* --md-line: #dfe3e4; */
+  /* --md-line-width: 2px; */
+  /* The bar beside a quote: */
+  /* --md-bar-width: 5px; */
+  /* Square. 1 is normal, 2 is twice as round: */
+  /* --md-corners: 0; */
+  /* How bold icons are drawn: */
+  /* --md-icon-weight: 1.4; */
+  /* Sizes, unless you chose one in the settings */
+  /* --md-size: 18px; */
+  /* --md-leading: 1.8; */
+  /* --md-width: 820px; */
+  /* The window */
+  /* --ui-font: Georgia; */
+  /* --ui-side: #f3f5f5; */
+  /* --ui-title-bar: #f3f5f5; */
+  /* --ui-hover: #e9eeee; */
+  /* --ui-selected: #1b8071; */
+  /* --ui-selected-text: #ffffff; */
+  /* The cursor */
+  /* --md-cursor: #e04a00; */
+  /* --md-cursor-width: 3px; */
+  /* Line numbers */
+  /* --md-number: #9aa3aa; */
+  /* --md-number-font: "JetBrains Mono Variable"; */
+  /* --md-number-size: 11px; */
+  /* --md-number-weight: 600; */
+  /* The line you are in: */
+  /* --md-number-active: #ffffff; */
+  /* --md-number-active-paper: #1b8071; */
+  /* The line beside the numbers: */
+  /* --md-number-line: transparent; */
+  /* --md-number-line-width: 2px; */
+}
+
+/* Parts of the window: #title-bar, #sidebar, #look, #settings, #palette, #find, #notice */
+/* #sidebar { width: 280px; } */
+/* #title-bar { height: 52px; } */
+/* #title-bar .counts { visibility: hidden; } */
+
+/* Icons, all or one */
+/* svg[data-icon] { color: #1b8071; } */
+/* svg[data-icon="look"] { rotate: 90deg; } */
+
+/* The text */
+/* .md-h1 { text-align: center; } */
+/* .md-quote { font-style: italic; } */

@@ -1,0 +1,28 @@
+/* Caret light: Warm paper, ink and one orange mark, in the spirit of the Cursor editor. */
+:root {
+  --md-paper: #f7f7f4;
+  --md-raised: #fdfdfb;
+  --md-text: #2f2e27;
+  --md-heading: #1f1e18;
+  --md-muted: #6b6a62;
+  --md-line: #d6d6d2;
+  --md-accent: #e04a00;
+  --md-accent-text: #b13800;
+  --md-link: #b83a00;
+  --md-selection: #f7d7ca;
+  --md-quote: #52514b;
+  --md-code-paper: #efeee9;
+  --md-code-text: #2f2e27;
+  --md-code-keyword: #7a4b8f;
+  --md-code-string: #2f7355;
+  --md-code-number: #a6460f;
+  --md-code-comment: #6b6a62;
+  --md-code-name: #33628f;
+  --md-code-type: #8a5f22;
+  --md-code-property: #2a6577;
+  --md-note: #33628f;
+  --md-tip: #2f7355;
+  --md-important: #7a4b8f;
+  --md-warning: #8a5f22;
+  --md-caution: #bb2850;
+}

@@ -1,0 +1,26 @@
+# AGENTS.md
+
+Markyn: a Markdown editor for macOS, Windows and Linux. Tauri 2 (Rust) around a Svelte 5 and
+CodeMirror 6 page. [CONTRIBUTING.md](CONTRIBUTING.md) has the commands and the layout.
+
+Profile: public, collaboration on, an app for macOS, Windows and Linux. Release channels: none yet.
+Tag or publish a release only when the user asks.
+
+## Rules
+
+- Opening and saving a file must change only what the user typed. Never convert the document to
+  another form and back.
+- A document is untrusted. Its HTML reaches the page only through `renderFragment` in
+  `src/html.ts`, and its files only through `src-tauri/src/protocol.rs`.
+- Run the app with `bun run demo` or `MARKYN_CONFIG_DIR` set, never against the user's settings.
+- Check looks in `bun run dev` with a headless browser, and behavior in the real web view with
+  `scripts/smoke.sh`. Neither shows a window.
+- happy-dom cannot test HTML cleaning; `src/smoke.ts` does.
+- Colors come from the `--md-*` properties in `public/themes`. A new one goes in every theme there.
+- A path that no list in `scripts/ci-scope.sh` names makes CI run everything. Add it to a list, with
+  a case in `scripts/ci-scope.test.sh`.
+- The screenshots in `docs/assets/screenshots` show the real app in light and dark, with made-up
+  documents. Replace both when the look changes.
+- `scripts/icons.sh` makes every app icon from `docs/assets/icon.svg` and
+  `src-tauri/icons/icon-small.svg`. Never edit the PNG, ICNS or ICO files by hand.
+- Run `scripts/check.sh` before reporting done.

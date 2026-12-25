@@ -1,0 +1,28 @@
+/* Caret dark: Warm black, soft white and one orange mark, in the spirit of the Cursor editor. */
+:root {
+  --md-paper: #1a1914;
+  --md-raised: #26251f;
+  --md-text: #e6e5e0;
+  --md-heading: #f7f7f4;
+  --md-muted: #a09f95;
+  --md-line: #373631;
+  --md-accent: #ff7438;
+  --md-accent-text: #ff7438;
+  --md-link: #ff9460;
+  --md-selection: #5c3623;
+  --md-quote: #b8b7b2;
+  --md-code-paper: #232219;
+  --md-code-text: #e6e5e0;
+  --md-code-keyword: #c9a2dd;
+  --md-code-string: #74c9a0;
+  --md-code-number: #f2935f;
+  --md-code-comment: #a09f95;
+  --md-code-name: #8fb8ea;
+  --md-code-type: #e0a850;
+  --md-code-property: #72b7d6;
+  --md-note: #8fb8ea;
+  --md-tip: #74c9a0;
+  --md-important: #c9a2dd;
+  --md-warning: #e0a850;
+  --md-caution: #f2708f;
+}

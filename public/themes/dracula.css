@@ -1,0 +1,28 @@
+/* Dracula dark: Dracula. */
+:root {
+  --md-paper: #282a36;
+  --md-raised: #343746;
+  --md-text: #f8f8f2;
+  --md-heading: #ffffff;
+  --md-muted: #a3aed0;
+  --md-line: #464853;
+  --md-accent: #bd93f9;
+  --md-accent-text: #c096fd;
+  --md-link: #bd93f9;
+  --md-selection: #544a6f;
+  --md-quote: #cacac9;
+  --md-code-paper: #21222c;
+  --md-code-text: #f8f8f2;
+  --md-code-keyword: #ff79c6;
+  --md-code-string: #f1fa8c;
+  --md-code-number: #ffb86c;
+  --md-code-comment: #a3aed0;
+  --md-code-name: #50fa7b;
+  --md-code-type: #f1fa8c;
+  --md-code-property: #8be9fd;
+  --md-note: #8be9fd;
+  --md-tip: #50fa7b;
+  --md-important: #bd93f9;
+  --md-warning: #f1fa8c;
+  --md-caution: #fd7b75;
+}

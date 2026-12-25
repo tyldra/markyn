@@ -1,0 +1,29 @@
+/* Folio dark: A book by lamplight: umber paper, warm ink and a serif face. */
+:root {
+  --md-paper: #1f1a15;
+  --md-raised: #2a241d;
+  --md-text: #e4d8c5;
+  --md-heading: #f5ebda;
+  --md-muted: #a99a84;
+  --md-line: #3c352e;
+  --md-accent: #d98e5f;
+  --md-accent-text: #d98e5f;
+  --md-link: #d98e5f;
+  --md-selection: #543c2c;
+  --md-quote: #b8ae9e;
+  --md-code-paper: #28221b;
+  --md-code-text: #e4d8c5;
+  --md-code-keyword: #cba0c4;
+  --md-code-string: #a9bd7d;
+  --md-code-number: #dd9c67;
+  --md-code-comment: #a99a84;
+  --md-code-name: #93b2d6;
+  --md-code-type: #d3b16a;
+  --md-code-property: #86bdb4;
+  --md-note: #93b2d6;
+  --md-tip: #a9bd7d;
+  --md-important: #cba0c4;
+  --md-warning: #d3b16a;
+  --md-caution: #e58a78;
+  --md-font: var(--user-font, ui-serif), "Iowan Old Style", Charter, Georgia, serif;
+}

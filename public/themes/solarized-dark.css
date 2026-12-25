@@ -1,0 +1,28 @@
+/* Solarized dark: Solarized Dark, lightened where it was hard to read. */
+:root {
+  --md-paper: #002b36;
+  --md-raised: #073642;
+  --md-text: #b5c4c4;
+  --md-heading: #eee8d5;
+  --md-muted: #8c9d9f;
+  --md-line: #20424c;
+  --md-accent: #2aa198;
+  --md-accent-text: #3fb1a8;
+  --md-link: #3baea5;
+  --md-selection: #084e54;
+  --md-quote: #8fa3a6;
+  --md-code-paper: #073642;
+  --md-code-text: #b5c4c4;
+  --md-code-keyword: #8c93e9;
+  --md-code-string: #91a620;
+  --md-code-number: #f97547;
+  --md-code-comment: #8c9d9f;
+  --md-code-name: #41a1ea;
+  --md-code-type: #c29520;
+  --md-code-property: #3baea5;
+  --md-note: #41a1ea;
+  --md-tip: #91a620;
+  --md-important: #8c93e9;
+  --md-warning: #c29520;
+  --md-caution: #ff695e;
+}

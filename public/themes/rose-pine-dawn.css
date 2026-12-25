@@ -1,0 +1,28 @@
+/* Rosé Pine light: Rosé Pine Dawn, darkened where it was hard to read. */
+:root {
+  --md-paper: #faf4ed;
+  --md-raised: #fffaf3;
+  --md-text: #464261;
+  --md-heading: #383451;
+  --md-muted: #686481;
+  --md-line: #dcd7d8;
+  --md-accent: #b4637a;
+  --md-accent-text: #974960;
+  --md-link: #a4546c;
+  --md-selection: #edd6d5;
+  --md-quote: #66637c;
+  --md-code-paper: #f2e9e1;
+  --md-code-text: #464261;
+  --md-code-keyword: #725d8a;
+  --md-code-string: #286983;
+  --md-code-number: #9f4f4d;
+  --md-code-comment: #686481;
+  --md-code-name: #286983;
+  --md-code-type: #8f5a04;
+  --md-code-property: #31707b;
+  --md-note: #286983;
+  --md-tip: #286983;
+  --md-important: #7b6693;
+  --md-warning: #9c6100;
+  --md-caution: #a4546c;
+}

@@ -1,0 +1,28 @@
+/* Catppuccin light: Catppuccin Latte, darkened where it was hard to read. */
+:root {
+  --md-paper: #eff1f5;
+  --md-raised: #f8f9fb;
+  --md-text: #474a63;
+  --md-heading: #3a3d56;
+  --md-muted: #63667c;
+  --md-line: #d3d6de;
+  --md-accent: #8839ef;
+  --md-accent-text: #7d27e1;
+  --md-link: #8839ef;
+  --md-selection: #d8d0f8;
+  --md-quote: #5f6379;
+  --md-code-paper: #e6e9ef;
+  --md-code-text: #474a63;
+  --md-code-keyword: #8535ec;
+  --md-code-string: #1b7600;
+  --md-code-number: #b44301;
+  --md-code-comment: #63667c;
+  --md-code-name: #0f59e7;
+  --md-code-type: #915800;
+  --md-code-property: #047278;
+  --md-note: #175fee;
+  --md-tip: #207d03;
+  --md-important: #8839ef;
+  --md-warning: #985e04;
+  --md-caution: #d20f39;
+}

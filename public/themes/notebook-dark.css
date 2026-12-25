@@ -1,0 +1,29 @@
+/* Notebook dark: Soft black, calm grey and red inline code, in the spirit of Notion. */
+:root {
+  --md-paper: #191919;
+  --md-raised: #252525;
+  --md-text: #d8d7d4;
+  --md-heading: #f1f0ee;
+  --md-muted: #9b9a96;
+  --md-line: #343434;
+  --md-accent: #529cca;
+  --md-accent-text: #529cca;
+  --md-link: #d8d7d4;
+  --md-selection: #2a4359;
+  --md-quote: #adacab;
+  --md-code-paper: #222221;
+  --md-code-text: #d8d7d4;
+  --md-code-keyword: #b893d6;
+  --md-code-string: #67b28a;
+  --md-code-number: #d9925f;
+  --md-code-comment: #9b9a96;
+  --md-code-name: #7eaee6;
+  --md-code-type: #caa458;
+  --md-code-property: #6fb3d2;
+  --md-note: #7eaee6;
+  --md-tip: #67b28a;
+  --md-important: #b893d6;
+  --md-warning: #caa458;
+  --md-caution: #ee7f7a;
+  --md-inline-code: #ee7f7a;
+}

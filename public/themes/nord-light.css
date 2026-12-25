@@ -1,0 +1,28 @@
+/* Nord light: Nord by day: its snow for paper and its night for ink. */
+:root {
+  --md-paper: #f7f9fb;
+  --md-raised: #ffffff;
+  --md-text: #3b4252;
+  --md-heading: #2e3440;
+  --md-muted: #5f6b80;
+  --md-line: #d8dbe0;
+  --md-accent: #5e81ac;
+  --md-accent-text: #446690;
+  --md-link: #50729d;
+  --md-selection: #d7e0ec;
+  --md-quote: #5d6371;
+  --md-code-paper: #eceff4;
+  --md-code-text: #3b4252;
+  --md-code-keyword: #825f7d;
+  --md-code-string: #597143;
+  --md-code-number: #9c5742;
+  --md-code-comment: #5f6b80;
+  --md-code-name: #4a6c96;
+  --md-code-type: #826626;
+  --md-code-property: #45706f;
+  --md-note: #50729d;
+  --md-tip: #5f7749;
+  --md-important: #886582;
+  --md-warning: #886b2c;
+  --md-caution: #ae525c;
+}

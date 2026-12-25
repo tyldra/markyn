@@ -1,0 +1,38 @@
+/* GitHub Light: how github.com shows Markdown. */
+:root {
+  --md-paper: #ffffff;
+  --md-raised: #ffffff;
+  --md-text: #1f2328;
+  --md-heading: #1f2328;
+  --md-muted: #59636e;
+  --md-line: #d1d9e0;
+  --md-accent: #0969da;
+  --md-accent-text: #0969da;
+  --md-link: #0969da;
+  --md-selection: #c8e1ff;
+  --md-quote: #59636e;
+  --md-code-paper: #f6f8fa;
+  --md-code-text: #1f2328;
+  --md-code-keyword: #cf222e;
+  --md-code-string: #0a3069;
+  --md-code-number: #0550ae;
+  --md-code-comment: #59636e;
+  --md-code-name: #6639ba;
+  --md-code-type: #953800;
+  --md-code-property: #0550ae;
+  --md-note: #0969da;
+  --md-tip: #1a7f37;
+  --md-important: #8250df;
+  --md-warning: #9a6700;
+  --md-caution: #cf222e;
+  --md-font: var(--user-font, -apple-system), "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --md-code-font: var(--user-code-font, ui-monospace), SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Under the text only: the line itself also holds the line number. */
+.md-heading:is(.md-h1, .md-h2) {
+  padding-bottom: 0.3em !important;
+  background:
+    linear-gradient(var(--md-line), var(--md-line)) 0 calc(100% + 0.3em) / 100% 1px no-repeat
+    content-box border-box;
+}
