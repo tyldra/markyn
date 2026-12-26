@@ -36,14 +36,36 @@ Windows and Linux) switches the whole file to source and back. Saving changes on
 
 ## Install
 
-| System | Install | Updates |
-| --- | --- | --- |
-| **macOS** 15 or later, Apple silicon and Intel | `brew install --cask tyldra/tools/markyn` | `brew upgrade` |
-| | [Disk image](https://github.com/tyldra/markyn/releases/latest) (`.dmg`) | By itself |
-| **Windows** 10 or later (preview) | [Installer](https://github.com/tyldra/markyn/releases/latest) (`.exe`) | By itself |
-| **Debian, Ubuntu** (preview) | [apt](#debian-and-ubuntu) | With the system |
-| **Fedora** (preview) | [dnf](#fedora) | With the system |
-| **Other Linux** (preview) | [AppImage](https://github.com/tyldra/markyn/releases/latest), one file to run | By itself |
+**macOS** 15 or later, Apple silicon and Intel:
+
+```sh
+brew install --cask tyldra/tools/markyn
+```
+
+Or download the [disk image](https://github.com/tyldra/markyn/releases/latest) (`.dmg`).
+
+**Windows** 10 or later (preview): download the [installer](https://github.com/tyldra/markyn/releases/latest) (`.exe`).
+
+**Debian and Ubuntu** (preview):
+
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://tyldra.github.io/packages/tyldra.asc | sudo tee /etc/apt/keyrings/tyldra.asc >/dev/null
+curl -fsSL https://tyldra.github.io/packages/tyldra.sources | sudo tee /etc/apt/sources.list.d/tyldra.sources >/dev/null
+sudo apt update && sudo apt install markyn
+```
+
+**Fedora** (preview):
+
+```sh
+sudo curl -fsSLo /etc/yum.repos.d/tyldra.repo https://tyldra.github.io/packages/tyldra.repo
+sudo dnf install markyn
+```
+
+**Other Linux** (preview): download the [AppImage](https://github.com/tyldra/markyn/releases/latest), one file to run.
+
+Homebrew, apt and dnf update Markyn with everything else they installed. The downloads update
+themselves, and ask first.
 
 Windows and Linux are previews: they pass the same tests, but have had little real use.
 [Tell us](https://github.com/tyldra/markyn/issues) what does not work.
@@ -60,25 +82,7 @@ Linux packages open straight away, and so do later updates.
   libraries. On a bare Debian or Ubuntu system, add them with `sudo apt install libegl1 libgles2`.
 
 <details>
-<summary>apt, dnf and checking a download</summary>
-
-#### Debian and Ubuntu
-
-```sh
-sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://tyldra.github.io/packages/tyldra.asc | sudo tee /etc/apt/keyrings/tyldra.asc >/dev/null
-curl -fsSL https://tyldra.github.io/packages/tyldra.sources | sudo tee /etc/apt/sources.list.d/tyldra.sources >/dev/null
-sudo apt update && sudo apt install markyn
-```
-
-#### Fedora
-
-```sh
-sudo curl -fsSLo /etc/yum.repos.d/tyldra.repo https://tyldra.github.io/packages/tyldra.repo
-sudo dnf install markyn
-```
-
-#### Check a download
+<summary>Check a download</summary>
 
 GitHub Actions builds every file from the version's tag. This shows that yours is one of them:
 
