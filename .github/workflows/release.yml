@@ -153,7 +153,7 @@ jobs:
         # The old version is built beside the new one, except on the Mac: a second one is often a
         # longer wait than the build.
         include:
-          - { os: macos-26, builds: new and old, spare: blacksmith-6vcpu-macos-26 }
+          - { os: xcode-27, builds: new and old, spare: blacksmith-6vcpu-macos-27 }
           - { os: windows-2025, builds: new, spare: blacksmith-4vcpu-windows-2025 }
           - { os: windows-2025, builds: old, spare: blacksmith-4vcpu-windows-2025 }
           - { os: ubuntu-22.04, builds: new, spare: blacksmith-4vcpu-ubuntu-2204 }
@@ -254,7 +254,7 @@ jobs:
   mac:
     name: Sign the Mac app
     needs: [verify, build]
-    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-26' || 'macos-26' }}
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
     timeout-minutes: 15
     # Only version tags can read the certificate. A dry run makes one to throw away, so that it
     # signs the same way.
@@ -318,7 +318,7 @@ jobs:
           security delete-keychain "$keychain"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist-macos-26
+          name: dist-xcode-27
           path: ${{ runner.temp }}/dist/
           if-no-files-found: error
           retention-days: 7
@@ -330,8 +330,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, built: macos-26, spare: blacksmith-6vcpu-macos-26 }
-          - { os: macos-15-intel, built: macos-26 }
+          # xcode-27 is macOS 27. The last one is the oldest macOS that Markyn supports, on Intel.
+          - { os: xcode-27, built: xcode-27, spare: blacksmith-6vcpu-macos-27 }
+          - { os: macos-26, built: xcode-27, spare: blacksmith-6vcpu-macos-26 }
+          - { os: macos-15-intel, built: xcode-27 }
           - { os: windows-2025, built: windows-2025, spare: blacksmith-4vcpu-windows-2025 }
           - { os: ubuntu-24.04, built: ubuntu-22.04, spare: blacksmith-2vcpu-ubuntu-2404 }
           - {
