@@ -11,7 +11,9 @@ trap 'rm -rf "$work"' EXIT
 field() { rpm --query --package --nosignature --queryformat "%{$1}" "$package"; }
 
 mkdir "$work/files"
-(cd "$work/files" && rpm2cpio "$package" | cpio --extract --make-directories --quiet)
+# rpm2cpio says it failed when the size in the package is not the one it counted, as with Tauri's.
+# Whether every file came through is checked at the end.
+(cd "$work/files" && { rpm2cpio "$package" || true; } | cpio --extract --make-directories --quiet)
 {
   # The program goes in as it was built.
   printf '%%global debug_package %%{nil}\n%%global __os_install_post %%{nil}\n'
@@ -25,7 +27,11 @@ mkdir "$work/files"
   (cd "$work/files" && find . -type f | sed 's|^\.\(.*\)$|"\1"|')
 } >"$work/package.spec"
 # Not --quiet, which hides its errors too.
-rpmbuild -bb --target "$(field ARCH)" --define "_topdir $work/build" "$work/package.spec"
-diff <(rpm --query --package --nosignature --list "$package" | grep -v '^/usr/lib/Markyn\(/gstreamer-1.0\)\?$' | sort) \
-  <(rpm --query --package --nosignature --list "$work"/build/RPMS/*/*.rpm | sort)
+rpmbuild -bb --target "$(field ARCH)" --define "_topdir $work/build" \
+  --define '_binary_filedigest_algorithm 8' "$work/package.spec"
+# Every file with its checksum and mode; folders have no checksum.
+files() { rpm --query --package --nosignature --queryformat '[%{FILENAMES} %{FILEDIGESTS} %{FILEMODES:perms}\n]' "$1" | grep -E ' [0-9a-f]{64} ' | sort; }
+files "$package" >"$work/before"
+[ -s "$work/before" ]
+files "$work"/build/RPMS/*/*.rpm | diff "$work/before" -
 mv "$work"/build/RPMS/*/*.rpm "$package"
