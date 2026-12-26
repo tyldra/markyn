@@ -256,7 +256,8 @@ jobs:
     needs: [verify, build]
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-26' || 'macos-26' }}
     timeout-minutes: 15
-    # Only version tags can read the certificate. A dry run signs without one.
+    # Only version tags can read the certificate. A dry run makes one to throw away, so that it
+    # signs the same way.
     environment: ${{ github.event_name == 'push' && 'release' || '' }}
     permissions:
       contents: read
@@ -276,27 +277,41 @@ jobs:
           PASSWORD: ${{ secrets.MAC_SIGNING_PASSWORD }}
         run: |
           archive="$RUNNER_TEMP/unsigned/markyn-$VERSION-macos.app.tar.gz"
-          if [[ "$EVENT" != push ]]; then
-            ./scripts/package-mac.sh "$archive" "$RUNNER_TEMP/dist"
-            exit 0
-          fi
-          if [[ -z "$CERTIFICATE" ]]; then
-            echo "::error::The certificate's secrets are missing."
-            exit 1
+          p12="$RUNNER_TEMP/release.p12"
+          if [[ "$EVENT" == push ]]; then
+            if [[ -z "$CERTIFICATE" ]]; then
+              echo "::error::The certificate's secrets are missing."
+              exit 1
+            fi
+            printf '%s' "$CERTIFICATE" | base64 -D > "$p12"
+            expected=$MAC_CERTIFICATE_SHA1
+          else
+            PASSWORD=dry-run
+            openssl req -x509 -newkey rsa:3072 -days 2 -nodes -subj "/CN=Markyn dry run" \
+              -keyout "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/certificate.pem" \
+              -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning" \
+              -addext "basicConstraints=critical,CA:false"
+            # Algorithms that macOS's security tool can import.
+            openssl pkcs12 -export -inkey "$RUNNER_TEMP/key.pem" -in "$RUNNER_TEMP/certificate.pem" \
+              -out "$p12" -passout "pass:$PASSWORD" \
+              -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+            expected=$(openssl x509 -in "$RUNNER_TEMP/certificate.pem" -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')
           fi
           keychain="$RUNNER_TEMP/release.keychain-db"
           keychain_password=$(openssl rand -base64 24)
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$keychain_password" "$keychain"
-          printf '%s' "$CERTIFICATE" | base64 -D > "$RUNNER_TEMP/release.p12"
-          security import "$RUNNER_TEMP/release.p12" -f pkcs12 -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
-          rm -f "$RUNNER_TEMP/release.p12"
+          # codesign on macOS 26 finds a certificate only in the keychains on this list, whatever
+          # --keychain says.
+          security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
+          security import "$p12" -f pkcs12 -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
+          rm -f "$p12"
           security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
           # Made by ourselves, so find-identity -v would not list it.
           sha1=$(security find-identity -p codesigning "$keychain" | awk '/[0-9A-F]{40}/ && !found { print $2; found = 1 }')
-          if [[ "$sha1" != "$MAC_CERTIFICATE_SHA1" ]]; then
-            echo "::error::The certificate is '$sha1', not $MAC_CERTIFICATE_SHA1."
+          if [[ "$sha1" != "$expected" ]]; then
+            echo "::error::The certificate is '$sha1', not $expected."
             exit 1
           fi
           ./scripts/package-mac.sh "$archive" "$RUNNER_TEMP/dist" "$sha1" "$keychain"
