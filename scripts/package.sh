@@ -7,10 +7,17 @@
 #   Windows   markyn-<version>-windows-x86_64-setup.exe
 #   Linux     markyn-<version>-linux-<arch>.AppImage, .deb and .rpm
 #
-# Usage: scripts/package.sh <folder>
+# Usage: scripts/package.sh <folder> [arm64|x86_64]
+#
+# With a kind of Mac it builds for that one alone, markyn-<version>-macos-<kind>.app.tar.gz. Two
+# machines do that at the same time for a release, and scripts/join-mac.sh makes one app of both.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-[ $# -eq 1 ] || { echo 'Usage: scripts/package.sh <folder>' >&2; exit 2; }
+case $#:${2:-} in
+  1: | 2:arm64 | 2:x86_64) ;;
+  *) echo 'Usage: scripts/package.sh <folder> [arm64|x86_64]' >&2; exit 2 ;;
+esac
+kind=${2:-}
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
 
@@ -18,10 +25,15 @@ version=$(scripts/version.sh)
 
 case $(uname -s) in
   Darwin)
-    bundles=src-tauri/target/universal-apple-darwin/release/bundle
+    case $kind in
+      arm64) target=aarch64-apple-darwin ;;
+      x86_64) target=x86_64-apple-darwin ;;
+      *) target=universal-apple-darwin ;;
+    esac
+    bundles=src-tauri/target/$target/release/bundle
     rm -rf "$bundles"
-    ./node_modules/.bin/tauri build --ci --target universal-apple-darwin --bundles app >&2
-    scripts/quicklook.sh arm64 x86_64
+    ./node_modules/.bin/tauri build --ci --target "$target" --bundles app >&2
+    if [ -n "$kind" ]; then scripts/quicklook.sh "$kind"; else scripts/quicklook.sh arm64 x86_64; fi
     mkdir -p "$bundles/macos/Markyn.app/Contents/PlugIns"
     ditto src-tauri/target/quicklook/MarkynPreview.appex "$bundles/macos/Markyn.app/Contents/PlugIns/MarkynPreview.appex"
     # What the Finder shows for the files Markyn opens. Tauri has no setting for it.
@@ -33,7 +45,7 @@ case $(uname -s) in
     done
     codesign --force --sign - "$bundles/macos/Markyn.app"
     # Without the extra files that hold a Mac's own attributes.
-    COPYFILE_DISABLE=1 tar -czf "$out/markyn-$version-macos.app.tar.gz" -C "$bundles/macos" Markyn.app
+    COPYFILE_DISABLE=1 tar -czf "$out/markyn-$version-macos${kind:+-$kind}.app.tar.gz" -C "$bundles/macos" Markyn.app
     ;;
   Linux)
     bundles=src-tauri/target/release/bundle

@@ -8,7 +8,9 @@
 #   verify     the tag, the notes and the credits
 #   build      what people download, on each system, from scratch
 #              (scripts/package.sh)
-#   mac        signs the Mac app and makes the disk image (scripts/package-mac.sh)
+#   build-mac  the same for the Mac app, for Apple silicon and Intel at the same time
+#   mac        makes one app of both (scripts/join-mac.sh), signs it and makes the disk image
+#              (scripts/package-mac.sh)
 #   try        installs, opens and removes it (scripts/e2e-test.sh). The pictures are kept with the run
 #   packages   installs, opens and removes the .deb and .rpm in containers (scripts/package-test.sh)
 #   cask       the Homebrew tap's own checks (scripts/check-cask.sh)
@@ -151,8 +153,6 @@ jobs:
       matrix:
         # The oldest Linux still supported, because programs built there also run on newer ones.
         include:
-          # xcode-27 is GitHub's name for its macOS 27 machine.
-          - { name: macOS, id: macos, os: xcode-27, spare: blacksmith-6vcpu-macos-27 }
           - {
               name: Windows x86_64,
               id: windows-x86_64,
@@ -190,18 +190,55 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev patchelf xdg-utils rpm cpio
-      - name: Install the second Mac target
-        if: runner.os == 'macOS'
-        run: |
-          rustup show active-toolchain || rustup toolchain install
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin
       # Without a cache: what is published comes only from this commit.
       - name: Build
         run: ./scripts/package.sh "$RUNNER_TEMP/dist"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          # The Mac app becomes a download only once the mac job has signed it.
-          name: ${{ runner.os == 'macOS' && 'unsigned' || format('dist-{0}', matrix.id) }}
+          name: dist-${{ matrix.id }}
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-mac:
+    # Apple silicon and Intel at the same time, each on a machine of its own: one after the other
+    # took twelve minutes, longer than everything else.
+    name: Build macOS for ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Apple silicon, kind: arm64, target: aarch64-apple-darwin }
+          - { name: Intel, kind: x86_64, target: x86_64-apple-darwin }
+    # xcode-27 is GitHub's name for its macOS 27 machine.
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - run: bun install --frozen-lockfile
+      - name: Install Rust for it
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add "$TARGET"
+      # Without a cache: what is published comes only from this commit.
+      - name: Build
+        env:
+          KIND: ${{ matrix.kind }}
+        run: ./scripts/package.sh "$RUNNER_TEMP/dist" "$KIND"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # A download only once the mac job has joined and signed it.
+          name: unsigned-${{ matrix.kind }}
           path: ${{ runner.temp }}/dist/
           if-no-files-found: error
           retention-days: 7
@@ -252,7 +289,7 @@ jobs:
 
   mac:
     name: Sign the macOS app
-    needs: [verify, build]
+    needs: [verify, build-mac]
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
     timeout-minutes: 15
     # Only version tags can read the certificate. A dry run makes one to throw away, so that it
@@ -266,8 +303,16 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: unsigned
+          pattern: unsigned-*
+          merge-multiple: true
           path: ${{ runner.temp }}/unsigned
+      - name: Make one app of both kinds
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/unsigned"
+          "$GITHUB_WORKSPACE/scripts/join-mac.sh" "markyn-$VERSION-macos-arm64.app.tar.gz" \
+            "markyn-$VERSION-macos-x86_64.app.tar.gz" "markyn-$VERSION-macos.app.tar.gz"
       - name: Sign the app and make the disk image
         env:
           EVENT: ${{ github.event_name }}
@@ -324,7 +369,7 @@ jobs:
 
   try:
     name: Test on ${{ matrix.name }}
-    needs: mac
+    needs: [build, mac]
     strategy:
       fail-fast: false
       matrix:
