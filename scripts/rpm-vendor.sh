@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Names Tyldra as the vendor of an .rpm, which Tauri cannot do. The uninstall of another Tyldra
+# tool looks for that name to tell whether the package repository they share is still in use.
+#
+# Usage: scripts/rpm-vendor.sh <package.rpm>     (replaces it; needs rpm, rpmbuild and cpio)
+set -euo pipefail
+[ $# -eq 1 ] || { echo 'Usage: scripts/rpm-vendor.sh <package.rpm>' >&2; exit 2; }
+package=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+field() { rpm --query --package --nosignature --queryformat "%{$1}" "$package"; }
+
+mkdir "$work/files"
+(cd "$work/files" && rpm2cpio "$package" | cpio --extract --make-directories --quiet)
+{
+  # The program goes in as it was built.
+  printf '%%global debug_package %%{nil}\n%%global __os_install_post %%{nil}\n'
+  for name in Name Version Release License Summary URL; do echo "$name: $(field "$name")"; done
+  echo 'Vendor: Tyldra'
+  echo 'AutoReqProv: no'
+  rpm --query --package --nosignature --requires "$package" | sed '/^rpmlib(/d; s/^/Requires: /'
+  printf '%%description\n%s\n' "$(field Description)"
+  printf '%%install\ncp -a "%s/." "%%{buildroot}"\n' "$work/files"
+  printf '%%files\n%%defattr(-,root,root)\n'
+  (cd "$work/files" && find . -type f | sed 's|^\.\(.*\)$|"\1"|')
+} >"$work/package.spec"
+rpmbuild -bb --quiet --target "$(field ARCH)" --define "_topdir $work/build" "$work/package.spec"
+diff <(rpm --query --package --nosignature --list "$package" | grep -v '^/usr/lib/Markyn\(/gstreamer-1.0\)\?$' | sort) \
+  <(rpm --query --package --nosignature --list "$work"/build/RPMS/*/*.rpm | sort)
+mv "$work"/build/RPMS/*/*.rpm "$package"

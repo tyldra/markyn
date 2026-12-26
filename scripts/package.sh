@@ -43,6 +43,7 @@ build() {
       cp "$bundles"/appimage/*.AppImage "$to/markyn-$version-linux-$arch.AppImage"
       cp "$bundles"/deb/*.deb "$to/markyn-$version-linux-$arch.deb"
       cp "$bundles"/rpm/*.rpm "$to/markyn-$version-linux-$arch.rpm"
+      scripts/rpm-vendor.sh "$to/markyn-$version-linux-$arch.rpm" >&2
       ;;
     MINGW* | MSYS*)
       bundles=src-tauri/target/release/bundle

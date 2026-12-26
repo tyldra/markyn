@@ -3,6 +3,8 @@ name = "markyn"
 version = "1.0.0"
 description = "A Markdown editor that formats as you type and never rewrites your files"
 license = "Apache-2.0"
+# Tauri names them as the maintainer of the .deb.
+authors = ["Tyldra <tyldra@users.noreply.github.com>"]
 repository = "https://github.com/tyldra/markyn"
 edition = "2024"
 rust-version = "1.95"
