@@ -153,14 +153,15 @@ jobs:
         # The old version is built beside the new one, except on the Mac: a second one is often a
         # longer wait than the build.
         include:
-          - { os: macos-26, builds: new and old }
-          - { os: windows-2025, builds: new }
-          - { os: windows-2025, builds: old }
-          - { os: ubuntu-22.04, builds: new }
-          - { os: ubuntu-22.04, builds: old }
-          - { os: ubuntu-22.04-arm, builds: new }
-          - { os: ubuntu-22.04-arm, builds: old }
-    runs-on: ${{ matrix.os }}
+          - { os: macos-26, builds: new and old, spare: blacksmith-6vcpu-macos-26 }
+          - { os: windows-2025, builds: new, spare: blacksmith-4vcpu-windows-2025 }
+          - { os: windows-2025, builds: old, spare: blacksmith-4vcpu-windows-2025 }
+          - { os: ubuntu-22.04, builds: new, spare: blacksmith-4vcpu-ubuntu-2204 }
+          - { os: ubuntu-22.04, builds: old, spare: blacksmith-4vcpu-ubuntu-2204 }
+          - { os: ubuntu-22.04-arm, builds: new, spare: blacksmith-4vcpu-ubuntu-2204-arm }
+          - { os: ubuntu-22.04-arm, builds: old, spare: blacksmith-4vcpu-ubuntu-2204-arm }
+    # When GitHub has no runner free, spare-runners.yml moves a dry run's jobs to Blacksmith.
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -206,10 +207,54 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  waiting:
+    # When GitHub has no runner free for one minute, this moves the rest of a dry run to Blacksmith
+    # (spare-runners.yml): only a run the maintainer started, of commits that are the maintainer's
+    # alone. A tagged release always stays on GitHub, as it builds what people download.
+    name: Watch for waiting jobs
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1
+      && github.actor == 'yogeshprasad098' && github.triggering_actor == 'yogeshprasad098'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      actions: write # start spare-runners.yml
+      contents: read # who wrote the commits
+    steps:
+      - name: Wait until every job has a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          OWNER: yogeshprasad098
+        run: |
+          # The commits the default branch lacks, or else the newest one.
+          commits=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BRANCH...$GITHUB_SHA" --jq '.commits')
+          if [ "$(jq length <<<"$commits")" = 0 ]; then
+            commits=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '[.]')
+          fi
+          mine=$(jq 'all(.[]; .author.login == env.OWNER
+            and (.committer.login | . == env.OWNER or . == "web-flow")
+            and (.commit.message | test("co-authored-by:"; "i") | not))' <<<"$commits")
+          if [ "$mine" != true ]; then echo "Not the maintainer's commits alone."; exit 0; fi
+          # Blacksmith has no Intel Mac and no Arm Windows, so those keep waiting for GitHub.
+          # Later jobs start when earlier ones end, so it ends after two looks with nothing left.
+          idle=0
+          while [ "$idle" -lt 2 ]; do
+            sleep 15
+            jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100")
+            if jq -e 'any(.jobs[]; .status == "queued" and now - (.created_at | fromdate) > 60
+                and (any(.labels[]; test("intel|windows-11-arm")) | not))' <<<"$jobs" >/dev/null; then
+              gh workflow run spare-runners.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f run="$RUN"
+              exit 0
+            fi
+            if jq -e 'any(.jobs[]; .status != "completed" and .name != "Watch for waiting jobs")' <<<"$jobs" >/dev/null; then idle=0; else idle=$((idle + 1)); fi
+          done
+
   mac:
     name: Sign the Mac app
     needs: [verify, build]
-    runs-on: macos-26
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-26' || 'macos-26' }}
     timeout-minutes: 15
     # Only version tags can read the certificate. A dry run signs without one.
     environment: ${{ github.event_name == 'push' && 'release' || '' }}
@@ -273,10 +318,12 @@ jobs:
           - { os: macos-26, built: macos-26, spare: blacksmith-6vcpu-macos-26 }
           - { os: macos-15-intel, built: macos-26 }
           - { os: windows-2025, built: windows-2025, spare: blacksmith-4vcpu-windows-2025 }
-          - { os: ubuntu-24.04, built: ubuntu-22.04 }
-          - { os: ubuntu-24.04-arm, built: ubuntu-22.04-arm }
-    # When GitHub had no runner free, spare-runners.yml tries these on Blacksmith. Only these jobs:
-    # what people download is built and signed on GitHub.
+          - { os: ubuntu-24.04, built: ubuntu-22.04, spare: blacksmith-2vcpu-ubuntu-2404 }
+          - {
+              os: ubuntu-24.04-arm,
+              built: ubuntu-22.04-arm,
+              spare: blacksmith-2vcpu-ubuntu-2404-arm,
+            }
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
     timeout-minutes: 30
     permissions:
@@ -326,9 +373,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, built: ubuntu-22.04 }
-          - { os: ubuntu-24.04-arm, built: ubuntu-22.04-arm }
-    runs-on: ${{ matrix.os }}
+          - { os: ubuntu-24.04, built: ubuntu-22.04, spare: blacksmith-2vcpu-ubuntu-2404 }
+          - {
+              os: ubuntu-24.04-arm,
+              built: ubuntu-22.04-arm,
+              spare: blacksmith-2vcpu-ubuntu-2404-arm,
+            }
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -353,6 +404,7 @@ jobs:
 
   cask:
     name: Check the cask
+    # Blacksmith's Linux lacks Homebrew and installs it for minutes, so this waits for GitHub.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
