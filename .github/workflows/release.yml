@@ -255,12 +255,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, built: macos-26 }
+          - { os: macos-26, built: macos-26, spare: blacksmith-6vcpu-macos-26 }
           - { os: macos-15-intel, built: macos-26 }
-          - { os: windows-2025, built: windows-2025 }
+          - { os: windows-2025, built: windows-2025, spare: blacksmith-4vcpu-windows-2025 }
           - { os: ubuntu-24.04, built: ubuntu-22.04 }
           - { os: ubuntu-24.04-arm, built: ubuntu-22.04-arm }
-    runs-on: ${{ matrix.os }}
+    # When GitHub had no runner free, spare-runners.yml tries these on Blacksmith. Only these jobs:
+    # what people download is built and signed on GitHub.
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
     timeout-minutes: 30
     permissions:
       contents: read
