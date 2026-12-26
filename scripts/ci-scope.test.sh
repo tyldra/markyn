@@ -35,7 +35,7 @@ expect 'false false true true' scripts/quicklook.sh
 expect 'false false false true' src-tauri/dmg/background.tiff src-tauri/dmg/settings.py src-tauri/dmg/requirements.txt
 # The page's linter reads it.
 expect 'true false false true' src-tauri/dmg/background.html
-expect 'true false false true' scripts/smoke.sh
+expect 'true false false true' scripts/smoke.sh scripts/together.sh
 expect 'false false false true' scripts/demo.sh .github/dependabot.yml .github/actionlint.yaml
 expect 'false false false true' .github/workflows/pull-requests.yml
 # What decides the checks, and anything unlisted, needs them all.

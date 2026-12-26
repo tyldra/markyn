@@ -32,15 +32,20 @@ fn main() {
     let updates = updates::Updates::new(customization.folder());
     let builder = tauri::Builder::default();
     #[cfg(not(target_os = "macos"))]
-    let builder = builder.plugin(tauri_plugin_single_instance::init(
-        |app, arguments, folder| {
-            let folder = PathBuf::from(folder);
-            open_arguments(
-                app,
-                arguments.into_iter().skip(1).map(|path| folder.join(path)),
-            );
-        },
-    ));
+    let builder = if windows::smoke_report_path().is_some() {
+        // Several smoke runs open at the same time, each with a file of its own.
+        builder
+    } else {
+        builder.plugin(tauri_plugin_single_instance::init(
+            |app, arguments, folder| {
+                let folder = PathBuf::from(folder);
+                open_arguments(
+                    app,
+                    arguments.into_iter().skip(1).map(|path| folder.join(path)),
+                );
+            },
+        ))
+    };
     let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())

@@ -21,7 +21,7 @@ is_full() {
 # The page, and what the built app is checked with.
 is_page() {
   case $1 in
-    src/* | public/* | test/* | demo/* | examples/* | *.html | scripts/smoke.sh) return 0 ;;
+    src/* | public/* | test/* | demo/* | examples/* | *.html | scripts/smoke.sh | scripts/together.sh) return 0 ;;
     package.json | bun.lock | bunfig.toml | biome.json | tsconfig.json | vite.config.ts) return 0 ;;
     .editorconfig | .gitignore) return 0 ;;
   esac
