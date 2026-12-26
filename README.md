@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#try-it">Try it</a> ·
+  <a href="#install">Install</a> ·
   <a href="docs/customization.md">Customize</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
@@ -34,28 +34,59 @@ Markyn is a free, open-source Markdown editor for macOS, Windows and Linux. It s
 finished page you can type in. The symbols appear only where your cursor is, and `⌘/` (`Ctrl+/` on
 Windows and Linux) switches the whole file to source and back. Saving changes only what you typed.
 
-> [!IMPORTANT]
-> Markyn is in early development and has no release yet, so for now you run it from source. It has
-> only been used on macOS so far. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+## Install
 
-## Try it
+| System | Install | Updates |
+| --- | --- | --- |
+| **macOS** 15 or later, Apple silicon and Intel | `brew install --cask tyldra/tools/markyn` | `brew upgrade` |
+| | [Disk image](https://github.com/tyldra/markyn/releases/latest) (`.dmg`) | By itself |
+| **Windows** 10 or later (preview) | [Installer](https://github.com/tyldra/markyn/releases/latest) (`.exe`) | By itself |
+| **Debian, Ubuntu** (preview) | [apt](#debian-and-ubuntu) | With the system |
+| **Fedora** (preview) | [dnf](#fedora) | With the system |
+| **Other Linux** (preview) | [AppImage](https://github.com/tyldra/markyn/releases/latest), one file to run | By itself |
 
-You need [Bun](https://bun.sh), [Rust](https://rustup.rs) and
-[Tauri's system packages](https://tauri.app/start/prerequisites/).
+Windows and Linux are previews: they pass the same tests, but have had little real use.
+[Tell us](https://github.com/tyldra/markyn/issues) what does not work.
+
+### The first start
+
+Markyn is not signed with a paid certificate, so a downloaded copy is stopped once. Homebrew and the
+Linux packages open straight away, and so do later updates.
+
+- **macOS:** open Markyn, close the message, then choose **Open Anyway** in **System Settings →
+  Privacy & Security**.
+- **Windows:** in "Windows protected your PC", choose **More info**, then **Run anyway**.
+- **AppImage:** allow it to run with `chmod +x markyn-*.AppImage`. It uses the desktop's own graphics
+  libraries. On a bare Debian or Ubuntu system, add them with `sudo apt install libegl1 libgles2`.
+
+<details>
+<summary>apt, dnf and checking a download</summary>
+
+#### Debian and Ubuntu
 
 ```sh
-git clone https://github.com/tyldra/markyn.git
-cd markyn
-bun install
-bun run demo
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://tyldra.github.io/packages/tyldra.asc | sudo tee /etc/apt/keyrings/tyldra.asc >/dev/null
+curl -fsSL https://tyldra.github.io/packages/tyldra.sources | sudo tee /etc/apt/sources.list.d/tyldra.sources >/dev/null
+sudo apt update && sudo apt install markyn
 ```
 
-The demo opens a copy of the sample folder, which shows every element, with temporary settings. It
-installs nothing, and quitting removes the copy. To open your own file, name it:
+#### Fedora
 
 ```sh
-bun run demo path/to/file.md
+sudo curl -fsSLo /etc/yum.repos.d/tyldra.repo https://tyldra.github.io/packages/tyldra.repo
+sudo dnf install markyn
 ```
+
+#### Check a download
+
+GitHub Actions builds every file from the version's tag. This shows that yours is one of them:
+
+```sh
+gh attestation verify <file> --repo tyldra/markyn
+```
+
+</details>
 
 ## Features
 
@@ -144,8 +175,20 @@ uses the name `markyn` for what the system keeps.
 
 ## Contributing
 
-Bug reports, ideas, themes and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) goes
-from a fresh clone to `./scripts/check.sh`, which runs everything CI does.
+Bug reports, ideas, themes and pull requests are welcome. To try the newest code, you need
+[Bun](https://bun.sh), [Rust](https://rustup.rs) and
+[Tauri's system packages](https://tauri.app/start/prerequisites/):
+
+```sh
+git clone https://github.com/tyldra/markyn.git
+cd markyn
+bun install
+bun run demo
+```
+
+The demo opens a copy of the sample folder with temporary settings. It installs nothing, and quitting
+removes the copy. [CONTRIBUTING.md](CONTRIBUTING.md) goes from there to `./scripts/check.sh`, which
+runs everything CI does.
 
 ## License
 

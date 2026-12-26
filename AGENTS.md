@@ -3,8 +3,10 @@
 Markyn: a Markdown editor for macOS, Windows and Linux. Tauri 2 (Rust) around a Svelte 5 and
 CodeMirror 6 page. [CONTRIBUTING.md](CONTRIBUTING.md) has the commands and the layout.
 
-Profile: public, collaboration on, an app for macOS, Windows and Linux. Release channels: none yet.
-Tag or publish a release only when the user asks.
+Profile: public, collaboration on, an app for macOS, Windows and Linux. Release channels:
+Homebrew cask (`tyldra/homebrew-tools`), disk image, Windows installer and winget, apt and dnf
+(`tyldra/packages`), AppImage, and the `feed` branch for copies that update themselves. Tag or
+publish a release only when the user asks.
 
 ## Rules
 
