@@ -48,7 +48,7 @@ jobs:
           ./scripts/ci-scope.sh areas "$base" | tee -a "$GITHUB_OUTPUT"
 
   scripts:
-    name: Scripts and workflows
+    name: Check scripts and workflows
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
@@ -61,7 +61,7 @@ jobs:
       - run: ./scripts/check.sh scripts
 
   page:
-    name: TypeScript and Svelte
+    name: Check TypeScript and Svelte
     needs: changes
     if: needs.changes.outputs.page == 'true'
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
@@ -96,7 +96,7 @@ jobs:
   rust:
     # Some code compiles on one system only, and each shows the page in its own web view (WebKitGTK,
     # WebKit or WebView2). Linux checks everything; the others only what can differ there.
-    name: Rust on ${{ matrix.name }}
+    name: Check Rust on ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.mac == 'true'
     strategy:

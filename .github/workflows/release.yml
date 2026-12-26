@@ -21,6 +21,7 @@
 #
 # The last three can be run again on their own.
 name: Release
+run-name: ${{ github.ref_type == 'tag' && format('Release {0}', github.ref_name) || format('Test release of {0}', github.ref_name) }}
 
 on:
   push:
@@ -322,7 +323,7 @@ jobs:
           retention-days: 7
 
   try:
-    name: Test ${{ matrix.name }}
+    name: Test on ${{ matrix.name }}
     needs: mac
     strategy:
       fail-fast: false
@@ -384,7 +385,7 @@ jobs:
           retention-days: 7
 
   packages:
-    name: Test packages ${{ matrix.name }}
+    name: Test packages on ${{ matrix.name }}
     needs: build
     strategy:
       fail-fast: false
@@ -426,7 +427,7 @@ jobs:
           ./scripts/together.sh "${tests[@]:1}"
 
   cask:
-    name: Check the cask
+    name: Check the Homebrew cask
     # Blacksmith's Linux lacks Homebrew and installs it for minutes, so this waits for GitHub.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
