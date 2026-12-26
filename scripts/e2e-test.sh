@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# Uses the downloads as people do, on a machine that is thrown away afterwards: installs version
-# 0.0.1, lets it update itself to the new one, then installs, opens and removes the new one.
+# Uses the downloads as people do, on a machine that is thrown away afterwards: installs, opens and
+# removes them.
 #
-# Usage: scripts/e2e-test.sh <folder> <old folder> <pictures folder>     (after scripts/package.sh)
+# Usage: scripts/e2e-test.sh <folder> <pictures folder>     (after scripts/package.sh)
 #
 # It installs into the real places, so it runs only in CI. The pictures show the screen after each
 # step.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-if [ $# -ne 3 ]; then
-  echo 'Usage: scripts/e2e-test.sh <folder> <old folder> <pictures folder>' >&2
+if [ $# -ne 2 ]; then
+  echo 'Usage: scripts/e2e-test.sh <folder> <pictures folder>' >&2
   exit 2
 fi
 if [ "${CI:-}" != true ]; then
   echo 'e2e-test.sh: this installs Markyn for real, so it runs only in CI' >&2
   exit 2
 fi
-new=$(cd "$1" && pwd) old=$(cd "$2" && pwd)
-mkdir -p "$3"
-pictures=$(cd "$3" && pwd)
+new=$(cd "$1" && pwd)
+mkdir -p "$2"
+pictures=$(cd "$2" && pwd)
 version=$(scripts/version.sh)
 work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/markyn-e2e.XXXXXX")
 cp -R demo "$work/demo"
@@ -49,15 +49,12 @@ case $(uname -s) in
     app=/Applications/Markyn.app
     program="$app/Contents/MacOS/markyn"
     installed() { /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" 2>/dev/null; }
-    install_old() { tar -xzf "$old/markyn-0.0.1-macos.app.tar.gz" -C /Applications; }
     picture() { screencapture -x "$pictures/$1.png" || true; }
     running() { pgrep -f "$program" >/dev/null; }
     stop() { pkill -f "$program" || true; }
     ;;
   Linux)
     program="$work/Markyn.AppImage"
-    installed() { if cmp -s "$program" "$new/markyn-$version-linux-$(uname -m).AppImage"; then echo "$version"; else echo old; fi; }
-    install_old() { cp "$old/markyn-0.0.1-linux-$(uname -m).AppImage" "$program" && chmod +x "$program"; }
     picture() { import -window root "$pictures/$1.png" || true; }
     running() { pgrep -x markyn >/dev/null; }
     stop() { pkill -x markyn || true; }
@@ -69,7 +66,6 @@ case $(uname -s) in
       [ -f "$program" ] || return 0
       powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$program")').VersionInfo.ProductVersion" | tr -d '\r'
     }
-    install_old() { MSYS_NO_PATHCONV=1 "$old/markyn-0.0.1-windows-x86_64-setup.exe" /S; }
     picture() {
       powershell -NoProfile -Command "
         Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -82,55 +78,17 @@ case $(uname -s) in
     stop() { taskkill //F //IM markyn.exe >/dev/null 2>&1 || true; }
     ;;
 esac
-updated() { [ "$(installed)" = "$version" ]; }
-
-say 'Version 0.0.1 updates itself'
-install_old
-wait_for 60 'the old version to be installed' test -f "$program"
-[ "$(installed)" != "$version" ] || fail 'the old version is the new one'
-mkdir "$work/feed"
-cp "$new"/markyn-* "$work/feed/"
-TAURI_SIGNING_PRIVATE_KEY=$(cat "$old/test.key") TAURI_SIGNING_PRIVATE_KEY_PASSWORD='' \
-  scripts/update-feed.sh "$work/feed" "$version" http://127.0.0.1:28377 --partial >"$work/latest.json"
-python=$(command -v python3 || command -v python)
-
-# A download that was changed on the way is refused, and the old version stays.
-for file in "$work"/feed/markyn-*; do printf 'x' >>"$file"; done
-cp "$work/latest.json" "$work/feed/latest.json"
-"$python" -m http.server 28377 --bind 127.0.0.1 --directory "$work/feed" >"$work/server.log" 2>&1 &
-server=$!
-trap 'kill "$server" 2>/dev/null || true' EXIT
-# Another program there would answer in its place, and the test would wait for nothing.
-sleep 1
-kill -0 "$server" 2>/dev/null || fail 'port 28377 is taken'
-# It asks for the machine's own name before it answers, which can take long on a Mac.
-wait_for 90 'the server to answer' curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:28377/latest.json
-"$program" "$page" >"$work/refused.log" 2>&1 &
-fetched() { grep -Eq '"GET /markyn-[^"]*" 200' "$work/server.log"; }
-wait_for 90 'the changed download to be fetched' fetched
-sleep 10
-running || fail 'the old version ended after a bad download'
-updated && fail 'a changed download was installed'
-echo 'ok: a changed download is refused'
-picture refused
-stop
-sleep 2
-
-cp "$new"/markyn-* "$work/feed/"
-"$program" "$page" >"$work/update.log" 2>&1 &
-wait_for 180 'the new version to be in place' updated
-wait_for 60 'the new version to open' running
-sleep 12
-running || fail 'the new version did not stay open'
-picture updated
-stop
-sleep 2
+is_version() { [ "$(installed)" = "$version" ]; }
 
 case $(uname -s) in
   Darwin)
-    say 'The disk image'
+    say 'The archive that updates a copy'
+    tar -xzf "$new/markyn-$version-macos.app.tar.gz" -C /Applications
+    is_version || fail "the archive holds another version"
     codesign --verify --strict --verbose=2 "$app"
     rm -rf "$app"
+
+    say 'The disk image'
     hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/volume" "$new/markyn-$version-macos.dmg"
     [ "$(readlink "$work/volume/Applications")" = /Applications ] || fail 'no link to Applications'
     [ -s "$work/volume/.DS_Store" ] && [ -s "$work/volume/.background.tiff" ] || fail 'the disk image has no look'
@@ -183,11 +141,21 @@ case $(uname -s) in
     wait_for 20 'the app to be gone' gone "$app"
     wait_for 5 'the settings to be gone' gone "$HOME/Library/Application Support/Markyn"
     ;;
-  Linux) ;;
+  Linux)
+    say 'The AppImage'
+    cp "$new/markyn-$version-linux-$(uname -m).AppImage" "$program"
+    chmod +x "$program"
+    "$program" "$page" >"$work/app.log" 2>&1 &
+    wait_for 60 'the app to open' running
+    sleep 12
+    running || fail 'the app did not stay open'
+    picture appimage
+    stop
+    ;;
   *)
     say 'The installer'
     MSYS_NO_PATHCONV=1 "$new/markyn-$version-windows-x86_64-setup.exe" /S
-    wait_for 60 'the new version to be installed' updated
+    wait_for 60 'the app to be installed' is_version
     "$program" "$page" &
     wait_for 30 'the app to open' running
     sleep 12

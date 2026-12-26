@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Signs a version's downloads and prints latest.json, the list that installed copies read.
 #
-# Usage: scripts/update-feed.sh <folder> <version> <base URL> [--partial]
+# Usage: scripts/update-feed.sh <folder> <version> <base URL>
 #
 # The key comes from TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD. Each
 # signature also covers the version, so an old download cannot be passed off as a new one. Every
-# download has to be there, unless --partial is given, for tests on one system.
+# download has to be there.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-if [ $# -lt 3 ] || { [ $# -eq 4 ] && [ "$4" != --partial ]; }; then
-  echo 'Usage: scripts/update-feed.sh <folder> <version> <base URL> [--partial]' >&2
+if [ $# -ne 3 ]; then
+  echo 'Usage: scripts/update-feed.sh <folder> <version> <base URL>' >&2
   exit 2
 fi
-folder=$1 version=$2 base=$3 partial=${4:-}
+folder=$1 version=$2 base=$3
 if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
   echo 'update-feed.sh: TAURI_SIGNING_PRIVATE_KEY is empty' >&2
   exit 1
@@ -24,7 +24,6 @@ add() {
   local file=$1 signature platform
   shift
   if [ ! -f "$folder/$file" ]; then
-    [ -z "$partial" ] || return 0
     echo "update-feed.sh: $file is missing" >&2
     exit 1
   fi
