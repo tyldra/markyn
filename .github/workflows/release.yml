@@ -145,12 +145,21 @@ jobs:
           fi
 
   build:
-    name: Build on ${{ matrix.os }}
+    name: Build on ${{ matrix.os }} (${{ matrix.builds }})
     strategy:
       fail-fast: false
       matrix:
         # The oldest Linux still supported, because programs built there also run on newer ones.
-        os: [macos-26, windows-2025, ubuntu-22.04, ubuntu-22.04-arm]
+        # The old version is built beside the new one, except on the Mac: a second one is often a
+        # longer wait than the build.
+        include:
+          - { os: macos-26, builds: new and old }
+          - { os: windows-2025, builds: new }
+          - { os: windows-2025, builds: old }
+          - { os: ubuntu-22.04, builds: new }
+          - { os: ubuntu-22.04, builds: old }
+          - { os: ubuntu-22.04-arm, builds: new }
+          - { os: ubuntu-22.04-arm, builds: old }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
@@ -176,15 +185,21 @@ jobs:
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
       # Without a cache: what is published comes only from this commit.
       - name: Build
-        run: ./scripts/package.sh "$RUNNER_TEMP/dist" --old "$RUNNER_TEMP/old"
+        if: contains(matrix.builds, 'new')
+        run: ./scripts/package.sh "$RUNNER_TEMP/dist"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: contains(matrix.builds, 'new')
         with:
           # The Mac app becomes a download only once the mac job has signed it.
           name: ${{ runner.os == 'macOS' && 'unsigned' || format('dist-{0}', matrix.os) }}
           path: ${{ runner.temp }}/dist/
           if-no-files-found: error
           retention-days: 7
+      - name: Build the old version
+        if: contains(matrix.builds, 'old')
+        run: ./scripts/package.sh --old "$RUNNER_TEMP/old"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: contains(matrix.builds, 'old')
         with:
           name: old-${{ matrix.os }}
           path: ${{ runner.temp }}/old/
@@ -325,14 +340,14 @@ jobs:
           path: ${{ runner.temp }}/dist
       - name: Install, open and remove them
         run: |
-          failed=0
+          tests=()
           for image in ubuntu:22.04 ubuntu:24.04 ubuntu:26.04 debian:12 debian:13; do
-            ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.deb "$image" || { echo "::error::The .deb failed on $image"; failed=1; }
+            tests+=(-- ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.deb "$image")
           done
           for image in fedora:43 fedora:44; do
-            ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.rpm "$image" || { echo "::error::The .rpm failed on $image"; failed=1; }
+            tests+=(-- ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.rpm "$image")
           done
-          exit "$failed"
+          ./scripts/together.sh "${tests[@]:1}"
 
   cask:
     name: Check the cask
