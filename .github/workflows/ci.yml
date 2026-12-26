@@ -29,6 +29,7 @@ jobs:
     outputs:
       page: ${{ steps.scope.outputs.page }}
       rust: ${{ steps.scope.outputs.rust }}
+      mac: ${{ steps.scope.outputs.mac }}
       scripts: ${{ steps.scope.outputs.scripts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,14 +98,15 @@ jobs:
     # WebKit or WebView2). Linux checks everything; the others only what can differ there.
     name: Rust on ${{ matrix.name }}
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.mac == 'true'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: Linux, os: ubuntu-24.04 }
-          - { name: macOS, os: macos-26 }
-          - { name: Windows, os: windows-2025 }
+        # A change to what only a Mac shows starts only the Mac.
+        include: >-
+          ${{ fromJSON(needs.changes.outputs.rust == 'true'
+          && '[{"name":"Linux","os":"ubuntu-24.04"},{"name":"macOS","os":"macos-26"},{"name":"Windows","os":"windows-2025"}]'
+          || '[{"name":"macOS","os":"macos-26"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:

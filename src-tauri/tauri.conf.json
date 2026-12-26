@@ -27,7 +27,7 @@
   "plugins": {
     "updater": {
       "endpoints": ["https://raw.githubusercontent.com/tyldra/markyn/feed/latest.json"],
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlCN0NEQ0EyOUFFNzA1RDgKUldUWUJlZWFvdHg4bTZCYW5TbUsxem1qdU5ocjRUYjUwS1FKSDh2MFBUdDFsLzNZOXlWbFZhR0kK",
       "requireSignedVersion": true,
       "windows": { "installMode": "quiet" }
     }

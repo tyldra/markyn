@@ -41,8 +41,8 @@ concurrency:
 
 env:
   # The certificate every Mac version is signed with, so that macOS keeps the folder permissions
-  # people gave. Empty until it exists: a release then stops.
-  MAC_CERTIFICATE_SHA1: ""
+  # people gave. The release environment holds it.
+  MAC_CERTIFICATE_SHA1: DFE5E432DE97F920ED9E8AD52F1DE52B890C7402
 
 jobs:
   verify:
@@ -168,7 +168,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev patchelf xdg-utils
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev patchelf xdg-utils rpm cpio
       - name: Install the second Mac target
         if: runner.os == 'macOS'
         run: |
@@ -553,8 +553,9 @@ jobs:
           done
       - name: Sign the downloads
         env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.UPDATE_SIGNING_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.FEED_SIGNING_KEY }}
+          # The key has none.
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |

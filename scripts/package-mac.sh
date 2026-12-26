@@ -26,10 +26,14 @@ codesign --force --sign "$identity" ${keychain:+--keychain "$keychain"} "$app"
 codesign --verify --strict --deep "$app"
 COPYFILE_DISABLE=1 tar -czf "$out/$name.app.tar.gz" -C "$work/image" Markyn.app
 
-ln -s /Applications "$work/image/Applications"
+python3 -m venv "$work/python"
+"$work/python/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary :all: \
+  --requirement "$root/src-tauri/dmg/requirements.txt"
 # The system's own scan of a new volume sometimes keeps it busy.
 for attempt in 1 2 3; do
-  if hdiutil create -quiet -volname Markyn -srcfolder "$work/image" -fs HFS+ -format UDZO -ov "$out/$name.dmg"; then
+  rm -f "$out/$name.dmg"
+  if "$work/python/bin/dmgbuild" --settings "$root/src-tauri/dmg/settings.py" -D app="$app" \
+    -D background="$root/src-tauri/dmg/background.tiff" Markyn "$out/$name.dmg" >/dev/null; then
     break
   fi
   [ "$attempt" -lt 3 ] || exit 1
