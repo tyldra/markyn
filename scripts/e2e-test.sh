@@ -130,8 +130,14 @@ case $(uname -s) in
     rm -rf "$app"
     hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/volume" "$new/markyn-$version-macos.dmg"
     [ "$(readlink "$work/volume/Applications")" = /Applications ] || fail 'no link to Applications'
+    [ -s "$work/volume/.DS_Store" ] && [ -s "$work/volume/.background.tiff" ] || fail 'the disk image has no look'
     ditto "$work/volume/Markyn.app" "$app"
     hdiutil detach -quiet "$work/volume"
+    # As Finder shows it to someone who opens the download.
+    open "$new/markyn-$version-macos.dmg"
+    sleep 8
+    picture disk-image
+    hdiutil detach -quiet /Volumes/Markyn || hdiutil detach -quiet -force /Volumes/Markyn
     codesign --verify --strict "$app"
     [ "$(lipo -archs "$program" | wc -w | tr -d ' ')" = 2 ] || fail 'not for both kinds of Mac'
     open -a "$app" "$page"
