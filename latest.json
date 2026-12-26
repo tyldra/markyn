@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "pub_date": "2026-12-26T07:37:31Z",
+  "platforms": {
+    "darwin-aarch64": {
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.0.0/markyn-1.0.0-macos.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXh1S2VRSWlzeFZYb08xQnR0MEJmWW4rSkEvTVF2cis4Z3lTQXN6OURkL2ZEWkZSc05BdDhkdDVrbk4xa1V1ZTdsaFVYc1NnZ2pkYUR3cVBrM25UNGdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjcwNjUwCWZpbGU6bWFya3luLTEuMC4wLW1hY29zLmFwcC50YXIuZ3oJdmVyc2lvbjoxLjAuMApMeVE5RjJJNXgzM3pvZy9nK2JWcS9vNU1pV1NjTG1oczM0QnlYVEJ6RU90NVprUGdja2U5bDEyYVFhYXlZOHFGV2JodVQxcUQ0a0lWWEtlR2RpN0REZz09Cg=="
+    },
+    "darwin-x86_64": {
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.0.0/markyn-1.0.0-macos.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXh1S2VRSWlzeFZYb08xQnR0MEJmWW4rSkEvTVF2cis4Z3lTQXN6OURkL2ZEWkZSc05BdDhkdDVrbk4xa1V1ZTdsaFVYc1NnZ2pkYUR3cVBrM25UNGdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjcwNjUwCWZpbGU6bWFya3luLTEuMC4wLW1hY29zLmFwcC50YXIuZ3oJdmVyc2lvbjoxLjAuMApMeVE5RjJJNXgzM3pvZy9nK2JWcS9vNU1pV1NjTG1oczM0QnlYVEJ6RU90NVprUGdja2U5bDEyYVFhYXlZOHFGV2JodVQxcUQ0a0lWWEtlR2RpN0REZz09Cg=="
+    },
+    "windows-x86_64": {
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.0.0/markyn-1.0.0-windows-x86_64-setup.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bThxblZLSXNqOC9IbXljTEord3czeTIwZVFxUFJtS1pzV2kvdjA2Q0NxWkx5dTZ0TCtadGM2aGJuS0NKV0QxbmhFeFowNFFTZ0d4TTY4STJpMjg5ZEFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjcwNjUwCWZpbGU6bWFya3luLTEuMC4wLXdpbmRvd3MteDg2XzY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMC4wCnEyV2VKclVZUzU2UlliOTlCbFJLNTZob0R1MGpRNHRxT09JMXkySS9KbDFwRW1YbUxDK015RitrL2dZbHNENWpnVmRyUTRZdTNWZXU4ekVFaXBONkJRPT0K"
+    },
+    "linux-x86_64": {
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.0.0/markyn-1.0.0-linux-x86_64.AppImage",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bTRJTlhuM2NoMExRMncxQ1hoR3lEeUhxQk5QdzBkRmhwTUdlYUpKbDMvT21NMnh6T3MrRXB6eVlGK1k2eFJjZm9hMUpHWTFhbHoxc2tkdUh4KzdBVUFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjcwNjUxCWZpbGU6bWFya3luLTEuMC4wLWxpbnV4LXg4Nl82NC5BcHBJbWFnZQl2ZXJzaW9uOjEuMC4wCnRhNGVnUlpOc1JMQjN3aW81Vk5JSmIzTmd3ZnRsaTg3ckpyTFZSdFlKV3BUTjdlMjUra2Q1Z0M0TXVnNFE0VWlUWUxBeHpYV1UyQ29XL1hhR3lqY0NBPT0K"
+    },
+    "linux-aarch64": {
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.0.0/markyn-1.0.0-linux-aarch64.AppImage",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bTBpZ29mMzBhT3hxaVhUeTNIQ2lQNFFIQU5iUTZ4SkZlUlFjVGVnTCt0SzlKTEhIc1VMQk94a2Y4ZXNCTEsxUFpDWWxXNE5kbDNMNFRYczYvRXNHNHdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjcwNjUxCWZpbGU6bWFya3luLTEuMC4wLWxpbnV4LWFhcmNoNjQuQXBwSW1hZ2UJdmVyc2lvbjoxLjAuMApSNGdmcUJCTm0zSHVsallzYXZEcENHN3QyWWJCanFKa3krYnlJSllmRTl5eTdEdTJMdkI2UEpqTzJXUzZvcTFLYm0wcmw4RXVCNER1SGhlWjM3SHFEZz09Cg=="
+    }
+  }
+}
