@@ -4,6 +4,8 @@
 const SCALE = 4;
 /** Web views refuse a canvas far beyond this. */
 const MOST_PIXELS = 48_000_000;
+/** Drawn by the processor: in a virtual Mac, WebKit gives back nothing from the graphics card. */
+const READ_BACK: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 
 export interface Raster {
   readonly url: string;
@@ -74,7 +76,7 @@ export function enlargeEmoji(parent: HTMLElement): void {
 
 function drawEmoji(emoji: string): HTMLImageElement | null {
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", READ_BACK);
   if (!context) return null;
   const font = `${EMOJI_SIZE}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"`;
   context.font = font;
@@ -106,8 +108,10 @@ async function paint(url: string): Promise<string | null> {
     const canvas = document.createElement("canvas");
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
-    canvas.getContext("2d")?.drawImage(image, 0, 0);
-    return canvas.toDataURL("image/png");
+    canvas.getContext("2d", READ_BACK)?.drawImage(image, 0, 0);
+    const drawn = canvas.toDataURL("image/png");
+    // A canvas that could not be read gives "data:,", which would replace the picture with nothing.
+    return drawn.startsWith("data:image/png") ? drawn : null;
   } catch {
     return null;
   }
