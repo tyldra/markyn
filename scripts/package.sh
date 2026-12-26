@@ -7,15 +7,16 @@
 #   Windows   markyn-<version>-windows-x86_64-setup.exe
 #   Linux     markyn-<version>-linux-<arch>.AppImage, .deb and .rpm
 #
-# Usage: scripts/package.sh <folder> [--old <folder>]
+# Usage: scripts/package.sh [--old] <folder>
 #
-# --old also builds version 0.0.1 into the second folder, with a throwaway signing key. It updates
-# itself without being asked, to whatever http://127.0.0.1:8377/latest.json lists, which is how
-# scripts/e2e-test.sh checks updates.
+# --old builds version 0.0.1 instead, with a throwaway signing key. It updates itself without being
+# asked, to whatever http://127.0.0.1:28377/latest.json lists, which is how scripts/e2e-test.sh
+# checks updates.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-usage() { echo 'Usage: scripts/package.sh <folder> [--old <folder>]' >&2; exit 2; }
-[ $# -eq 1 ] || { [ $# -eq 3 ] && [ "$2" = --old ]; } || usage
+old=false
+if [ "${1:-}" = --old ]; then old=true; shift; fi
+[ $# -eq 1 ] || { echo 'Usage: scripts/package.sh [--old] <folder>' >&2; exit 2; }
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
 
@@ -38,11 +39,18 @@ build() {
     Linux)
       bundles=src-tauri/target/release/bundle
       rm -rf "$bundles"
-      ./node_modules/.bin/tauri build --ci --bundles deb,rpm,appimage "$@" >&2
       arch=$(uname -m)
+      # Only an AppImage updates itself.
+      if [ "$old" = true ]; then
+        ./node_modules/.bin/tauri build --ci --bundles appimage "$@" >&2
+        cp "$bundles"/appimage/*.AppImage "$to/markyn-$version-linux-$arch.AppImage"
+        return
+      fi
+      ./node_modules/.bin/tauri build --ci --bundles deb,rpm,appimage "$@" >&2
       cp "$bundles"/appimage/*.AppImage "$to/markyn-$version-linux-$arch.AppImage"
       cp "$bundles"/deb/*.deb "$to/markyn-$version-linux-$arch.deb"
       cp "$bundles"/rpm/*.rpm "$to/markyn-$version-linux-$arch.rpm"
+      scripts/rpm-vendor.sh "$to/markyn-$version-linux-$arch.rpm" >&2
       ;;
     MINGW* | MSYS*)
       bundles=src-tauri/target/release/bundle
@@ -54,20 +62,19 @@ build() {
   esac
 }
 
-build "$out" "$(scripts/version.sh)"
-
-if [ $# -eq 3 ]; then
-  mkdir -p "$3"
-  old=$(cd "$3" && pwd)
-  ./node_modules/.bin/tauri signer generate --ci --password '' --force --write-keys "$old/test.key" >/dev/null
-  jq -n --arg key "$(cat "$old/test.key.pub")" '{
+if [ "$old" = false ]; then
+  build "$out" "$(scripts/version.sh)"
+else
+  ./node_modules/.bin/tauri signer generate --ci --password '' --force --write-keys "$out/test.key" >/dev/null
+  jq -n --arg key "$(cat "$out/test.key.pub")" '{
     version: "0.0.1",
     plugins: { updater: {
       pubkey: $key,
-      endpoints: ["http://127.0.0.1:8377/latest.json"],
+      endpoints: ["http://127.0.0.1:28377/latest.json"],
       dangerousInsecureTransportProtocol: true
     } }
-  }' >"$old/config.json"
-  MARKYN_UPDATE_TEST=1 build "$old" 0.0.1 --config "$old/config.json"
+  }' >"$out/config.json"
+  # With the settings of the new version: lighter ones compile every dependency again.
+  MARKYN_UPDATE_TEST=1 build "$out" 0.0.1 --config "$out/config.json"
 fi
 ls -l "$out" >&2

@@ -29,6 +29,7 @@ jobs:
     outputs:
       page: ${{ steps.scope.outputs.page }}
       rust: ${{ steps.scope.outputs.rust }}
+      mac: ${{ steps.scope.outputs.mac }}
       scripts: ${{ steps.scope.outputs.scripts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,7 +51,7 @@ jobs:
     name: Scripts and workflows
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,7 +64,7 @@ jobs:
     name: TypeScript and Svelte
     needs: changes
     if: needs.changes.outputs.page == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 40
     env:
       # The Rust job opens the app too, so this one does it only when that job does not run.
@@ -97,15 +98,16 @@ jobs:
     # WebKit or WebView2). Linux checks everything; the others only what can differ there.
     name: Rust on ${{ matrix.name }}
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.mac == 'true'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: Linux, os: ubuntu-24.04 }
-          - { name: macOS, os: macos-26 }
-          - { name: Windows, os: windows-2025 }
-    runs-on: ${{ matrix.os }}
+        # A change to what only a Mac shows starts only the Mac.
+        include: >-
+          ${{ fromJSON(needs.changes.outputs.rust == 'true'
+          && '[{"name":"Linux","os":"ubuntu-24.04","spare":"blacksmith-4vcpu-ubuntu-2404"},{"name":"macOS","os":"macos-26","spare":"blacksmith-6vcpu-macos-26"},{"name":"Windows","os":"windows-2025","spare":"blacksmith-4vcpu-windows-2025"}]'
+          || '[{"name":"macOS","os":"macos-26","spare":"blacksmith-6vcpu-macos-26"}]') }}
+    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,6 +135,53 @@ jobs:
           else
             ./scripts/check.sh native open
           fi
+
+  waiting:
+    # GitHub sometimes has no free runner, most often no Mac, for many minutes. After one minute
+    # this moves the run's unfinished jobs to Blacksmith (spare-runners.yml), whose free minutes are few: only for runs
+    # the maintainer started, of commits that are the maintainer's alone. Others wait for GitHub.
+    name: Watch for waiting jobs
+    needs: changes
+    if: >-
+      github.run_attempt == 1 && github.actor == 'yogeshprasad098' && github.triggering_actor == 'yogeshprasad098'
+      && (github.event_name == 'push' || (github.event_name == 'pull_request'
+      && github.event.pull_request.user.login == 'yogeshprasad098'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.commits <= 250))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # start spare-runners.yml
+      pull-requests: read # who wrote the commits
+    steps:
+      - name: Wait until every job has a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          OWNER: yogeshprasad098
+        run: |
+          # GitHub commits a squash merge as "web-flow".
+          others='[.[] | select(.author != env.OWNER or (.committer != env.OWNER and .committer != "web-flow")
+            or (.message | test("co-authored-by:"; "i")))] | length'
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            commits=$(jq '[.commits[] | {author: .author.username, committer: .committer.username, message}]' "$GITHUB_EVENT_PATH")
+          else
+            commits=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/commits" |
+              jq -s '[add[] | {author: .author.login, committer: .committer.login, message: .commit.message}]')
+          fi
+          if [ "$(jq length <<<"$commits")" = 0 ] || [ "$(jq "$others" <<<"$commits")" != 0 ]; then
+            echo "Not the maintainer's commits alone: the jobs wait for GitHub."
+            exit 0
+          fi
+          for _ in $(seq 7); do
+            sleep 10
+            waiting=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.status == "queued" and any(.labels[]; test("^(macos|xcode|windows|ubuntu)")))] | length')
+            [ "$waiting" -gt 0 ] || exit 0
+          done
+          gh workflow run spare-runners.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f run="$RUN"
 
   ci:
     # The one required check: every job passed, or was skipped because the change did not need it.

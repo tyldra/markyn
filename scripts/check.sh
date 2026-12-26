@@ -8,7 +8,7 @@
 #   app      build the app and check it in its real web view, light and dark, without a window
 #   native   the part of rust that differs between systems: Clippy and tests
 #   open     the part of app that does: every element, saving, and on a Mac Quick Look
-#   scripts  shellcheck, the tests of ci-scope.sh, actionlint and zizmor
+#   scripts  shellcheck, the tests of ci-scope.sh and together.sh, actionlint and zizmor
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -33,21 +33,22 @@ native() {
 }
 
 app() {
-  open
-  scripts/smoke.sh demo light
-  scripts/smoke.sh demo/README.md dark
-  scripts/smoke.sh "demo/Examples/Project plan.md" light
-  scripts/smoke.sh demo/Examples/Components.mdx dark
+  open \
+    -- scripts/smoke.sh demo light \
+    -- scripts/smoke.sh demo/README.md dark \
+    -- scripts/smoke.sh "demo/Examples/Project plan.md" light \
+    -- scripts/smoke.sh demo/Examples/Components.mdx dark
 }
 
 open() {
   ./node_modules/.bin/tauri build --debug --no-bundle
-  scripts/smoke.sh demo/Everything.md dark
   # A file by this name is also written to, to check saving by itself.
   work=$(mktemp -d "${TMPDIR:-/tmp}/markyn-check.XXXXXX")
   trap 'rm -rf "$work"' EXIT
   printf '# Throwaway\n\nSome text.\n' >"$work/Throwaway.md"
-  scripts/smoke.sh "$work/Throwaway.md" light
+  # Side by side: a hidden page mostly waits, as its timers run once a second.
+  scripts/together.sh scripts/smoke.sh demo/Everything.md dark \
+    -- scripts/smoke.sh "$work/Throwaway.md" light "$@"
   if [ "$(uname -s)" = Darwin ]; then
     scripts/quicklook.sh --check demo/Everything.md "$work/preview.png"
     scripts/quicklook.sh --check demo/Examples/Components.mdx "$work/preview.png"
@@ -57,6 +58,7 @@ open() {
 scripts() {
   shellcheck scripts/*.sh
   scripts/ci-scope.test.sh
+  scripts/together.test.sh
   actionlint
   zizmor --offline .github
 }

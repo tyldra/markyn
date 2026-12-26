@@ -5,7 +5,7 @@
 #   scripts/ci-scope.sh areas <base>        the areas changed since <base>, new files included
 #   scripts/ci-scope.sh classify <path>...  the areas for paths, without git
 #
-# Prints page=, rust= and scripts=, each true or false. An empty or unknown <base> means "check
+# Prints page=, rust=, mac= and scripts=, each true or false; mac is the Rust checks on a Mac only. An empty or unknown <base> means "check
 # everything". So does a path that no list below names: add it to a list, and a case to
 # scripts/ci-scope.test.sh, rather than let it skip checks.
 set -euo pipefail
@@ -21,7 +21,7 @@ is_full() {
 # The page, and what the built app is checked with.
 is_page() {
   case $1 in
-    src/* | public/* | test/* | demo/* | examples/* | *.html | scripts/smoke.sh) return 0 ;;
+    src/* | public/* | test/* | demo/* | examples/* | *.html | scripts/smoke.sh | scripts/together.sh) return 0 ;;
     package.json | bun.lock | bunfig.toml | biome.json | tsconfig.json | vite.config.ts) return 0 ;;
     .editorconfig | .gitignore) return 0 ;;
   esac
@@ -30,14 +30,22 @@ is_page() {
 # The app around the page, and the files it is built from.
 is_rust() {
   case $1 in
+    src-tauri/quicklook/* | src-tauri/dmg/*) return 1 ;;
     src-tauri/* | rust-toolchain.toml | src/commands.json | examples/* | package.json) return 0 ;;
-    # The Mac draws its Quick Look preview with these.
-    quicklook.html | src/quicklook.ts | scripts/quicklook.sh) return 0 ;;
+  esac
+  return 1
+}
+# What only a Mac builds and shows: the Quick Look preview.
+is_mac() {
+  case $1 in
+    src-tauri/quicklook/* | quicklook.html | src/quicklook.ts | scripts/quicklook.sh) return 0 ;;
   esac
   return 1
 }
 is_scripts() {
   case $1 in
+    # The look of the disk image is checked by a dry run of the release.
+    src-tauri/dmg/*) return 0 ;;
     *.sh | .github/workflows/* | .github/actionlint.yaml | .github/dependabot.yml) return 0 ;;
   esac
   return 1
@@ -52,19 +60,22 @@ is_docs() {
 }
 
 classify() {
-  local page=false rust=false scripts=false path known
+  local page=false rust=false mac=false scripts=false path known
   for path in "$@"; do
     known=false
     if is_page "$path"; then page=true known=true; fi
     if is_rust "$path"; then rust=true known=true; fi
+    if is_mac "$path"; then mac=true known=true; fi
     if is_scripts "$path"; then scripts=true known=true; fi
     if is_docs "$path"; then known=true; fi
     if is_full "$path" || [ "$known" = false ]; then
       echo "ci-scope: $path needs every check" >&2
-      page=true rust=true scripts=true
+      page=true rust=true mac=true scripts=true
     fi
   done
-  printf 'page=%s\nrust=%s\nscripts=%s\n' "$page" "$rust" "$scripts"
+  # The Rust checks on every system include the Mac's.
+  if [ "$rust" = true ]; then mac=true; fi
+  printf 'page=%s\nrust=%s\nmac=%s\nscripts=%s\n' "$page" "$rust" "$mac" "$scripts"
 }
 
 mode=${1:-}

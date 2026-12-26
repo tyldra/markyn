@@ -74,8 +74,9 @@ A pull request from anyone not in [`.github/MAINTAINERS`](.github/MAINTAINERS) f
 
 - `.github/`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`.
 - `AGENTS.md` and other agent instructions or settings.
-- `scripts/check.sh`, `scripts/smoke.sh` and `scripts/ci-scope.*`, which decide what CI checks.
-- The scripts that `.github/workflows/release.yml` runs, which build and sign a release.
+- `scripts/check.sh`, `scripts/smoke.sh`, `scripts/together.*` and `scripts/ci-scope.*`, which decide what CI checks.
+- The scripts that `.github/workflows/release.yml` runs, which build and sign a release, and
+  `src-tauri/dmg/`, which decides how the disk image is made.
 - `src-tauri/tauri.conf.json` and `src-tauri/capabilities/`, which decide what the app may do.
 
 ## License
