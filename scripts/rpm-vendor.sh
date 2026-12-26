@@ -24,7 +24,8 @@ mkdir "$work/files"
   printf '%%files\n%%defattr(-,root,root)\n'
   (cd "$work/files" && find . -type f | sed 's|^\.\(.*\)$|"\1"|')
 } >"$work/package.spec"
-rpmbuild -bb --quiet --target "$(field ARCH)" --define "_topdir $work/build" "$work/package.spec"
+# Not --quiet, which hides its errors too.
+rpmbuild -bb --target "$(field ARCH)" --define "_topdir $work/build" "$work/package.spec"
 diff <(rpm --query --package --nosignature --list "$package" | grep -v '^/usr/lib/Markyn\(/gstreamer-1.0\)\?$' | sort) \
   <(rpm --query --package --nosignature --list "$work"/build/RPMS/*/*.rpm | sort)
 mv "$work"/build/RPMS/*/*.rpm "$package"
