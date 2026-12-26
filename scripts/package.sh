@@ -24,6 +24,13 @@ case $(uname -s) in
     scripts/quicklook.sh arm64 x86_64
     mkdir -p "$bundles/macos/Markyn.app/Contents/PlugIns"
     ditto src-tauri/target/quicklook/MarkynPreview.appex "$bundles/macos/Markyn.app/Contents/PlugIns/MarkynPreview.appex"
+    # What the Finder shows for the files Markyn opens. Tauri has no setting for it.
+    contents="$bundles/macos/Markyn.app/Contents"
+    cp src-tauri/icons/document.icns "$contents/Resources/document.icns"
+    types=$(plutil -extract CFBundleDocumentTypes raw "$contents/Info.plist")
+    for ((type = 0; type < types; type++)); do
+      plutil -insert "CFBundleDocumentTypes.$type.CFBundleTypeIconFile" -string document "$contents/Info.plist"
+    done
     codesign --force --sign - "$bundles/macos/Markyn.app"
     # Without the extra files that hold a Mac's own attributes.
     COPYFILE_DISABLE=1 tar -czf "$out/markyn-$version-macos.app.tar.gz" -C "$bundles/macos" Markyn.app

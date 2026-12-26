@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Makes the app's icon files in src-tauri/icons from two drawings: docs/assets/icon.svg, and
-# src-tauri/icons/icon-small.svg with a larger mark for 32 pixels and less. Run it after changing
-# either. Needs macOS, librsvg (rsvg-convert) and ImageMagick.
+# Makes the icon files in src-tauri/icons. The app's come from docs/assets/icon.svg, and from
+# icon-small.svg there for 32 pixels and less. The one the Finder shows for Markdown files comes
+# from document.svg and document-small.svg. Run it after changing a drawing. Needs macOS, librsvg (rsvg-convert) and ImageMagick.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -27,6 +27,17 @@ for size in 16 32 128 256 512; do
   draw $((size * 2)) "$work/icon.iconset/icon_${size}x${size}@2x.png"
 done
 iconutil --convert icns --output "$out/icon.icns" "$work/icon.iconset"
+
+mkdir "$work/document.iconset"
+for size in 16 32 128 256 512; do
+  for scale in 1 2; do
+    pixels=$((size * scale)) source=$out/document.svg name=icon_${size}x${size}
+    if [ "$pixels" -le 32 ]; then source=$out/document-small.svg; fi
+    if [ "$scale" = 2 ]; then name+=@2x; fi
+    rsvg-convert --width "$pixels" --height "$pixels" "$source" --output "$work/document.iconset/$name.png"
+  done
+done
+iconutil --convert icns --output "$out/document.icns" "$work/document.iconset"
 
 # Windows draws icons to the edge, without the margin macOS leaves around the tile.
 frames=()

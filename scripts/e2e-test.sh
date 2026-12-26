@@ -101,6 +101,11 @@ case $(uname -s) in
     hdiutil detach -quiet /Volumes/Markyn || hdiutil detach -quiet -force /Volumes/Markyn
     codesign --verify --strict "$app"
     [ "$(lipo -archs "$program" | wc -w | tr -d ' ')" = 2 ] || fail 'not for both kinds of Mac'
+    types=$(plutil -extract CFBundleDocumentTypes raw "$app/Contents/Info.plist")
+    for ((type = 0; type < types; type++)); do
+      icon=$(plutil -extract "CFBundleDocumentTypes.$type.CFBundleTypeIconFile" raw "$app/Contents/Info.plist") &&
+        [ -s "$app/Contents/Resources/$icon.icns" ] || fail 'no icon for the files it opens'
+    done
     open -a "$app" "$page"
     wait_for 30 'the app to open' running
     sleep 12
