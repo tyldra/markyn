@@ -125,29 +125,33 @@ async function settingsWork(session: Session): Promise<boolean> {
   return titles.size === 6 && kept && document.querySelector(".settings") === null;
 }
 
-/** A list of fonts opens with every name in it, and moves neither itself nor the window after. */
-async function fontListsOpenWhole(session: Session): Promise<boolean> {
+/**
+ * A list of fonts opens with every name in it, and moves neither itself nor the window after.
+ * Returns what did not hold.
+ */
+async function fontListFaults(session: Session): Promise<string[]> {
   session.run("app.settings");
   await pause(100);
   const content = document.querySelector(".settings .content");
   const buttons = [...document.querySelectorAll<HTMLButtonElement>(".settings .font > button")];
-  let whole = content !== null && buttons.length === 3;
+  const faults = buttons.length === 3 ? [] : [`${buttons.length} lists`];
   for (const button of buttons) {
     button.click();
     const list = () => button.parentElement?.querySelector(".list");
     while (!list()) await nextTask();
     const look = () =>
-      [list()?.childElementCount, button.getBoundingClientRect().top, content?.scrollTop].join(" ");
+      `${list()?.childElementCount} rows, button at ${button.getBoundingClientRect().top}, scrolled ${content?.scrollTop}`;
     const opened = look();
-    whole &&= (list()?.childElementCount ?? 0) > 2;
+    if ((list()?.childElementCount ?? 0) <= 2) faults.push(`opened with ${opened}`);
     await pause(300);
-    whole &&= look() === opened;
+    if (look() !== opened) faults.push(`${opened}; then ${look()}`);
   }
   const scrollers = [document.documentElement, document.body, document.querySelector("#app")];
-  whole &&= scrollers.every((part) => part?.scrollTop === 0);
+  const scrolled = scrollers.map((part) => part?.scrollTop);
+  if (scrolled.some((top) => top !== 0)) faults.push(`window scrolled ${scrolled.join(", ")}`);
   session.closePanel();
   await pause(100);
-  return whole;
+  return faults;
 }
 
 /** Whether the user's icon is drawn: its style is on, and the picture may be used as a mask. */
@@ -336,7 +340,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
   const fonts = await host.listFonts().catch(() => []);
   const codeFonts = monospaced(fonts);
 
-  const fontListsOpen = await fontListsOpenWhole(session);
+  const fontLists = await fontListFaults(session);
   const settingsOpen = await settingsWork(session);
   const throwaway = session.document.name === "Throwaway.md";
   const autosaves = !throwaway || (await savesByItself(session, editor));
@@ -349,7 +353,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     partsCanBeStyled:
       part !== null && getComputedStyle(part).getPropertyValue("--smoke-part").trim() === "on",
     settingsOpen,
-    fontListsOpen,
+    fontListsOpen: fontLists.length === 0,
     autosaves,
     exportHasEverything: parts.every((part) => page.includes(part)) && !/<script/i.test(page),
     plainExportHasNoStyles:
@@ -387,6 +391,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     fonts: fonts.length,
     codeFonts,
     cursorJumps: jumps,
+    fontLists,
     notice: session.notice?.text ?? null,
   };
 }
