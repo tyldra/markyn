@@ -26,5 +26,6 @@ publish a release only when the user asks.
 - The screenshots in `docs/assets/screenshots` show the real app in light and dark, with made-up
   documents. Replace both when the look changes.
 - `scripts/icons.sh` makes every app icon from `docs/assets/icon.svg` and
-  `src-tauri/icons/icon-small.svg`. Never edit the PNG, ICNS or ICO files by hand.
+  `src-tauri/icons/icon-small.svg`, and the Finder's icon for Markdown files from `document.svg` and
+  `document-small.svg` there. Never edit the PNG, ICNS or ICO files by hand.
 - Run `scripts/check.sh` before reporting done.

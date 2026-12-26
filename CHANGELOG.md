@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Action needed
+
+None.
+
+### Added
+
+- On a Mac, Markdown files have their own icon in the Finder when Markyn is the app that opens them.
+
 ## [1.0.0] - 2026-12-26
 
 The first version.

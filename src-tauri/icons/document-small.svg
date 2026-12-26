@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<title>Markdown document</title>
+<defs>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
+<stop stop-color="#fff"/>
+<stop offset="1" stop-color="#eef0f1"/>
+</linearGradient>
+</defs>
+<path d="M6.5 1.5H19.5L27.5 9.5V28.5Q27.5 30.5 25.5 30.5H6.5Q4.5 30.5 4.5 28.5V3.5Q4.5 1.5 6.5 1.5Z" fill="url(#w)" stroke="#b3b9bc"/>
+<path d="M19 2V8Q19 10 21 10H27Z" fill="#c6ccd0"/>
+<path d="M10 5.2L9 14.8M14.6 5.2L13.6 14.8M7.6 8H16.6M7 12H16" fill="none" stroke="#17191a" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M7 18H25M7 22H15" fill="none" stroke="#a4abaf" stroke-width="2"/>
+<path d="M17 21.4L20.6 23.7V28.6L17 26.3Z" fill="#17191a"/>
+<path d="M25 21.4L21.4 23.7V28.6L25 26.3Z" fill="#7f878b"/>
+</svg>
