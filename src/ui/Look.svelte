@@ -70,6 +70,8 @@ const settings = $derived(session.config.settings);
 
 <style>
   aside {
+    /* Holds the hidden inputs in it, which would otherwise make the window itself scroll. */
+    position: relative;
     flex: none;
     box-sizing: border-box;
     width: 288px;

@@ -36,17 +36,26 @@ const found: (string | null)[] = $derived(
   ),
 );
 
-async function reveal(block: "nearest" | "center"): Promise<void> {
+/** Moves the list alone, never the page around it. */
+async function reveal(where: "nearest" | "center"): Promise<void> {
   await tick();
-  list?.querySelector(".active")?.scrollIntoView({ block });
+  const row = list?.querySelector(".active")?.getBoundingClientRect();
+  if (!list || !row) return;
+  const box = list.getBoundingClientRect();
+  const above = row.top - box.top;
+  const below = row.bottom - box.bottom;
+  if (where === "center") list.scrollTop += (above + below) / 2;
+  else if (above < 0) list.scrollTop += above;
+  else if (below > 0) list.scrollTop += below;
 }
 
-function toggle(): void {
-  if (!open) {
+async function toggle(): Promise<void> {
+  const opens = !open;
+  if (opens) {
     query = "";
-    session.loadFonts();
+    await session.fontsReady();
   }
-  ontoggle(!open);
+  ontoggle(opens);
 }
 
 function close(): void {
@@ -75,7 +84,7 @@ function onkeydown(event: KeyboardEvent): void {
   event.stopPropagation();
 }
 
-// The list opens at the font in use, once the names have arrived. Choosing one moves nothing.
+// The list opens at the font in use. Choosing one moves nothing.
 $effect(() => {
   if (!open || installed.length === 0) return;
   const names = [null, system, ...installed];
@@ -98,7 +107,11 @@ $effect(() => {
     <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" data-icon="open-list"><path d="m1 1 4 4 4-4" /></svg>
   </button>
   {#if open}
-    <div class="choices" data-own-escape>
+    <div
+      class="choices"
+      data-own-escape
+      {@attach (element) => element.scrollIntoView({ block: "nearest" })}
+    >
       <input
         type="text"
         role="combobox"
@@ -112,7 +125,7 @@ $effect(() => {
         bind:value={query}
         oninput={() => (active = 0)}
         {onkeydown}
-        {@attach (element) => element.focus()}
+        {@attach (element) => element.focus({ preventScroll: true })}
       />
       <div class="list" role="listbox" id="{uid}-list" aria-label="{title} font" bind:this={list}>
         {#each found as name, index (name)}

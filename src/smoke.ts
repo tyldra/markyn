@@ -125,6 +125,35 @@ async function settingsWork(session: Session): Promise<boolean> {
   return titles.size === 6 && kept && document.querySelector(".settings") === null;
 }
 
+/**
+ * A list of fonts opens with every name in it, and moves neither itself nor the window after.
+ * Returns what did not hold.
+ */
+async function fontListFaults(session: Session): Promise<string[]> {
+  session.run("app.settings");
+  await pause(100);
+  const content = document.querySelector(".settings .content");
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".settings .font > button")];
+  const faults = buttons.length === 3 ? [] : [`${buttons.length} lists`];
+  for (const button of buttons) {
+    button.click();
+    const list = () => button.parentElement?.querySelector(".list");
+    while (!list()) await nextTask();
+    const look = () =>
+      `${list()?.childElementCount} rows, button at ${button.getBoundingClientRect().top}, scrolled ${content?.scrollTop}`;
+    const opened = look();
+    if ((list()?.childElementCount ?? 0) <= 2) faults.push(`opened with ${opened}`);
+    await pause(300);
+    if (look() !== opened) faults.push(`${opened}; then ${look()}`);
+  }
+  const scrollers = [document.documentElement, document.body, document.querySelector("#app")];
+  const scrolled = scrollers.map((part) => part?.scrollTop);
+  if (scrolled.some((top) => top !== 0)) faults.push(`window scrolled ${scrolled.join(", ")}`);
+  session.closePanel();
+  await pause(100);
+  return faults;
+}
+
 /** Whether the user's icon is drawn: its style is on, and the picture may be used as a mask. */
 async function ownIconShows(): Promise<boolean> {
   const icon = document.querySelector('svg[data-icon="find"]');
@@ -183,7 +212,10 @@ const nextTask = () =>
     port2.postMessage(null);
   });
 
-/** The page and the window around it take a theme for the other appearance in one step, and back. */
+/**
+ * A theme for the other appearance changes nothing until that is in use. Then the page and the
+ * window around it take it in one step, and go back in one.
+ */
 async function switchesThemeAtOnce(session: Session): Promise<boolean> {
   const look = () => {
     const root = getComputedStyle(document.documentElement);
@@ -205,13 +237,22 @@ async function switchesThemeAtOnce(session: Session): Promise<boolean> {
     }
   };
   const { dark } = session;
-  const { lightTheme, darkTheme } = session.config.settings;
-  session.chooseTheme(!dark, dark ? "github-light" : "github-dark");
+  const { appearance, lightTheme, darkTheme } = session.config.settings;
+  session.run("app.settings");
+  await pause(100);
+  // The themes for the appearance in use come first.
+  const other = document.querySelectorAll(".settings .themes")[1];
+  other?.querySelector<HTMLInputElement>("label:nth-child(4) input")?.click();
   await watch();
-  session.endTrial();
+  const chosen = dark ? session.config.settings.lightTheme : session.config.settings.darkTheme;
+  const waited = seen.length === 1 && chosen === (dark ? "github-light" : "github-dark");
+  session.closePanel();
+  session.updateSettings({ appearance: dark ? "light" : "dark" });
+  await watch();
+  session.updateSettings({ appearance });
   await watch();
   session.updateSettings({ lightTheme, darkTheme });
-  return seen.length === 3 && seen[0] === seen[2] && session.dark === dark;
+  return waited && seen.length === 3 && seen[0] === seen[2] && session.dark === dark;
 }
 
 /** Whether the diagram became a picture with several dots for each one shown. */
@@ -299,6 +340,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
   const fonts = await host.listFonts().catch(() => []);
   const codeFonts = monospaced(fonts);
 
+  const fontLists = await fontListFaults(session);
   const settingsOpen = await settingsWork(session);
   const throwaway = session.document.name === "Throwaway.md";
   const autosaves = !throwaway || (await savesByItself(session, editor));
@@ -311,6 +353,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     partsCanBeStyled:
       part !== null && getComputedStyle(part).getPropertyValue("--smoke-part").trim() === "on",
     settingsOpen,
+    fontListsOpen: fontLists.length === 0,
     autosaves,
     exportHasEverything: parts.every((part) => page.includes(part)) && !/<script/i.test(page),
     plainExportHasNoStyles:
@@ -348,6 +391,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     fonts: fonts.length,
     codeFonts,
     cursorJumps: jumps,
+    fontLists,
     notice: session.notice?.text ?? null,
   };
 }

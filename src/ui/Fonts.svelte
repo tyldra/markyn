@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onMount } from "svelte";
 import type { Session } from "../session.svelte";
 import FontPicker from "./FontPicker.svelte";
 
@@ -10,6 +11,7 @@ const fonts = [
   { key: "codeFontFamily", title: "Code", none: "Theme font", code: true },
 ] as const;
 let openFont: string | null = $state(null);
+onMount(() => session.loadFonts());
 </script>
 
 {#each fonts as { key, title, none, code } (key)}
