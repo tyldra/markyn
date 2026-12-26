@@ -36,50 +36,56 @@ Windows and Linux) switches the whole file to source and back. Saving changes on
 
 ## Install
 
-**macOS** 15 or later, Apple silicon and Intel:
+### macOS
+
+For macOS 15 or later, on Apple silicon and Intel.
 
 ```sh
 brew install --cask tyldra/tools/markyn
 ```
 
-Or download the [disk image](https://github.com/tyldra/markyn/releases/latest) (`.dmg`).
+Or download the [disk image](https://github.com/tyldra/markyn/releases/latest) (`.dmg`). The first
+time you open it, macOS stops it: close the message, then choose **Open Anyway** in **System
+Settings → Privacy & Security**.
 
-**Windows** 10 or later (preview): download the [installer](https://github.com/tyldra/markyn/releases/latest) (`.exe`).
+Homebrew updates its own copy. The one from the disk image updates itself, and asks first.
 
-**Debian and Ubuntu** (preview):
+### Windows
+
+For Windows 10 or later, on x86_64. A preview: it passes the same tests, but has had little real
+use. [Tell us](https://github.com/tyldra/markyn/issues) what does not work.
+
+Download the [installer](https://github.com/tyldra/markyn/releases/latest) (`.exe`). If you see
+"Windows protected your PC", choose **More info**, then **Run anyway**. Markyn updates itself, and
+asks first.
+
+### Linux
+
+For x86_64 and aarch64. A preview, like Windows.
+
+**Debian and Ubuntu**
 
 ```sh
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://tyldra.github.io/packages/tyldra.asc | sudo tee /etc/apt/keyrings/tyldra.asc >/dev/null
-curl -fsSL https://tyldra.github.io/packages/tyldra.sources | sudo tee /etc/apt/sources.list.d/tyldra.sources >/dev/null
+curl -fsSL https://tyldra.github.io/packages/tyldra.asc |
+  sudo tee /etc/apt/keyrings/tyldra.asc >/dev/null
+curl -fsSL https://tyldra.github.io/packages/tyldra.sources |
+  sudo tee /etc/apt/sources.list.d/tyldra.sources >/dev/null
 sudo apt update && sudo apt install markyn
 ```
 
-**Fedora** (preview):
+**Fedora**
 
 ```sh
 sudo curl -fsSLo /etc/yum.repos.d/tyldra.repo https://tyldra.github.io/packages/tyldra.repo
 sudo dnf install markyn
 ```
 
-**Other Linux** (preview): download the [AppImage](https://github.com/tyldra/markyn/releases/latest), one file to run.
+**Any other:** download the [AppImage](https://github.com/tyldra/markyn/releases/latest) and allow
+it to run with `chmod +x markyn-*.AppImage`. It uses the desktop's own graphics libraries. On a bare
+Debian or Ubuntu system, add them with `sudo apt install libegl1 libgles2`.
 
-Homebrew, apt and dnf update Markyn with everything else they installed. The downloads update
-themselves, and ask first.
-
-Windows and Linux are previews: they pass the same tests, but have had little real use.
-[Tell us](https://github.com/tyldra/markyn/issues) what does not work.
-
-### The first start
-
-Markyn is not signed with a paid certificate, so a downloaded copy is stopped once. Homebrew and the
-Linux packages open straight away, and so do later updates.
-
-- **macOS:** open Markyn, close the message, then choose **Open Anyway** in **System Settings →
-  Privacy & Security**.
-- **Windows:** in "Windows protected your PC", choose **More info**, then **Run anyway**.
-- **AppImage:** allow it to run with `chmod +x markyn-*.AppImage`. It uses the desktop's own graphics
-  libraries. On a bare Debian or Ubuntu system, add them with `sudo apt install libegl1 libgles2`.
+apt and dnf update Markyn with the system. The AppImage updates itself, and asks first.
 
 <details>
 <summary>Check a download</summary>
