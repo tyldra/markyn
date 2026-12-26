@@ -144,16 +144,32 @@ jobs:
           fi
 
   build:
-    name: Build on ${{ matrix.os }}
+    name: Build ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
         # The oldest Linux still supported, because programs built there also run on newer ones.
         include:
-          - { os: xcode-27, spare: blacksmith-6vcpu-macos-27 }
-          - { os: windows-2025, spare: blacksmith-4vcpu-windows-2025 }
-          - { os: ubuntu-22.04, spare: blacksmith-4vcpu-ubuntu-2204 }
-          - { os: ubuntu-22.04-arm, spare: blacksmith-4vcpu-ubuntu-2204-arm }
+          # xcode-27 is GitHub's name for its macOS 27 machine.
+          - { name: macOS, id: macos, os: xcode-27, spare: blacksmith-6vcpu-macos-27 }
+          - {
+              name: Windows x86_64,
+              id: windows-x86_64,
+              os: windows-2025,
+              spare: blacksmith-4vcpu-windows-2025,
+            }
+          - {
+              name: Linux x86_64,
+              id: linux-x86_64,
+              os: ubuntu-22.04,
+              spare: blacksmith-4vcpu-ubuntu-2204,
+            }
+          - {
+              name: Linux aarch64,
+              id: linux-aarch64,
+              os: ubuntu-22.04-arm,
+              spare: blacksmith-4vcpu-ubuntu-2204-arm,
+            }
     # When GitHub has no runner free, spare-runners.yml moves a dry run's jobs to Blacksmith.
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
     timeout-minutes: 60
@@ -184,7 +200,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # The Mac app becomes a download only once the mac job has signed it.
-          name: ${{ runner.os == 'macOS' && 'unsigned' || format('dist-{0}', matrix.os) }}
+          name: ${{ runner.os == 'macOS' && 'unsigned' || format('dist-{0}', matrix.id) }}
           path: ${{ runner.temp }}/dist/
           if-no-files-found: error
           retention-days: 7
@@ -234,7 +250,7 @@ jobs:
           done
 
   mac:
-    name: Sign the Mac app
+    name: Sign the macOS app
     needs: [verify, build]
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
     timeout-minutes: 15
@@ -300,27 +316,38 @@ jobs:
           security delete-keychain "$keychain"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist-xcode-27
+          name: dist-macos
           path: ${{ runner.temp }}/dist/
           if-no-files-found: error
           retention-days: 7
 
   try:
-    name: Try it on ${{ matrix.os }}
+    name: Test ${{ matrix.name }}
     needs: mac
     strategy:
       fail-fast: false
       matrix:
         include:
-          # xcode-27 is macOS 27. The last one is the oldest macOS that Markyn supports, on Intel.
-          - { os: xcode-27, built: xcode-27, spare: blacksmith-6vcpu-macos-27 }
-          - { os: macos-26, built: xcode-27, spare: blacksmith-6vcpu-macos-26 }
-          - { os: macos-15-intel, built: xcode-27 }
-          - { os: windows-2025, built: windows-2025, spare: blacksmith-4vcpu-windows-2025 }
-          - { os: ubuntu-24.04, built: ubuntu-22.04, spare: blacksmith-2vcpu-ubuntu-2404 }
+          # The last macOS is the oldest that Markyn supports, on Intel.
+          - { name: macOS 27, id: macos, os: xcode-27, spare: blacksmith-6vcpu-macos-27 }
+          - { name: macOS 26, id: macos, os: macos-26, spare: blacksmith-6vcpu-macos-26 }
+          - { name: macOS 15 Intel, id: macos, os: macos-15-intel }
           - {
+              name: Windows x86_64,
+              id: windows-x86_64,
+              os: windows-2025,
+              spare: blacksmith-4vcpu-windows-2025,
+            }
+          - {
+              name: Linux x86_64,
+              id: linux-x86_64,
+              os: ubuntu-24.04,
+              spare: blacksmith-2vcpu-ubuntu-2404,
+            }
+          - {
+              name: Linux aarch64,
+              id: linux-aarch64,
               os: ubuntu-24.04-arm,
-              built: ubuntu-22.04-arm,
               spare: blacksmith-2vcpu-ubuntu-2404-arm,
             }
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
@@ -333,7 +360,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist-${{ matrix.built }}
+          name: dist-${{ matrix.id }}
           path: ${{ runner.temp }}/dist
       - name: Install a display nobody sees
         if: runner.os == 'Linux'
@@ -357,16 +384,22 @@ jobs:
           retention-days: 7
 
   packages:
-    name: Install the packages on ${{ matrix.os }}
+    name: Test packages ${{ matrix.name }}
     needs: build
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, built: ubuntu-22.04, spare: blacksmith-2vcpu-ubuntu-2404 }
           - {
+              name: Linux x86_64,
+              id: linux-x86_64,
+              os: ubuntu-24.04,
+              spare: blacksmith-2vcpu-ubuntu-2404,
+            }
+          - {
+              name: Linux aarch64,
+              id: linux-aarch64,
               os: ubuntu-24.04-arm,
-              built: ubuntu-22.04-arm,
               spare: blacksmith-2vcpu-ubuntu-2404-arm,
             }
     runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
@@ -379,7 +412,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist-${{ matrix.built }}
+          name: dist-${{ matrix.id }}
           path: ${{ runner.temp }}/dist
       - name: Install, open and remove them
         run: |
@@ -574,7 +607,7 @@ jobs:
             -f "client_payload[repository]=$GITHUB_REPOSITORY" -f "client_payload[tag]=$TAG"
 
   feed:
-    name: Offer it to installed copies
+    name: Sign the update feed
     needs: [verify, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
