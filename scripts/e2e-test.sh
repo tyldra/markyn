@@ -91,17 +91,20 @@ wait_for 60 'the old version to be installed' test -f "$program"
 mkdir "$work/feed"
 cp "$new"/markyn-* "$work/feed/"
 TAURI_SIGNING_PRIVATE_KEY=$(cat "$old/test.key") TAURI_SIGNING_PRIVATE_KEY_PASSWORD='' \
-  scripts/update-feed.sh "$work/feed" "$version" http://127.0.0.1:8377 --partial >"$work/latest.json"
+  scripts/update-feed.sh "$work/feed" "$version" http://127.0.0.1:28377 --partial >"$work/latest.json"
 python=$(command -v python3 || command -v python)
 
 # A download that was changed on the way is refused, and the old version stays.
 for file in "$work"/feed/markyn-*; do printf 'x' >>"$file"; done
 cp "$work/latest.json" "$work/feed/latest.json"
-"$python" -m http.server 8377 --bind 127.0.0.1 --directory "$work/feed" >"$work/server.log" 2>&1 &
+"$python" -m http.server 28377 --bind 127.0.0.1 --directory "$work/feed" >"$work/server.log" 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
+# Another program there would answer in its place, and the test would wait for nothing.
+sleep 1
+kill -0 "$server" 2>/dev/null || fail 'port 28377 is taken'
 # It asks for the machine's own name before it answers, which can take long on a Mac.
-wait_for 90 'the server to answer' curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:8377/latest.json
+wait_for 90 'the server to answer' curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:28377/latest.json
 "$program" "$page" >"$work/refused.log" 2>&1 &
 fetched() { grep -Eq '"GET /markyn-[^"]*" 200' "$work/server.log"; }
 wait_for 90 'the changed download to be fetched' fetched

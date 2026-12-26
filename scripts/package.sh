@@ -10,7 +10,7 @@
 # Usage: scripts/package.sh [--old] <folder>
 #
 # --old builds version 0.0.1 instead, with a throwaway signing key. It updates itself without being
-# asked, to whatever http://127.0.0.1:8377/latest.json lists, which is how scripts/e2e-test.sh
+# asked, to whatever http://127.0.0.1:28377/latest.json lists, which is how scripts/e2e-test.sh
 # checks updates.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -70,7 +70,7 @@ else
     version: "0.0.1",
     plugins: { updater: {
       pubkey: $key,
-      endpoints: ["http://127.0.0.1:8377/latest.json"],
+      endpoints: ["http://127.0.0.1:28377/latest.json"],
       dangerousInsecureTransportProtocol: true
     } }
   }' >"$out/config.json"
