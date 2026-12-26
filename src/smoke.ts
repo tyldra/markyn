@@ -1,3 +1,4 @@
+import { forceParsing } from "@codemirror/language";
 import { host } from "./bridge";
 import type { Editor } from "./editor";
 import { convertiblePage, exportPage } from "./export";
@@ -56,10 +57,22 @@ async function followsBlockLinks({ view }: Editor, mdx: boolean): Promise<boolea
   return followed === kinds.length;
 }
 
-/** Where an empty line shows the cursor is where its first letter goes, whatever starts the line. */
-async function cursorStaysPut({ view }: Editor): Promise<boolean> {
+/**
+ * The editor parses a little at a time and draws a line's Markdown as plain text until it gets
+ * there, which on a busy machine is later than any fixed wait.
+ */
+async function drawn(view: Editor["view"]): Promise<void> {
+  forceParsing(view, view.state.doc.length, 5000);
+  await pause(60);
+}
+
+/**
+ * Where an empty line shows the cursor is where its first letter goes, whatever starts the line.
+ * Returns the line starts where it is not, with both positions.
+ */
+async function cursorJumps({ view }: Editor): Promise<string[]> {
   const end = view.state.doc.length;
-  let steady = true;
+  const jumps: string[] = [];
   for (const start of [
     "- [ ] ",
     "- ",
@@ -78,15 +91,18 @@ async function cursorStaysPut({ view }: Editor): Promise<boolean> {
       selection: { anchor: at },
       scrollIntoView: true,
     });
-    await pause(60);
-    const empty = view.coordsAtPos(at)?.left ?? 0;
+    await drawn(view);
+    const empty = view.coordsAtPos(at)?.left ?? Number.NaN;
     view.dispatch({ changes: { from: at, insert: "a" }, selection: { anchor: at + 1 } });
-    await pause(60);
-    const letter = view.coordsAtPos(at, 1)?.left ?? 99;
-    if (Math.abs(letter - empty) > 1) steady = false;
+    await drawn(view);
+    const letter = view.coordsAtPos(at, 1)?.left ?? Number.NaN;
+    // Not "> 1", which a position that was never found would pass.
+    if (!(Math.abs(letter - empty) <= 1)) {
+      jumps.push(`${JSON.stringify(start)}: ${empty} empty, ${letter} with a letter`);
+    }
   }
   view.dispatch({ changes: { from: end, to: view.state.doc.length } });
-  return steady;
+  return jumps;
 }
 
 /** Every page of the settings opens, and a shortcut comes back from keymap.json. */
@@ -237,7 +253,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
   const sourceShowsMarkdown = view.contentDOM.querySelector(".md-block") === null;
   session.run("view.toggleSource");
   const blockLinksFollow = await followsBlockLinks(editor, isMdx(session.document.name));
-  const cursorSteady = await cursorStaysPut(editor);
+  const jumps = await cursorJumps(editor);
   const themeSwitchesAtOnce = await switchesThemeAtOnce(session);
   const textGrowsWithWindow = growsWithWindow(view);
   const revision = session.config.revision;
@@ -310,7 +326,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     numbersLines,
     fontsAreListed: fonts.length > 0 && codeFonts.length > 0,
     blockLinksFollow,
-    cursorSteady,
+    cursorSteady: jumps.length === 0,
     themeSwitchesAtOnce,
     textGrowsWithWindow,
     textUnchanged: editor.text === before,
@@ -331,6 +347,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     images: Object.fromEntries(seen),
     fonts: fonts.length,
     codeFonts,
+    cursorJumps: jumps,
     notice: session.notice?.text ?? null,
   };
 }
