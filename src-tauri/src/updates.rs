@@ -24,10 +24,6 @@ pub const FILE: &str = "updates.json";
 
 const DAY: u64 = 24 * 60 * 60;
 
-/// Set only while building the old copy that `scripts/e2e-test.sh` updates: it installs what it
-/// finds without being asked. A release has no way to turn this on.
-const UNATTENDED: bool = option_env!("MARKYN_UPDATE_TEST").is_some();
-
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum State {
@@ -163,15 +159,6 @@ pub fn watch(app: &AppHandle) {
     }
     let app = app.clone();
     thread::spawn(move || {
-        if UNATTENDED {
-            tauri::async_runtime::block_on(async {
-                check(&app, false).await;
-                download(&app).await;
-            });
-            eprintln!("update test: {:?}", app.state::<Updates>().state());
-            restart(&app);
-            return;
-        }
         loop {
             thread::sleep(Duration::from_secs(10));
             let wanted = app

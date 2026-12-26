@@ -24,6 +24,11 @@ codesign --force --sign "$identity" ${keychain:+--keychain "$keychain"} \
   --entitlements "$root/src-tauri/quicklook/Preview.entitlements" "$app/Contents/PlugIns/MarkynPreview.appex"
 codesign --force --sign "$identity" ${keychain:+--keychain "$keychain"} "$app"
 codesign --verify --strict --deep "$app"
+if [ "$identity" != - ]; then
+  for code in "$app/Contents/PlugIns/MarkynPreview.appex" "$app"; do
+    codesign --verify --strict -R="certificate leaf = H\"$identity\"" "$code"
+  done
+fi
 COPYFILE_DISABLE=1 tar -czf "$out/$name.app.tar.gz" -C "$work/image" Markyn.app
 
 python3 -m venv "$work/python"
