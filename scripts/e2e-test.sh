@@ -163,6 +163,8 @@ case $(uname -s) in
     rm -rf "$app"
 
     say 'Homebrew'
+    # As an install does by itself: a machine's Homebrew can be too old for the cask.
+    brew update --quiet
     export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 XDG_CONFIG_HOME="$work/brew"
     casks="$(brew --repository)/Library/Taps/markyn-e2e/homebrew-cask/Casks"
     mkdir -p "$casks"
