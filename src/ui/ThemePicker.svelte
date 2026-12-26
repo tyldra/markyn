@@ -23,7 +23,7 @@ const themes = $derived(themesFor(session, dark));
         type="radio"
         name={uid}
         checked={value === name}
-        onchange={() => session.chooseTheme(dark, name)}
+        onchange={() => session.updateSettings(dark ? { darkTheme: name } : { lightTheme: name })}
       />
       <span
         class="page"

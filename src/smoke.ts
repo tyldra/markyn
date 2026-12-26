@@ -125,6 +125,31 @@ async function settingsWork(session: Session): Promise<boolean> {
   return titles.size === 6 && kept && document.querySelector(".settings") === null;
 }
 
+/** A list of fonts opens with every name in it, and moves neither itself nor the window after. */
+async function fontListsOpenWhole(session: Session): Promise<boolean> {
+  session.run("app.settings");
+  await pause(100);
+  const content = document.querySelector(".settings .content");
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".settings .font > button")];
+  let whole = content !== null && buttons.length === 3;
+  for (const button of buttons) {
+    button.click();
+    const list = () => button.parentElement?.querySelector(".list");
+    while (!list()) await nextTask();
+    const look = () =>
+      [list()?.childElementCount, button.getBoundingClientRect().top, content?.scrollTop].join(" ");
+    const opened = look();
+    whole &&= (list()?.childElementCount ?? 0) > 2;
+    await pause(300);
+    whole &&= look() === opened;
+  }
+  const scrollers = [document.documentElement, document.body, document.querySelector("#app")];
+  whole &&= scrollers.every((part) => part?.scrollTop === 0);
+  session.closePanel();
+  await pause(100);
+  return whole;
+}
+
 /** Whether the user's icon is drawn: its style is on, and the picture may be used as a mask. */
 async function ownIconShows(): Promise<boolean> {
   const icon = document.querySelector('svg[data-icon="find"]');
@@ -183,7 +208,10 @@ const nextTask = () =>
     port2.postMessage(null);
   });
 
-/** The page and the window around it take a theme for the other appearance in one step, and back. */
+/**
+ * A theme for the other appearance changes nothing until that is in use. Then the page and the
+ * window around it take it in one step, and go back in one.
+ */
 async function switchesThemeAtOnce(session: Session): Promise<boolean> {
   const look = () => {
     const root = getComputedStyle(document.documentElement);
@@ -205,13 +233,22 @@ async function switchesThemeAtOnce(session: Session): Promise<boolean> {
     }
   };
   const { dark } = session;
-  const { lightTheme, darkTheme } = session.config.settings;
-  session.chooseTheme(!dark, dark ? "github-light" : "github-dark");
+  const { appearance, lightTheme, darkTheme } = session.config.settings;
+  session.run("app.settings");
+  await pause(100);
+  // The themes for the appearance in use come first.
+  const other = document.querySelectorAll(".settings .themes")[1];
+  other?.querySelector<HTMLInputElement>("label:nth-child(4) input")?.click();
   await watch();
-  session.endTrial();
+  const chosen = dark ? session.config.settings.lightTheme : session.config.settings.darkTheme;
+  const waited = seen.length === 1 && chosen === (dark ? "github-light" : "github-dark");
+  session.closePanel();
+  session.updateSettings({ appearance: dark ? "light" : "dark" });
+  await watch();
+  session.updateSettings({ appearance });
   await watch();
   session.updateSettings({ lightTheme, darkTheme });
-  return seen.length === 3 && seen[0] === seen[2] && session.dark === dark;
+  return waited && seen.length === 3 && seen[0] === seen[2] && session.dark === dark;
 }
 
 /** Whether the diagram became a picture with several dots for each one shown. */
@@ -299,6 +336,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
   const fonts = await host.listFonts().catch(() => []);
   const codeFonts = monospaced(fonts);
 
+  const fontListsOpen = await fontListsOpenWhole(session);
   const settingsOpen = await settingsWork(session);
   const throwaway = session.document.name === "Throwaway.md";
   const autosaves = !throwaway || (await savesByItself(session, editor));
@@ -311,6 +349,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     partsCanBeStyled:
       part !== null && getComputedStyle(part).getPropertyValue("--smoke-part").trim() === "on",
     settingsOpen,
+    fontListsOpen,
     autosaves,
     exportHasEverything: parts.every((part) => page.includes(part)) && !/<script/i.test(page),
     plainExportHasNoStyles:

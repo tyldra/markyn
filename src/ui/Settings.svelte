@@ -34,16 +34,14 @@ const shapeSliders = [
 ] as const;
 const section = $derived(session.settingsSection);
 const newest = $derived(session.update);
-/** The one in use now comes first, and stays there while others are tried. */
+/** The one in use now comes first, and stays there. */
 const themeOrder = untrack(() => (session.dark ? [true, false] : [false, true]));
 onDestroy(() => {
-  session.endTrial();
   session.settingsSection = "appearance";
 });
 let content: HTMLElement | undefined = $state();
 
 function open(id: SettingsSection): void {
-  session.endTrial();
   session.settingsSection = id;
   content?.scrollTo(0, 0);
 }
@@ -82,14 +80,7 @@ function open(id: SettingsSection): void {
         </section>
         {#each themeOrder as dark (dark)}
           <section>
-            <div class="row theme">
-              <h2 id="{uid}-theme-{dark}">Theme when {dark ? "dark" : "light"}</h2>
-              <span class="trial" role="status">
-                {#if session.trial === dark}
-                  {dark ? "Light" : "Dark"} comes back when you are done.
-                {/if}
-              </span>
-            </div>
+            <h2 id="{uid}-theme-{dark}">Theme when {dark ? "dark" : "light"}</h2>
             <ThemePicker {session} {dark} labelledby="{uid}-theme-{dark}" />
           </section>
         {/each}
@@ -299,6 +290,8 @@ function open(id: SettingsSection): void {
   }
 
   .content {
+    /* Holds the hidden inputs in it, which would otherwise make the window itself scroll. */
+    position: relative;
     flex: 1;
     min-width: 0;
     overflow-y: auto;
@@ -344,15 +337,6 @@ function open(id: SettingsSection): void {
 
   .row h2 {
     margin: 0;
-  }
-
-  .theme {
-    margin-bottom: 12px;
-  }
-
-  .trial {
-    color: var(--ui-muted);
-    font-size: 12.5px;
   }
 
   .note {

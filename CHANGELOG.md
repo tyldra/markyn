@@ -10,6 +10,13 @@ None.
 
 - On a Mac, Markdown files have their own icon in the Finder when Markyn is the app that opens them.
 
+### Fixed
+
+- Choosing a theme for the other appearance no longer turns the window light or dark. Only Auto,
+  Light and Dark do.
+- The lists of fonts open complete and stay in place, and no longer push the window's title out of
+  view.
+
 ## [1.0.0] - 2026-12-26
 
 The first version.

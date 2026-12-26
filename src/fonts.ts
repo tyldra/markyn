@@ -22,6 +22,19 @@ const widths = new Map<string, boolean>();
  * keeps the fonts a person installed from a canvas.
  */
 export function monospaced(names: readonly string[]): string[] {
+  measure(names);
+  return names.filter((name) => widths.get(name));
+}
+
+/** Measures a few at a time, as each font is read from disk and the window has to stay quick. */
+export async function measureFonts(names: readonly string[]): Promise<void> {
+  for (let from = 0; from < names.length; from += 12) {
+    measure(names.slice(from, from + 12));
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+}
+
+function measure(names: readonly string[]): void {
   const unknown = names.filter((name) => !widths.has(name));
   if (unknown.length > 0) {
     const box = document.createElement("div");
@@ -44,5 +57,4 @@ export function monospaced(names: readonly string[]): string[] {
     }
     box.remove();
   }
-  return names.filter((name) => widths.get(name));
 }

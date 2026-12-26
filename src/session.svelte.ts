@@ -12,7 +12,7 @@ import { type Config, defaultSettings, type Settings, sizes, themeURL } from "./
 import { Editor } from "./editor";
 import type { Page } from "./export";
 import { FileTree } from "./files.svelte";
-import { fontStack } from "./fonts";
+import { fontStack, measureFonts } from "./fonts";
 import { edits } from "./format";
 import type { Heading } from "./headings";
 import { iconStyles } from "./icons";
@@ -80,8 +80,6 @@ export class Session {
   dark = $state(false);
   /** Grows each time the look has changed, for what measures it. */
   looks = $state(0);
-  /** While a theme for the other appearance is judged in the settings, whether that is dark. */
-  trial: boolean | null = $state(null);
   /** While a new shortcut is awaited, takes each key press, or the command whose menu key it was. */
   recorder: ((press: KeyboardEvent | string) => void) | null = null;
 
@@ -736,7 +734,6 @@ export class Session {
   /** Applies a change at once and writes it to settings.json after a short pause. */
   updateSettings(patch: Partial<Settings>): void {
     this.config = { ...this.config, settings: { ...this.config.settings, ...patch } };
-    if (patch.appearance) this.trial = null;
     this.#applyLook();
     this.#editor?.applySettings(this.config.settings);
     if (patch.autosave) this.#autosaveSoon();
@@ -747,18 +744,6 @@ export class Session {
       this.#unsent = {};
       this.#report(host.updateSettings(unsent), "Could not write settings.json");
     }, 200);
-  }
-
-  /** Chooses a theme and shows it, also when it is for the appearance that is not in use now. */
-  chooseTheme(dark: boolean, name: string): void {
-    this.trial = dark === this.#usesDark() ? null : dark;
-    this.updateSettings(dark ? { darkTheme: name } : { lightTheme: name });
-  }
-
-  endTrial(): void {
-    if (this.trial === null) return;
-    this.trial = null;
-    this.#applyLook();
   }
 
   /** Changes shortcuts at once and in keymap.json. Null brings back the command's own key. */
@@ -935,22 +920,31 @@ export class Session {
   }
 
   #prefersDark(): boolean {
-    return this.trial ?? this.#usesDark();
-  }
-
-  #usesDark(): boolean {
     const { appearance } = this.config.settings;
     return appearance === "system" ? this.#darkQuery.matches : appearance === "dark";
   }
 
   readonly #icons = document.head.appendChild(document.createElement("style"));
 
-  /** Read when a font is about to be chosen, so one installed meanwhile is there. */
+  #fontsRead: Promise<void> = Promise.resolve();
+
+  /**
+   * Reads the fonts again each time the choices are shown, so one installed meanwhile is there.
+   * Done before a list of them opens, which then has all its names from the start.
+   */
   loadFonts(): void {
     const read = async () => {
-      this.fontNames = await host.listFonts();
+      const names = await host.listFonts();
+      await measureFonts(names);
+      this.fontNames = names;
     };
-    this.#report(read(), "Could not list the fonts");
+    this.#fontsRead = read();
+    this.#report(this.#fontsRead, "Could not list the fonts");
+  }
+
+  /** Once the fonts are known, or could not be read. */
+  async fontsReady(): Promise<void> {
+    if (this.fontNames.length === 0) await this.#fontsRead.catch(() => {});
   }
 
   #lookTurn = 0;
