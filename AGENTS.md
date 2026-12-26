@@ -18,7 +18,7 @@ publish a release only when the user asks.
 - Check looks in `bun run dev` with a headless browser, and behavior in the real web view with
   `scripts/smoke.sh`. Neither shows a window.
 - The Mac's Quick Look preview (`src-tauri/quicklook`, `src/quicklook.ts`) draws the exported page.
-  Look at it with `scripts/quicklook.sh --check <file.md> <picture.png>`, which installs nothing.
+  Look at it with `scripts/quicklook.sh --check <picture.png> <file.md>`, which installs nothing.
 - happy-dom cannot test HTML cleaning; `src/smoke.ts` does.
 - Colors come from the `--md-*` properties in `public/themes`. A new one goes in every theme there.
 - A path that no list in `scripts/ci-scope.sh` names makes CI run everything. Add it to a list, with

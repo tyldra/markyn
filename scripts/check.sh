@@ -12,6 +12,12 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+if [ "$(uname -s)" = Darwin ]; then
+  # As tauri build sets it. Where two stages differ, each compiles every library again.
+  MACOSX_DEPLOYMENT_TARGET=$(plutil -extract bundle.macOS.minimumSystemVersion raw src-tauri/tauri.conf.json)
+  export MACOSX_DEPLOYMENT_TARGET
+fi
+
 page() {
   ./node_modules/.bin/biome ci .
   ./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json
@@ -50,8 +56,7 @@ open() {
   scripts/together.sh scripts/smoke.sh demo/Everything.md dark \
     -- scripts/smoke.sh "$work/Throwaway.md" light "$@"
   if [ "$(uname -s)" = Darwin ]; then
-    scripts/quicklook.sh --check demo/Everything.md "$work/preview.png"
-    scripts/quicklook.sh --check demo/Examples/Components.mdx "$work/preview.png"
+    scripts/quicklook.sh --check "$work/preview.png" demo/Everything.md demo/Examples/Components.mdx
   fi
 }
 

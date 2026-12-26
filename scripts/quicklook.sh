@@ -3,10 +3,10 @@
 # inside the Mac app. scripts/package.sh puts it there.
 #
 # Usage: scripts/quicklook.sh [arm64] [x86_64]          (default: this Mac's own kind)
-#        scripts/quicklook.sh --check <file.md> <picture.png>
+#        scripts/quicklook.sh --check <picture.png> <file.md>...
 #
-# Writes src-tauri/target/quicklook/MarkynPreview.appex. --check draws a file with it, without a
-# window and without installing anything.
+# Writes src-tauri/target/quicklook/MarkynPreview.appex. --check draws each file with it, without a
+# window and without installing anything; the picture is of the last.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source=src-tauri/quicklook
@@ -31,7 +31,9 @@ if [ "${1:-}" = --check ]; then
   mkdir -p "$out/check/Resources"
   page "$out/check/page"
   compile "$(uname -m)" "$out/check/Check" "$source/Preview.swift" "$source/Check.swift"
-  "$out/check/Check" "$2" "$3"
+  picture=$2
+  shift 2
+  for file in "$@"; do "$out/check/Check" "$file" "$picture"; done
   exit 0
 fi
 
