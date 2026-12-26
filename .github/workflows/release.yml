@@ -150,10 +150,10 @@ jobs:
       fail-fast: false
       matrix:
         # The oldest Linux still supported, because programs built there also run on newer ones.
-        # The old version is built beside the new one, except on the Mac: a second one is often a
-        # longer wait than the build.
+        # The old version is built beside the new one, on a machine of its own.
         include:
-          - { os: xcode-27, builds: new and old, spare: blacksmith-6vcpu-macos-27 }
+          - { os: xcode-27, builds: new, spare: blacksmith-6vcpu-macos-27 }
+          - { os: xcode-27, builds: old, spare: blacksmith-6vcpu-macos-27 }
           - { os: windows-2025, builds: new, spare: blacksmith-4vcpu-windows-2025 }
           - { os: windows-2025, builds: old, spare: blacksmith-4vcpu-windows-2025 }
           - { os: ubuntu-22.04, builds: new, spare: blacksmith-4vcpu-ubuntu-2204 }
