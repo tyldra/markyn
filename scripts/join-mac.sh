@@ -17,7 +17,7 @@ for program in MacOS/markyn PlugIns/MarkynPreview.appex/Contents/MacOS/MarkynPre
   arm64="$work/arm64/Markyn.app/Contents/$program"
   x86_64="$work/x86_64/Markyn.app/Contents/$program"
   lipo -create "$arm64" "$x86_64" -output "$work/both"
-  lipo "$work/both" -verify_arch arm64 x86_64
+  [ "$(lipo -archs "$work/both" | tr " " "\n" | sort | xargs)" = "arm64 x86_64" ]
   # Written into the file, which keeps its permissions.
   cat "$work/both" >"$arm64"
   cat "$work/both" >"$x86_64"
