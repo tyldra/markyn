@@ -75,7 +75,7 @@ jobs:
               .claude/* | .agents/* | .cursor/* | .mcp.json) return 0 ;;
               */.claude/* | */.agents/* | */.cursor/* | */.mcp.json) return 0 ;;
               # What CI runs and checks, and what the app may do.
-              scripts/check.sh | scripts/ci-scope.* | scripts/smoke.sh | src-tauri/tauri.conf.json | src-tauri/capabilities/*) return 0 ;;
+              scripts/check.sh | scripts/ci-scope.* | scripts/smoke.sh | src-tauri/tauri.conf.json | src-tauri/dmg/* | src-tauri/capabilities/*) return 0 ;;
               # What builds, signs, tests and lists a release.
               scripts/package*.sh | scripts/rpm-vendor.sh | scripts/quicklook.sh | src-tauri/quicklook/* | scripts/e2e-test.sh | scripts/update-feed.sh | scripts/cask.sh | scripts/check-cask.sh) return 0 ;;
               scripts/version.sh | scripts/release-notes.sh | scripts/credits.sh) return 0 ;;

@@ -16,7 +16,7 @@ mkdir "$work/files"
 (cd "$work/files" && { rpm2cpio "$package" || true; } | cpio --extract --make-directories --quiet)
 {
   # The program goes in as it was built.
-  printf '%%global debug_package %%{nil}\n%%global __os_install_post %%{nil}\n'
+  printf '%%global debug_package %%{nil}\n%%global __os_install_post %%{nil}\n%%global _build_id_links none\n'
   for name in Name Version Release License Summary URL; do echo "$name: $(field "$name")"; done
   echo 'Vendor: Tyldra'
   echo 'AutoReqProv: no'
@@ -24,14 +24,16 @@ mkdir "$work/files"
   printf '%%description\n%s\n' "$(field Description)"
   printf '%%install\ncp -a "%s/." "%%{buildroot}"\n' "$work/files"
   printf '%%files\n%%defattr(-,root,root)\n'
-  (cd "$work/files" && find . -type f | sed 's|^\.\(.*\)$|"\1"|')
+  # Its own folders too, or an uninstall would leave them behind.
+  rpm --query --package --nosignature --queryformat '[%{FILEMODES:perms} "%{FILENAMES}"\n]' "$package" |
+    sed 's/^d[^ ]* /%dir /; s/^-[^ ]* //'
 } >"$work/package.spec"
 # Not --quiet, which hides its errors too.
 rpmbuild -bb --target "$(field ARCH)" --define "_topdir $work/build" \
   --define '_binary_filedigest_algorithm 8' "$work/package.spec"
-# Every file with its checksum and mode; folders have no checksum.
-files() { rpm --query --package --nosignature --queryformat '[%{FILENAMES} %{FILEDIGESTS} %{FILEMODES:perms}\n]' "$1" | grep -E ' [0-9a-f]{64} ' | sort; }
+# Everything in it, with its mode and, for a file, its checksum.
+files() { rpm --query --package --nosignature --queryformat '[%{FILENAMES} %{FILEMODES:perms} %{FILEDIGESTS}\n]' "$1" | sort; }
 files "$package" >"$work/before"
-[ -s "$work/before" ]
+grep -Eq '^/usr/bin/markyn .* [0-9a-f]{64}$' "$work/before"
 files "$work"/build/RPMS/*/*.rpm | diff "$work/before" -
 mv "$work"/build/RPMS/*/*.rpm "$package"
