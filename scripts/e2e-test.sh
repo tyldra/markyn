@@ -227,6 +227,15 @@ case $(uname -s) in
     say 'Its own uninstall'
     MSYS_NO_PATHCONV=1 "$new/markyn-$version-windows-x86_64-setup.exe" /S
     wait_for 60 'the app to be installed again' is_version
+    # A key that is not there makes PowerShell exit with 1.
+    registered() {
+      powershell -NoProfile -Command "
+        Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+          Where-Object DisplayName -eq 'Markyn' | ForEach-Object PSPath
+        Get-ChildItem 'HKCU:\Software\Tyldra' -ErrorAction SilentlyContinue | ForEach-Object Name
+        exit 0" | tr -d '\r'
+    }
+    [ -n "$(registered)" ] || fail 'the test cannot find the app in the registry'
     roaming=$(cygpath "$APPDATA")
     pins="$roaming/Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar"
     mkdir -p "$pins"
@@ -239,10 +248,7 @@ case $(uname -s) in
     "$program" --uninstall --yes
     wait_for 90 'everything to be gone' all_gone "$folder" "$roaming/Markyn" "$pins/Markyn.lnk" \
       "$(cygpath "$LOCALAPPDATA")/com.tyldra.markyn" "$roaming/Microsoft/Windows/Start Menu/Programs/Markyn.lnk"
-    left=$(powershell -NoProfile -Command "
-      Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
-        Where-Object DisplayName -eq 'Markyn' | ForEach-Object PSPath
-      Get-ChildItem 'HKCU:\Software\Tyldra' -ErrorAction SilentlyContinue | ForEach-Object Name" | tr -d '\r')
+    left=$(registered)
     [ -z "$left" ] || fail "left in the registry: $left"
     ;;
 esac
