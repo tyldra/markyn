@@ -1,5 +1,6 @@
 # Every job runs scripts/check.sh, as developers do. "changes" first picks the jobs a change needs
-# (scripts/ci-scope.sh), so a pull request that only edits documents finishes in seconds. Only the
+# (scripts/ci-scope.sh), so a change that only edits documents finishes in seconds, on a pull
+# request and on main. The weekly run and one started by hand check everything. Only the
 # "ci" job is meant to be required, so the others can change without touching the repository's
 # rules. There are no paths filters: a skipped workflow never reports, and a merge would wait
 # forever.
@@ -9,6 +10,10 @@ on:
   pull_request:
   push:
     branches: ["main"]
+  schedule:
+    # Everything, once a week: a runner image or Xcode can change without a commit.
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -41,10 +46,19 @@ jobs:
         id: scope
         env:
           EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          FORCED: ${{ github.event.forced }}
         run: |
-          # A push to main checks everything.
           base=""
-          if [ "$EVENT" = pull_request ]; then base=$(git rev-parse HEAD^1); fi
+          case "$EVENT" in
+            pull_request) base=$(git rev-parse HEAD^1) ;;
+            # What main had before the push. A new branch or a force push has no usable one.
+            push)
+              if [ "$FORCED" != true ] && git fetch --no-tags --depth=1 origin "$BEFORE"; then base=$BEFORE; fi
+              ;;
+          esac
+          # Without a full commit ID, everything is checked.
+          if [[ ! $base =~ ^[0-9a-f]{40}$ ]]; then base=""; fi
           ./scripts/ci-scope.sh areas "$base" | tee -a "$GITHUB_OUTPUT"
 
   scripts:
