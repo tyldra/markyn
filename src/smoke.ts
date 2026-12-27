@@ -216,7 +216,7 @@ const nextTask = () =>
  * A theme for the other appearance changes nothing until that is in use. Then the page and the
  * window around it take it in one step, and go back in one.
  */
-async function switchesThemeAtOnce(session: Session): Promise<boolean> {
+async function themeFaults(session: Session): Promise<readonly string[]> {
   const look = () => {
     const root = getComputedStyle(document.documentElement);
     const bar = document.querySelector("#title-bar") ?? document.body;
@@ -252,7 +252,8 @@ async function switchesThemeAtOnce(session: Session): Promise<boolean> {
   session.updateSettings({ appearance });
   await watch();
   session.updateSettings({ lightTheme, darkTheme });
-  return waited && seen.length === 3 && seen[0] === seen[2] && session.dark === dark;
+  const passed = waited && seen.length === 3 && seen[0] === seen[2] && session.dark === dark;
+  return passed ? [] : [`chose ${chosen}`, ...seen];
 }
 
 /** Whether the diagram became a picture with several dots for each one shown. */
@@ -295,7 +296,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
   session.run("view.toggleSource");
   const blockLinksFollow = await followsBlockLinks(editor, isMdx(session.document.name));
   const jumps = await cursorJumps(editor);
-  const themeSwitchesAtOnce = await switchesThemeAtOnce(session);
+  const themeSwitches = await themeFaults(session);
   const textGrowsWithWindow = growsWithWindow(view);
   const revision = session.config.revision;
   session.updateSettings({ fontSize: 19 });
@@ -370,7 +371,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     fontsAreListed: fonts.length > 0 && codeFonts.length > 0,
     blockLinksFollow,
     cursorSteady: jumps.length === 0,
-    themeSwitchesAtOnce,
+    themeSwitchesAtOnce: themeSwitches.length === 0,
     textGrowsWithWindow,
     textUnchanged: editor.text === before,
     documentsCannotRunCode: !hostile.some(canRun),
@@ -392,6 +393,7 @@ export async function check(session: Session, editor: Editor): Promise<unknown> 
     codeFonts,
     cursorJumps: jumps,
     fontLists,
+    themeSwitches,
     notice: session.notice?.text ?? null,
   };
 }

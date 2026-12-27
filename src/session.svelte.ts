@@ -89,6 +89,9 @@ export class Session {
   #contentTimer: ReturnType<typeof setTimeout> | undefined;
   #settingsTimer: ReturnType<typeof setTimeout> | undefined;
   #unsent: Partial<Settings> = {};
+  /** Changes being written, and the revision that has the last one written. */
+  #writing = 0;
+  #written = 0;
   #saving = false;
   #autosaveTimer: ReturnType<typeof setTimeout> | undefined;
   #autosaving: Promise<boolean> | null = null;
@@ -740,10 +743,19 @@ export class Session {
     this.#unsent = { ...this.#unsent, ...patch };
     clearTimeout(this.#settingsTimer);
     this.#settingsTimer = setTimeout(() => {
-      const unsent = this.#unsent;
-      this.#unsent = {};
-      this.#report(host.updateSettings(unsent), "Could not write settings.json");
+      this.#report(this.#writeSettings(), "Could not write settings.json");
     }, 200);
+  }
+
+  async #writeSettings(): Promise<void> {
+    const unsent = this.#unsent;
+    this.#unsent = {};
+    this.#writing++;
+    try {
+      this.#written = Math.max(this.#written, await host.updateSettings(unsent));
+    } finally {
+      this.#writing--;
+    }
   }
 
   /** Changes shortcuts at once and in keymap.json. Null brings back the command's own key. */
@@ -905,8 +917,10 @@ export class Session {
   }
 
   #configChanged(config: Config): void {
-    // Changes still on their way to the file win over the copy just read from it.
-    this.config = { ...config, settings: { ...config.settings, ...this.#unsent } };
+    // A copy read before the last change was written lacks it; the next one, read after, has it.
+    const isOld = this.#writing > 0 || config.revision < this.#written;
+    const settings = isOld ? this.config.settings : config.settings;
+    this.config = { ...config, settings: { ...settings, ...this.#unsent } };
     this.#applyLook();
     this.#editor?.applySettings(this.config.settings);
     // Which files a folder shows is a setting too.
