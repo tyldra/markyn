@@ -1,8 +1,12 @@
 //! Document windows.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
 
+use tauri::window::Color;
 use tauri::{
     AppHandle, Manager, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
@@ -17,6 +21,27 @@ use crate::settings::Appearance;
 use crate::watcher::Watcher;
 
 static NEXT: AtomicU32 = AtomicU32::new(1);
+
+/// The windows not shown yet, by label. An empty page is white, whatever the theme, so each waits
+/// until its page has the look and the text.
+#[derive(Default)]
+pub struct Waiting(Mutex<HashSet<String>>);
+
+impl Waiting {
+    fn add(&self, label: &str) {
+        let mut labels = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        labels.insert(label.to_owned());
+    }
+
+    /// Whether it was still waiting. Only the first to ask gets a yes.
+    fn end(&self, label: &str) -> bool {
+        let mut labels = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        labels.remove(label)
+    }
+}
+
+/// Longer than any page needs. One that failed to load is shown too, so it can be closed.
+const LONGEST_WAIT: Duration = Duration::from_secs(3);
 
 /// Where a debug build writes what its page shows, for `scripts/smoke.sh`.
 pub fn smoke_report_path() -> Option<PathBuf> {
@@ -92,7 +117,7 @@ fn build(app: &AppHandle, label: &str, name: &str) -> tauri::Result<()> {
         .title(name)
         .inner_size(1000.0, 760.0)
         .min_inner_size(380.0, 320.0)
-        .visible(!hidden)
+        .visible(false)
         .focused(!hidden)
         // The page stores nothing itself, so the web view should leave nothing behind either.
         .incognito(true)
@@ -116,17 +141,42 @@ fn build(app: &AppHandle, label: &str, name: &str) -> tauri::Result<()> {
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true)
         .traffic_light_position(tauri::LogicalPosition::new(18.0, 24.0));
+    if !hidden {
+        app.state::<Waiting>().add(label);
+    }
     let window = builder.build()?;
+    let late = window.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(LONGEST_WAIT);
+        show(&late);
+    });
     let app = app.clone();
     let label = label.to_owned();
     window.on_window_event(move |event| {
         if matches!(event, WindowEvent::Destroyed) {
             app.state::<Documents>().close(&label);
             app.state::<Folders>().close(&label);
+            app.state::<Waiting>().end(&label);
             follow_files(&app);
         }
     });
     Ok(())
+}
+
+/// Shows a window that was waiting for its page. One the user hid since stays hidden.
+fn show(window: &WebviewWindow) {
+    if window.state::<Waiting>().end(window.label()) {
+        // It has no other way to appear, and one that is closing needs none.
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
+/// The page has its look: what is behind it takes the same color, which shows for a moment before
+/// the page is drawn and while the window grows.
+pub fn page_ready(window: &WebviewWindow, [red, green, blue]: [u8; 3]) {
+    let _ = window.set_background_color(Some(Color(red, green, blue, 255)));
+    show(window);
 }
 
 /// Names a window in the window list and the Dock; the page draws the name itself.
@@ -168,4 +218,18 @@ fn theme(app: &AppHandle) -> Option<Theme> {
 /// Makes windows light or dark, which also decides the picture a document's <picture> shows.
 pub fn apply_appearance(app: &AppHandle) {
     app.set_theme(theme(app));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_window_is_shown_once() {
+        let waiting = Waiting::default();
+        waiting.add("document-1");
+        assert!(!waiting.end("document-2"));
+        assert!(waiting.end("document-1"));
+        assert!(!waiting.end("document-1"));
+    }
 }

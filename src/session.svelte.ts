@@ -963,6 +963,23 @@ export class Session {
 
   #lookTurn = 0;
 
+  /** Settles once the look that was asked for last is in use, or could not be. */
+  #look: Promise<unknown> = Promise.resolve();
+  #revealed = false;
+
+  /** Shows the window, which stays hidden until the page is as it should be seen. */
+  async reveal(): Promise<void> {
+    await this.#look.catch(() => {});
+    // The letters too, as far as they come soon: they are in the app, not on a server.
+    await Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 300))]);
+    this.#revealed = true;
+    this.#tellPaper();
+  }
+
+  #tellPaper(): void {
+    if (this.#revealed) this.#report(host.pageReady(paper()), "Could not color the window");
+  }
+
   /** Changes the whole look in one step, once the style sheets it needs have loaded. */
   #applyLook(): void {
     const { settings, hasUserCSS, revision } = this.config;
@@ -976,6 +993,7 @@ export class Session {
     ].filter((sheet) => sheet !== null);
     if (next.length === 0) {
       this.#showLook(dark);
+      this.#tellPaper();
       return;
     }
     const show = async () => {
@@ -993,9 +1011,11 @@ export class Session {
       flushSync();
       this.#editor?.themeChanged();
       getComputedStyle(root).getPropertyValue("color");
+      this.#tellPaper();
       setTimeout(() => delete root.dataset.switching, 60);
     };
-    this.#report(show(), "Could not change the theme");
+    this.#look = show();
+    this.#report(this.#look, "Could not change the theme");
   }
 
   /** What the look takes besides style sheets. */
@@ -1045,6 +1065,15 @@ export class Session {
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+/** The page's background as red, green and blue, whatever way the theme writes it. */
+function paper(): number[] {
+  const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
+  if (!context) return [255, 255, 255];
+  context.fillStyle = getComputedStyle(document.body).backgroundColor;
+  context.fillRect(0, 0, 1, 1);
+  return [...context.getImageData(0, 0, 1, 1).data.subarray(0, 3)];
 }
 
 /** Loads a style sheet beside the one in use, unless that is the same one. */

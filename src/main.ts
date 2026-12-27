@@ -16,3 +16,4 @@ for (const font of ['1em "JetBrains Mono Variable"', 'italic 1em "Hanken Grotesk
 }
 const session = new Session(await host.start());
 mount(App, { target, props: { session } });
+await session.reveal();
