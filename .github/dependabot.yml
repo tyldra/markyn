@@ -11,6 +11,9 @@ updates:
       include: scope
     cooldown:
       default-days: 7
+    labels:
+      - dependencies
+      - "area: ci"
     groups:
       github-actions:
         patterns:
@@ -27,6 +30,8 @@ updates:
       include: scope
     cooldown:
       default-days: 7
+    labels:
+      - dependencies
     groups:
       bun:
         patterns:
@@ -43,6 +48,8 @@ updates:
       include: scope
     cooldown:
       default-days: 7
+    labels:
+      - dependencies
     groups:
       cargo:
         patterns:
