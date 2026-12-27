@@ -91,7 +91,7 @@ export const defaultSettings: Settings = {
   corners: 100,
   iconThickness: 100,
   showSymbols: "cursor",
-  lineNumbers: true,
+  lineNumbers: false,
   spellcheck: true,
   autosave: false,
   tabSize: 4,

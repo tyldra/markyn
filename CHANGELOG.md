@@ -10,6 +10,11 @@ None.
 
 - On a Mac, Markdown files have their own icon in the Finder when Markyn is the app that opens them.
 
+### Changed
+
+- Line numbers are off until you turn them on in Settings. If you had turned them on or off
+  yourself, that stays.
+
 ### Fixed
 
 - Choosing a theme for the other appearance no longer turns the window light or dark. Only Auto,
