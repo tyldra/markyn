@@ -39,15 +39,17 @@ export interface Listing {
 /** Where a document's file is after it was renamed or moved. */
 export type Place = Pick<OpenedDocument, "name" | "dir">;
 
-/** What uninstalling removes besides what the system keeps for the app. */
+/** What uninstalling removes. */
 export interface UninstallPlan {
   readonly program: {
     readonly kind: "app" | "installer" | "manager" | "other";
     readonly path: string;
-    /** What a package manager removes it with. */
-    readonly command: string | null;
+    /** The package manager that removes it. */
+    readonly manager: string | null;
   };
   readonly folder: string;
+  /** What the system keeps for the app. */
+  readonly kept: string;
 }
 
 export type SaveResult =
@@ -225,8 +227,9 @@ const browser: Host = {
   reveal: async () => {},
   keepOpen: async () => {},
   uninstallPlan: async () => ({
-    program: { kind: "app", path: "/Applications/Markyn.app", command: null },
+    program: { kind: "app", path: "/Applications/Markyn.app", manager: null },
     folder: "/Users/you/Library/Application Support/Markyn",
+    kept: "Caches, preferences and its place in the Dock",
   }),
   uninstall: async () => {},
   checkForUpdate: async () => {},
