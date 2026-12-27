@@ -1,9 +1,9 @@
-# Pull request checks that judge, in one file. Every job reads metadata from
-# the API and never checks out or runs the pull request's code, so
-# pull_request_target is safe here: the workflow and its config come from the
-# default branch, and a pull request cannot rewrite the checks that judge it.
-# This file is the only one the repository's Actions policy allows
-# pull_request_target for
+# Pull request checks that judge, and labels for new pull requests and issues,
+# in one file. Every job reads metadata from the API and never checks out or runs
+# the pull request's code, so pull_request_target is safe here: the workflow and
+# its config come from the default branch, and a pull request cannot rewrite the
+# checks that judge it. The repository's Actions policy allows
+# pull_request_target for this file only
 # (docs.github.com/en/actions/reference/security/securely-using-pull_request_target).
 #
 # - protected-files (required): only the maintainers in .github/MAINTAINERS
@@ -14,14 +14,20 @@
 #   (github-actions[bot]) included: anyone with write access can push to
 #   those. With no bypass on the ruleset, a failing pull request cannot merge.
 #
-# Until outside contributions cause a real problem, this is the only check. The
-# linked-issue, pr-messages, labeler and contributors jobs, and the issues
-# trigger they need, come back then; git history has them.
+# - label-pull-request: when one opens, the kind from its title and the area from
+#   the files it changes.
+# - label-issue: when one opens, the area chosen in the issue form.
+#
+# Until outside contributions cause a real problem, protected-files is the only
+# check. The linked-issue, pr-messages and contributors jobs come back then; git
+# history has them.
 name: Pull request rules
 
 on:
   pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout; reads API metadata and default-branch config only
     types: [opened, edited, reopened, synchronize]
+  issues:
+    types: [opened]
 
 permissions: {}
 
@@ -123,3 +129,111 @@ jobs:
           echo "::$stop::"
           echo "::error::This pull request changes files only maintainers change. Open an issue describing the change instead (CONTRIBUTING.md)."
           exit 1
+
+  label-pull-request:
+    name: Label the pull request
+    # Once, when it opens, so a label changed by hand stays. Dependabot sets its own.
+    if: >-
+      github.event_name == 'pull_request_target' && github.event.action == 'opened'
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write # read the changed files, add labels
+    steps:
+      - name: Add the kind and the area
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # A scope in the title, such as fix(install), says it best; else the files do.
+          area_of() {
+            case $1 in
+              src/quicklook.ts | quicklook.html | src-tauri/quicklook/* | scripts/quicklook.sh) echo 'area: quick look' ;;
+              src/export.ts | src/raster.ts | src/styles/export.css | src-tauri/src/convert.rs) echo 'area: export' ;;
+              src/updates* | src/ui/Uninstall.svelte | src-tauri/src/updates.rs) echo 'area: install' ;;
+              src-tauri/src/uninstall.rs | src-tauri/src/installation.rs) echo 'area: install' ;;
+              src/themes.ts | src/fonts.ts | src/styles/* | src/ui/Theme* | src/ui/Font*) echo 'area: themes' ;;
+              src/ui/Look.svelte | src/ui/PageSliders.svelte | src-tauri/src/fonts.rs) echo 'area: themes' ;;
+              src-tauri/src/customization.rs | src-tauri/themes/*) echo 'area: themes' ;;
+              src/files* | src/ui/Files.svelte | src/ui/Rename.svelte | src-tauri/icons/document*) echo 'area: files' ;;
+              src-tauri/src/documents.rs | src-tauri/src/folders.rs | src-tauri/src/recent.rs) echo 'area: files' ;;
+              src-tauri/src/text_file.rs | src-tauri/src/watcher.rs) echo 'area: files' ;;
+              src/preview/* | src/editor.ts | src/format.ts | src/find.ts | src/complete.ts) echo 'area: editor' ;;
+              src/diagram.ts | src/emoji.ts | src/headings.ts | src/hover.ts | src/html.ts) echo 'area: editor' ;;
+              src/images.ts | src/keys.ts | src/language.ts | src/line* | src/links.ts) echo 'area: editor' ;;
+              src/math.ts | src/mdx.ts | src/properties.ts) echo 'area: editor' ;;
+              .github/* | scripts/* | src-tauri/dmg/*) echo 'area: build' ;;
+            esac
+          }
+          # Only what is missing: labels given when it was opened win.
+          have=$(gh api "repos/$REPO/issues/$NUMBER/labels" --jq '.[].name')
+          type=${TITLE%%[!a-z]*}
+          add=()
+          if ! grep -qxE 'bug|enhancement|documentation|question' <<< "$have"; then
+            case $type in
+              feat) add+=(enhancement) ;;
+              fix) add+=(bug) ;;
+              docs) add+=(documentation) ;;
+            esac
+          fi
+          if ! grep -q '^area: ' <<< "$have"; then
+            case $TITLE in
+              docs* | build\(deps* | ci\(deps*) ;;
+              ci* | chore* | build* | *"(release)"* | *"(scripts)"*) add+=('area: build') ;;
+              *"(editor)"* | *"(preview)"*) add+=('area: editor') ;;
+              *"(themes)"* | *"(fonts)"* | *"(settings)"*) add+=('area: themes') ;;
+              *"(export)"*) add+=('area: export') ;;
+              *"(files)"*) add+=('area: files') ;;
+              *"(quicklook)"*) add+=('area: quick look') ;;
+              *"(install)"* | *"(uninstall)"* | *"(update)"*) add+=('area: install') ;;
+              *)
+                # The two areas with the most changed files; build only when it is the only one.
+                files=$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[].filename')
+                areas=$(while IFS= read -r file; do area_of "$file"; done <<< "$files" | sort | uniq -c | sort -rn | sed 's/^ *[0-9]* //')
+                parts=$(grep -vx 'area: build' <<< "$areas" || true)
+                while IFS= read -r area; do
+                  if [ -n "$area" ]; then add+=("$area"); fi
+                done <<< "$(head -n 2 <<< "${parts:-$areas}")"
+                if [ -z "$areas" ] && [ "$type" = test ]; then add+=('area: build'); fi
+                ;;
+            esac
+          fi
+          if [ ${#add[@]} -eq 0 ]; then echo "Nothing to add."; exit 0; fi
+          printf 'Adding: %s\n' "${add[@]}"
+          printf '%s\n' "${add[@]}" | jq -Rn '{labels: [inputs]}' |
+            gh api "repos/$REPO/issues/$NUMBER/labels" --input - --silent
+
+  label-issue:
+    name: Label the issue
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write # add labels
+    steps:
+      - name: Add the area chosen in the form
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          have=$(gh api "repos/$REPO/issues/$NUMBER/labels" --jq '.[].name')
+          if grep -q '^area: ' <<< "$have"; then echo "It has an area."; exit 0; fi
+          # The line under the form's question. The options are in .github/ISSUE_TEMPLATE.
+          answer=$(tr -d '\r' <<< "$BODY" | awk '/^### /{ asked = ($0 == "### Where in Markyn"); next } asked && NF { print; exit }')
+          case $answer in
+            'Editing and the preview') area='area: editor' ;;
+            'Themes, fonts or settings') area='area: themes' ;;
+            'Exporting') area='area: export' ;;
+            'Opening, saving or reloading files') area='area: files' ;;
+            'File previews in the Finder') area='area: quick look' ;;
+            'Installing, updating or uninstalling') area='area: install' ;;
+            *) echo "No area chosen."; exit 0 ;;
+          esac
+          echo "Adding: $area"
+          jq -n --arg area "$area" '{labels: [$area]}' |
+            gh api "repos/$REPO/issues/$NUMBER/labels" --input - --silent

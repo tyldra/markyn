@@ -14,8 +14,11 @@ body:
       label: Where in Markyn
       options:
         - Editing and the preview
+        - Themes, fonts or settings
+        - Exporting
         - Opening, saving or reloading files
-        - Themes, settings or shortcuts
+        - File previews in the Finder
+        - Installing, updating or uninstalling
         - Windows and menus
         - Something else
     validations:
