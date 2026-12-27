@@ -153,8 +153,8 @@ jobs:
             case $1 in
               src/quicklook.ts | quicklook.html | src-tauri/quicklook/* | scripts/quicklook.sh) echo 'area: quick look' ;;
               src/export.ts | src/raster.ts | src/styles/export.css | src-tauri/src/convert.rs) echo 'area: export' ;;
-              src/updates* | src/ui/Uninstall.svelte | src-tauri/src/updates.rs) echo 'area: install' ;;
-              src-tauri/src/uninstall.rs | src-tauri/src/installation.rs) echo 'area: install' ;;
+              src/updates* | src/ui/Uninstall.svelte | src-tauri/src/updates.rs) echo 'area: install and update' ;;
+              src-tauri/src/uninstall.rs | src-tauri/src/installation.rs) echo 'area: install and update' ;;
               src/themes.ts | src/fonts.ts | src/styles/* | src/ui/Theme* | src/ui/Font*) echo 'area: themes' ;;
               src/ui/Look.svelte | src/ui/PageSliders.svelte | src-tauri/src/fonts.rs) echo 'area: themes' ;;
               src-tauri/src/customization.rs | src-tauri/themes/*) echo 'area: themes' ;;
@@ -199,7 +199,7 @@ jobs:
               *"(export)"*) add+=('area: export') ;;
               *"(files)"*) add+=('area: files') ;;
               *"(quicklook)"*) add+=('area: quick look') ;;
-              *"(install)"* | *"(uninstall)"* | *"(update)"*) add+=('area: install') ;;
+              *"(install)"* | *"(uninstall)"* | *"(update)"*) add+=('area: install and update') ;;
               *)
                 # The two areas with the most changed files. Those about the project itself count
                 # when no part of the app changed, or when the title is ci, chore or build.
@@ -246,7 +246,7 @@ jobs:
             'Exporting') area='area: export' ;;
             'Opening, saving or reloading files') area='area: files' ;;
             'File previews in the Finder') area='area: quick look' ;;
-            'Installing, updating or uninstalling') area='area: install' ;;
+            'Installing, updating or uninstalling') area='area: install and update' ;;
             *) echo "No area chosen."; exit 0 ;;
           esac
           echo "Adding: $area"
