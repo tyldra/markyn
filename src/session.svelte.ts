@@ -1069,7 +1069,7 @@ function describe(error: unknown): string {
 
 /** The page's background as red, green and blue, whatever way the theme writes it. */
 function paper(): number[] {
-  const context = new OffscreenCanvas(1, 1).getContext("2d");
+  const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
   if (!context) return [255, 255, 255];
   context.fillStyle = getComputedStyle(document.body).backgroundColor;
   context.fillRect(0, 0, 1, 1);
