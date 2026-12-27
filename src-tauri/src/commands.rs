@@ -317,8 +317,8 @@ pub fn keep_open(quitting: State<'_, Quitting>) {
 }
 
 #[tauri::command(async)]
-pub fn uninstall_plan(app: AppHandle) -> Result<uninstall::Plan> {
-    uninstall::plan(&app).map_err(explain)
+pub fn uninstall_plan(customization: State<'_, Customization>) -> Result<uninstall::Plan> {
+    uninstall::plan(customization.folder()).map_err(explain)
 }
 
 /// Closes every window, which may ask about unsaved changes. The rest follows once all are gone.

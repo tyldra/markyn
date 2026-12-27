@@ -9,11 +9,15 @@ None.
 ### Added
 
 - On a Mac, Markdown files have their own icon in the Finder when Markyn is the app that opens them.
+- `markyn --uninstall` removes Markyn from a terminal, after it lists what goes.
 
 ### Changed
 
 - Line numbers are off until you turn them on in Settings. If you had turned them on or off
   yourself, that stays.
+- **Settings → About → Uninstall Markyn…** now removes everything by itself: the icon in the Dock or
+  on the taskbar, and copies installed with Homebrew, apt or dnf, which needed a command before. On
+  Windows it no longer opens a second window.
 
 ### Fixed
 

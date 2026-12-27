@@ -36,8 +36,51 @@ printf "# Hello\n" >/tmp/hello.md
 code=0
 timeout 20 dbus-run-session -- xvfb-run -a markyn /tmp/hello.md || code=$?
 [ "$code" = 124 ] || fail "the app ended by itself with $code"
-if [ "$KIND" = deb ]; then apt-get remove -y -qq markyn >/dev/null; else dnf remove -y -q markyn >/dev/null; fi
-[ ! -e /usr/bin/markyn ] || fail "removing it left the program"
-ls /usr/share/applications/*arkyn*.desktop 2>/dev/null && fail "removing it left the menu entry"
+# Its own uninstall, first beside another package of Tyldra, whose repository then stays.
+if [ "$KIND" = deb ]; then
+  mkdir -p /other/DEBIAN /etc/apt/keyrings
+  printf "Package: other\nVersion: 1\nArchitecture: all\nMaintainer: Tyldra <x@example.com>\nDescription: test\n" >/other/DEBIAN/control
+  dpkg-deb --build /other /other.deb >/dev/null
+  dpkg --install /other.deb >/dev/null
+  repository="/etc/apt/sources.list.d/tyldra.sources /etc/apt/keyrings/tyldra.asc /var/lib/apt/lists/tyldra.github.io_packages_test"
+else
+  dnf install -y -q rpm-build >/dev/null
+  printf "Name: other\nVersion: 1\nRelease: 1\nSummary: test\nLicense: none\nVendor: Tyldra\nBuildArch: noarch\n%%description\ntest\n%%files\n" >/other.spec
+  rpmbuild -bb --quiet --define "_rpmdir /other" /other.spec
+  rpm --install /other/noarch/other-1-1.noarch.rpm
+  repository="/etc/yum.repos.d/tyldra.repo"
+fi
+touch $repository
+for others in stays goes; do
+  mkdir -p "$HOME/.config/Markyn"
+  if markyn --uninstall; then fail "it removes without being told --yes"; fi
+  [ -e /usr/bin/markyn ] || fail "listing what goes removed the program"
+  markyn --uninstall --yes
+  [ ! -e /usr/bin/markyn ] || fail "it left the program"
+  ls /usr/share/applications/*arkyn*.desktop 2>/dev/null && fail "it left the menu entry"
+  sleep 3
+  for place in "$HOME/.config/Markyn" "$HOME/.local/share/com.tyldra.markyn" "$HOME/.cache/com.tyldra.markyn"; do
+    [ ! -e "$place" ] || fail "it left $place"
+  done
+  for file in $repository; do
+    if [ "$others" = stays ]; then
+      [ -e "$file" ] || fail "it removed $file, which another package needs"
+    else
+      [ ! -e "$file" ] || fail "it left $file"
+    fi
+  done
+  if [ "$others" = stays ]; then
+    if [ "$KIND" = deb ]; then
+      dpkg --purge other >/dev/null
+      rm $repository
+      apt-get install -y -qq /markyn.deb >/dev/null
+    else
+      rpm --erase other
+      rm $repository
+      dnf install -y -q /markyn.rpm >/dev/null
+    fi
+    touch $repository
+  fi
+done
 echo "installed, opened and removed"
 '

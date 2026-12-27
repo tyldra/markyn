@@ -52,14 +52,32 @@ impl Installation {
         }
     }
 
+    #[cfg_attr(windows, allow(dead_code))]
     pub fn uninstall_command(&self) -> Option<&'static str> {
         match self.kind {
             Kind::Homebrew => Some("brew uninstall --cask markyn"),
-            Kind::Apt => Some("sudo apt remove markyn"),
+            Kind::Apt => Some("sudo apt purge markyn"),
             Kind::Dnf => Some("sudo dnf remove markyn"),
             _ => None,
         }
     }
+}
+
+#[cfg(target_os = "macos")]
+const PREFIXES: [&str; 2] = ["/opt/homebrew", "/usr/local"];
+#[cfg(target_os = "macos")]
+const RECEIPT: &str = "Caskroom/markyn/.metadata/INSTALL_RECEIPT.json";
+
+/// The Homebrew that installed the app.
+#[cfg(unix)]
+pub fn brew() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    for prefix in PREFIXES.map(Path::new) {
+        if prefix.join(RECEIPT).is_file() {
+            return Some(prefix.join("bin/brew"));
+        }
+    }
+    None
 }
 
 #[cfg(target_os = "macos")]
@@ -69,9 +87,9 @@ fn find(executable: &Path) -> Option<Installation> {
         .ancestors()
         .nth(3)
         .filter(|path| path.extension().is_some_and(|it| it == "app"))?;
-    let brewed = ["/opt/homebrew", "/usr/local"].iter().any(|prefix| {
-        let receipt = Path::new(prefix).join("Caskroom/markyn/.metadata/INSTALL_RECEIPT.json");
-        std::fs::read_to_string(receipt).is_ok_and(|receipt| names(&receipt, bundle))
+    let brewed = PREFIXES.iter().any(|prefix| {
+        std::fs::read_to_string(Path::new(prefix).join(RECEIPT))
+            .is_ok_and(|receipt| names(&receipt, bundle))
     });
     // macOS runs a freshly downloaded app from a copy it cannot write to, and a disk image is one.
     let fixed = bundle.starts_with("/Volumes")
