@@ -13,6 +13,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::customization::{Config, Customization};
 use crate::documents::{Documents, Opened, Place, Quitting, SaveResult};
 use crate::folders::{self, Entry, Folders};
+use crate::installation::Installation;
 use crate::recent::{Item, Recent};
 use crate::updates::{self, Updates};
 use crate::watcher::Watcher;
@@ -35,6 +36,13 @@ pub struct Start {
     folder: bool,
     version: String,
     update: updates::State,
+    /// There is a new version no window has told of yet.
+    update_found: bool,
+    /// The version before this one, the first time this one runs.
+    replaced: Option<String>,
+    /// Whether this copy replaces itself, and else the package manager that does.
+    updates_itself: bool,
+    manager: Option<&'static str>,
     smoke: bool,
 }
 
@@ -52,6 +60,9 @@ pub fn start(
 ) -> Result<Start> {
     let path = documents.path(window.label());
     let smoke = windows::smoke_report_path().is_some();
+    let updates = window.state::<Updates>();
+    let version = window.app_handle().package_info().version.to_string();
+    let copy = Installation::find().ok();
     let document = match path {
         Some(path) => documents.read(window.label(), &path).map_err(explain)?,
         None => Documents::untitled(),
@@ -63,8 +74,16 @@ pub fn start(
         platform: std::env::consts::OS,
         media_base: protocol::BASE,
         folder: folders.is_chosen(window.label()),
-        version: window.app_handle().package_info().version.to_string(),
-        update: window.state::<Updates>().state(),
+        update: updates.state(),
+        update_found: updates.take_untold(),
+        replaced: if smoke {
+            None
+        } else {
+            updates.take_replaced(&version)
+        },
+        updates_itself: copy.as_ref().is_some_and(Installation::replaces_itself),
+        manager: copy.as_ref().and_then(Installation::manager),
+        version,
         smoke,
     })
 }
@@ -340,19 +359,24 @@ pub async fn check_for_update(app: AppHandle) {
     updates::check(&app, true).await;
 }
 
-#[tauri::command]
-pub async fn download_update(app: AppHandle) {
-    updates::download(&app).await;
+#[tauri::command(async)]
+pub fn install_update(app: AppHandle) {
+    updates::install(&app);
 }
 
 #[tauri::command(async)]
-pub fn restart_to_update(app: AppHandle) {
-    updates::restart(&app);
+pub fn postpone_update(app: AppHandle) {
+    updates::postpone(&app);
 }
 
 #[tauri::command(async)]
-pub fn skip_update(updates: State<'_, Updates>, version: String) -> Result<()> {
-    updates.skip(version).map_err(explain)
+pub fn cancel_update(app: AppHandle) {
+    updates::cancel(&app);
+}
+
+#[tauri::command(async)]
+pub fn skip_update(app: AppHandle, version: String) -> Result<()> {
+    updates::skip(&app, version).map_err(explain)
 }
 
 #[tauri::command(async)]

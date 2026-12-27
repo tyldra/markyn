@@ -50,7 +50,13 @@ function browserHost(): Plugin {
               mediaBase: "/__markyn",
               folder: false,
               version: "dev",
-              update: JSON.parse(process.env.MARKYN_UPDATE ?? '{"kind":"idle"}'),
+              update: JSON.parse(
+                url.searchParams.get("update") ?? process.env.MARKYN_UPDATE ?? '{"kind":"idle"}',
+              ),
+              updateFound: url.searchParams.has("update"),
+              replaced: url.searchParams.get("replaced"),
+              updatesItself: !url.searchParams.has("manager"),
+              manager: url.searchParams.get("manager"),
               smoke: false,
             }),
           );

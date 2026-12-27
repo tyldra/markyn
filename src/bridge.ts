@@ -20,6 +20,13 @@ export interface Start {
   readonly folder: boolean;
   readonly version: string;
   readonly update: UpdateState;
+  /** There is a new version no window has told of yet. */
+  readonly updateFound: boolean;
+  /** The version before this one, the first time this one runs. */
+  readonly replaced: string | null;
+  /** Whether this copy replaces itself, and else the package manager that does. */
+  readonly updatesItself: boolean;
+  readonly manager: string | null;
   readonly smoke: boolean;
 }
 
@@ -102,9 +109,11 @@ export interface Host {
   uninstall(): Promise<void>;
   /** The answer comes to onUpdate, in every window. */
   checkForUpdate(): Promise<void>;
-  downloadUpdate(): Promise<void>;
-  /** Every window asks about unsaved changes first. */
-  restartToUpdate(): Promise<void>;
+  /** Gets the new version and restarts into it. */
+  installUpdate(): Promise<void>;
+  /** With automatic updates it then goes in when the app quits. */
+  postponeUpdate(): Promise<void>;
+  cancelUpdate(): Promise<void>;
   /** Says nothing more about this version. */
   skipUpdate(version: string): Promise<void>;
   reload(): Promise<OpenedDocument>;
@@ -161,8 +170,9 @@ const desktop: Host = {
   uninstallPlan: () => invoke("uninstall_plan"),
   uninstall: () => invoke("uninstall"),
   checkForUpdate: () => invoke("check_for_update"),
-  downloadUpdate: () => invoke("download_update"),
-  restartToUpdate: () => invoke("restart_to_update"),
+  installUpdate: () => invoke("install_update"),
+  postponeUpdate: () => invoke("postpone_update"),
+  cancelUpdate: () => invoke("cancel_update"),
   skipUpdate: (version) => invoke("skip_update", { version }),
   reload: () => invoke("reload"),
   confirmClose: () => invoke("confirm_close"),
@@ -237,8 +247,9 @@ const browser: Host = {
   }),
   uninstall: async () => {},
   checkForUpdate: async () => {},
-  downloadUpdate: async () => {},
-  restartToUpdate: async () => {},
+  installUpdate: async () => {},
+  postponeUpdate: async () => {},
+  cancelUpdate: async () => {},
   skipUpdate: async () => {},
   confirmClose: async () => "cancel",
   close: async () => {},

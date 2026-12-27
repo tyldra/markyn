@@ -353,10 +353,10 @@ if ($env:MARKYN_UNINSTALLER) {
 #[cfg(any(target_os = "linux", test))]
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 mod linux {
-    use std::process::{Command, Stdio};
+    use std::process::Command;
     use std::{fs, io};
 
-    use crate::installation::{Installation, Kind};
+    use crate::installation::{Installation, Kind, as_root};
 
     /// The menu entry the packages install.
     const ENTRY: &str = "Markyn.desktop";
@@ -394,23 +394,7 @@ fi
             Kind::Dnf => DNF,
             _ => return Ok(()),
         };
-        let is_root = Command::new("id")
-            .arg("-u")
-            .output()
-            .is_ok_and(|output| output.stdout.trim_ascii() == b"0");
-        let mut command = if is_root {
-            Command::new("sh")
-        } else {
-            let mut asking = Command::new(if in_terminal { "sudo" } else { "pkexec" });
-            asking.arg("sh");
-            asking
-        };
-        let removed = command
-            .args(["-c", script])
-            .stdout(Stdio::null())
-            .status()
-            .is_ok_and(|status| status.success());
-        if removed {
+        if as_root(script, in_terminal).is_ok_and(|status| status.success()) {
             return Ok(());
         }
         let command = copy.uninstall_command().unwrap_or_default();

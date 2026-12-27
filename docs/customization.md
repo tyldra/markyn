@@ -51,6 +51,7 @@ and the rest keeps working.
 | `remoteImages` | `true` | `false` never loads images from the web |
 | `textFiles` | `false` | `true` shows `.txt` files in folders, beside the Markdown ones |
 | `checkForUpdates` | `true` | `false` looks for a new version only when you ask |
+| `updateAutomatically` | `true` | `false` asks before it gets a new version. apt and dnf copies always ask |
 | `imageFolder` | `"assets"` | Where pasted and dropped images are saved, beside the document |
 
 ## Themes

@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Action needed
+
+None.
+
+### Added
+
+- A new version is offered in the middle of the window, with what is new. **Update and Restart** does
+  the rest in one click and opens your documents again, also for a copy from Homebrew, apt or dnf.
+- **Settings → About → Update automatically**, on from the start: a new version downloads by itself
+  and goes in when you quit Markyn. Turn it off to be asked first. Copies from apt and dnf always ask,
+  as the system wants your password.
+
+### Changed
+
+- Markyn looks for a new version once an hour instead of once a day.
+
 ## [1.0.2] - 2026-12-27
 
 ### Action needed

@@ -6,6 +6,7 @@ import Rename from "./ui/Rename.svelte";
 import Settings from "./ui/Settings.svelte";
 import Sidebar from "./ui/Sidebar.svelte";
 import TitleBar from "./ui/TitleBar.svelte";
+import UpdateOffer from "./ui/UpdateOffer.svelte";
 
 const { session }: { session: Session } = $props();
 const attachEditor = (element: HTMLElement) => session.attach(element);
@@ -51,6 +52,10 @@ const attachEditor = (element: HTMLElement) => session.attach(element);
   {/key}
 {:else if session.panel === "rename"}
   <Rename {session} />
+{/if}
+
+{#if session.offer}
+  <UpdateOffer {session} />
 {/if}
 
 <style>

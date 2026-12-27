@@ -19,7 +19,7 @@ import { iconStyles } from "./icons";
 import { imageMarkdown, pictureName, picturesIn, tooLarge, webPictureIn } from "./images";
 import { commands, matches, parseKey, systemCommands } from "./keys";
 import { activeTable } from "./preview/table";
-import { describeUpdate, releasePage, type UpdateState } from "./updates";
+import { releasePage, type UpdateState } from "./updates";
 import { relativePath } from "./urls";
 
 export type Panel = "palette" | "files" | "recent" | "look" | "settings" | "rename" | null;
@@ -43,6 +43,9 @@ const exports: Readonly<Record<string, string>> = {
 
 /** These hold their pictures, so they are made from the drawn page. convert.rs has the same list. */
 const drawnFormats: ReadonlySet<string> = new Set(["docx", "odt", "rtf", "epub"]);
+
+/** Milliseconds without a key after which someone has stopped typing. */
+const typingPause = 3000;
 
 export interface Notice {
   readonly text: string;
@@ -72,6 +75,8 @@ export class Session {
   /** The page of the settings that is open, or opens next. */
   settingsSection: SettingsSection = $state("appearance");
   update: UpdateState = $state.raw({ kind: "idle" });
+  /** Whether this window offers the new version. */
+  offer = $state(false);
   notice: Notice | null = $state.raw(null);
   headings: readonly Heading[] = $state.raw([]);
   topPosition = $state(0);
@@ -83,6 +88,8 @@ export class Session {
   /** While a new shortcut is awaited, takes each key press, or the command whose menu key it was. */
   recorder: ((press: KeyboardEvent | string) => void) | null = null;
 
+  /** When a key was last pressed. */
+  #lastKey = 0;
   readonly #start: Start;
   readonly #darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
   #editor: Editor | null = null;
@@ -126,6 +133,15 @@ export class Session {
       return chord ? [{ id, chord }] : [];
     });
   });
+
+  get updatesItself(): boolean {
+    return this.#start.updatesItself;
+  }
+
+  /** The package manager that updates this copy, if one does. */
+  get manager(): string | null {
+    return this.#start.manager;
+  }
 
   /** The page that stands in place of the document, if any. */
   get page(): "settings" | null {
@@ -175,8 +191,12 @@ export class Session {
     host.onCommand((id) => (this.recorder ? this.recorder(id) : this.run(id)));
     host.onConfig((config) => this.#configChanged(config));
     host.onFileChanged(() => this.#fileChanged());
-    host.onUpdate((state) => this.#updateChanged(state));
-    host.onUpdateFound(() => this.#tellUpdate());
+    host.onUpdate((state) => {
+      this.update = state;
+    });
+    host.onUpdateFound(() => this.#offerUpdate());
+    if (this.#start.updateFound) this.offer = true;
+    this.#tellReplaced();
     host.onCloseRequested(() => this.#report(this.#close(), "Could not close the window"));
     const opened = this.#start.folder ? this.#openReadme() : Promise.resolve();
     this.#report(opened, "Could not open the file");
@@ -191,9 +211,20 @@ export class Session {
     return () => editor.view.destroy();
   }
 
-  /** A command must not change a document that a page covers. */
+  /** An update that went in by itself says so once. */
+  #tellReplaced(): void {
+    if (this.#start.replaced === null || this.notice) return;
+    const page = releasePage(this.version);
+    this.notice = {
+      text: `This is Markyn ${this.version} now. You had ${this.#start.replaced}.`,
+      actions: [{ title: "What’s New", run: () => this.openLink(page) }],
+      close: "Done",
+    };
+  }
+
+  /** A command must not change a document that a page or the offer of an update covers. */
   #canRun(id: string): boolean {
-    return this.page === null || /^(?:app|file)\./.test(id);
+    return (this.page === null && !this.offer) || /^(?:app|file)\./.test(id);
   }
 
   run(id: string): void {
@@ -366,59 +397,37 @@ export class Session {
     this.#report(host.uninstall(), "Could not uninstall");
   }
 
-  /** This window says when the download is done, unless the settings show it. */
-  #awaitsUpdate = false;
-
   installUpdate(): void {
-    this.#awaitsUpdate = true;
-    this.#report(host.downloadUpdate(), "Could not download the new version");
+    this.#report(host.installUpdate(), "Could not update Markyn");
   }
 
-  restartToUpdate(): void {
-    this.closePanel();
-    this.#report(host.restartToUpdate(), "Could not restart");
+  /** Closes the offer. A download nobody waits for any more goes on in the background. */
+  postponeUpdate(): void {
+    this.#closeOffer();
+    this.#report(host.postponeUpdate(), "Could not put the update off");
   }
 
-  #updateChanged(state: UpdateState): void {
-    this.update = state;
-    if (!this.#awaitsUpdate || (state.kind !== "ready" && state.kind !== "failed")) return;
-    this.#awaitsUpdate = false;
-    if (this.page === "settings") return;
-    const restart = { title: "Restart Now", run: () => this.restartToUpdate() };
-    const text = describeUpdate(state, true);
-    this.notice =
-      state.kind === "ready" ? { text, actions: [restart], close: "Later" } : { text, actions: [] };
+  cancelUpdate(): void {
+    this.#report(host.cancelUpdate(), "Could not stop the download");
   }
 
-  #tellUpdate(): void {
-    const { update } = this;
-    if (update.kind !== "available") return;
-    const { version } = update;
-    const done = (then: () => void) => () => {
-      this.notice = null;
-      then();
-    };
-    this.notice = {
-      text: `Markyn ${version} is out.`,
-      actions: [
-        update.itself
-          ? { title: "Install", run: done(() => this.installUpdate()) }
-          : {
-              title: "How to Update",
-              run: () => {
-                this.notice = null;
-                this.settingsSection = "about";
-                this.panel = "settings";
-              },
-            },
-        { title: "What’s New", run: () => this.openLink(releasePage(version)) },
-        {
-          title: "Skip This Version",
-          run: done(() => this.#report(host.skipUpdate(version), "Could not skip the version")),
-        },
-      ],
-      close: "Later",
-    };
+  skipUpdate(version: string): void {
+    this.#closeOffer();
+    this.#report(host.skipUpdate(version), "Could not skip the version");
+  }
+
+  #closeOffer(): void {
+    this.offer = false;
+    void tick().then(() => {
+      if (this.panel === null) this.#editor?.view.focus();
+    });
+  }
+
+  /** Waits for a pause in the typing, so that no key meant for the text answers the offer. */
+  #offerUpdate(): void {
+    const quiet = Date.now() - this.#lastKey;
+    if (quiet >= typingPause) this.offer = true;
+    else setTimeout(() => this.#offerUpdate(), typingPause - quiet);
   }
 
   clearRecent(): void {
@@ -695,7 +704,9 @@ export class Session {
   }
 
   handleKey(event: KeyboardEvent): void {
-    if (event.isComposing) return;
+    this.#lastKey = Date.now();
+    // The dialog has the keyboard, and closes itself with Esc.
+    if (event.isComposing || this.offer) return;
     if (this.recorder) {
       event.preventDefault();
       event.stopPropagation();

@@ -3,7 +3,7 @@ import { onDestroy, untrack } from "svelte";
 import icon from "../../src-tauri/icons/128x128@2x.png";
 import type { Settings } from "../config";
 import type { Session, SettingsSection } from "../session.svelte";
-import { describeUpdate, releasePage } from "../updates";
+import { describeUpdate } from "../updates";
 import { appearances, symbols } from "./choices";
 import Fonts from "./Fonts.svelte";
 import PageSliders from "./PageSliders.svelte";
@@ -195,42 +195,44 @@ function open(id: SettingsSection): void {
         <section>
           <h2>Updates</h2>
           <div class="actions">
-            {#if newest.kind === "available" && newest.itself}
-              <button type="button" class="action main" onclick={() => session.installUpdate()}
-                >Install version {newest.version}</button
+            {#if newest.kind === "available" || newest.kind === "ready"}
+              <button type="button" class="action main" onclick={() => (session.offer = true)}
+                >Update to {newest.version}…</button
               >
-            {:else if newest.kind === "ready"}
-              <button type="button" class="action main" onclick={() => session.restartToUpdate()}
-                >Restart now</button
-              >
-            {/if}
-            {#if newest.kind === "available"}
+            {:else}
               <button
                 type="button"
                 class="action"
-                onclick={() => session.openLink(releasePage(newest.version))}>What’s new</button
-              >
-            {:else if newest.kind !== "ready"}
-              <button
-                type="button"
-                class="action"
-                disabled={newest.kind === "checking" || newest.kind === "downloading"}
+                disabled={newest.kind === "checking" ||
+                  newest.kind === "downloading" ||
+                  newest.kind === "installing"}
                 onclick={() => session.run("app.checkUpdates")}>Check for updates</button
               >
             {/if}
           </div>
           <p class="note" role="status">{describeUpdate(newest, settings.checkForUpdates)}</p>
-          {#if newest.kind === "available" && newest.command}
-            <p class="note"><code>{newest.command}</code></p>
-          {/if}
           <div class="list">
+            {#if session.updatesItself}
+              <Switch
+                title="Update automatically"
+                note="A new version downloads by itself and goes in when you quit Markyn. When off, Markyn asks first."
+                checked={settings.updateAutomatically}
+                onchange={(updateAutomatically) => update({ updateAutomatically })}
+              />
+            {/if}
             <Switch
-              title="Check once a day"
-              note="Only asks for the newest version number, and sends nothing about you."
+              title="Check for new versions"
+              note="Once an hour. Only asks for the newest version number, and sends nothing about you."
               checked={settings.checkForUpdates}
               onchange={(checkForUpdates) => update({ checkForUpdates })}
             />
           </div>
+          {#if session.manager}
+            <p class="note">
+              {session.manager} updates this copy with the rest of your system, so it does not update by
+              itself. Markyn tells you when there is a new version.
+            </p>
+          {/if}
         </section>
         <section>
           <h2>Settings</h2>
@@ -345,13 +347,6 @@ function open(id: SettingsSection): void {
     color: var(--ui-muted);
     font-size: 12.5px;
     line-height: 1.5;
-  }
-
-  code {
-    font-family: var(--md-code-font);
-    font-size: 12px;
-    user-select: text;
-    -webkit-user-select: text;
   }
 
   .lead {
