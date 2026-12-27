@@ -57,8 +57,10 @@ pub struct Settings {
     pub remote_images: bool,
     /// Folders also show .txt files.
     pub text_files: bool,
-    /// Looks for a newer version once a day.
+    /// Looks for a newer version once an hour.
     pub check_for_updates: bool,
+    /// Gets a newer version by itself, which goes in when the app quits.
+    pub update_automatically: bool,
     /// Where added pictures go, relative to the document.
     pub image_folder: String,
 }
@@ -87,6 +89,7 @@ impl Default for Settings {
             remote_images: true,
             text_files: false,
             check_for_updates: true,
+            update_automatically: true,
             image_folder: "assets".to_owned(),
         }
     }
@@ -165,6 +168,7 @@ impl Settings {
             "autosave" => self.autosave = switch(value)?,
             "textFiles" => self.text_files = switch(value)?,
             "checkForUpdates" => self.check_for_updates = switch(value)?,
+            "updateAutomatically" => self.update_automatically = switch(value)?,
             "remoteImages" => self.remote_images = switch(value)?,
             "imageFolder" => {
                 self.image_folder = text(value)

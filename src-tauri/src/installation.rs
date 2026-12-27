@@ -1,8 +1,8 @@
 //! How this copy got onto the computer, which decides what may replace or remove it.
 
 use std::path::{Path, PathBuf};
-#[cfg(target_os = "linux")]
-use std::process::{Command, Stdio};
+#[cfg(any(target_os = "linux", test))]
+use std::process::{Command, ExitStatus, Stdio};
 use std::{env, io};
 
 /// Each kind is only built on the systems that have it.
@@ -40,15 +40,75 @@ impl Installation {
     }
 
     pub fn replaces_itself(&self) -> bool {
-        matches!(self.kind, Kind::App | Kind::AppImage | Kind::Installer)
+        matches!(
+            self.kind,
+            Kind::App | Kind::Homebrew | Kind::AppImage | Kind::Installer
+        )
     }
 
     pub fn update_command(&self) -> Option<&'static str> {
         match self.kind {
-            Kind::Homebrew => Some("brew upgrade --cask tyldra/tools/markyn"),
             Kind::Apt => Some("sudo apt update && sudo apt install --only-upgrade markyn"),
             Kind::Dnf => Some("sudo dnf upgrade --refresh markyn"),
             _ => None,
+        }
+    }
+
+    /// The package manager, when it alone replaces this copy.
+    pub fn manager(&self) -> Option<&'static str> {
+        match self.kind {
+            Kind::Apt => Some("apt"),
+            Kind::Dnf => Some("dnf"),
+            _ => None,
+        }
+    }
+
+    /// Updates this copy with its package manager, after the desktop asked for the password.
+    #[cfg(not(target_os = "linux"))]
+    pub fn update_package(&self, _current: &str) -> Outcome {
+        Outcome::Failed
+    }
+
+    #[cfg(target_os = "linux")]
+    pub fn update_package(&self, current: &str) -> Outcome {
+        // Another repository that cannot be reached must not stop this.
+        const APT: &str = "
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install --yes --only-upgrade markyn
+";
+        const DNF: &str = "
+dnf=dnf
+command -v dnf >/dev/null || dnf=dnf5
+\"$dnf\" upgrade --refresh --assumeyes markyn
+";
+        let (script, query): (_, &[&str]) = match self.kind {
+            Kind::Apt => (
+                APT,
+                &["dpkg-query", "--show", "--showformat=${Version}", "markyn"],
+            ),
+            Kind::Dnf => (
+                DNF,
+                &["rpm", "--query", "--queryformat=%{VERSION}", "markyn"],
+            ),
+            _ => return Outcome::Failed,
+        };
+        let status = match as_root(script, false) {
+            Ok(status) => status,
+            Err(_) => return Outcome::Failed,
+        };
+        // What pkexec answers when its window was closed.
+        if status.code() == Some(126) {
+            return Outcome::Declined;
+        }
+        // Both managers can succeed without installing anything.
+        let installed = Command::new(query[0]).args(&query[1..]).output();
+        match installed {
+            Ok(output) if output.status.success() && output.stdout != current.as_bytes() => {
+                Outcome::Updated
+            }
+            _ if status.success() => Outcome::NotListed,
+            _ => Outcome::Failed,
         }
     }
 
@@ -61,6 +121,37 @@ impl Installation {
             _ => None,
         }
     }
+}
+
+/// How an update by the package manager went.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    Updated,
+    /// The user closed the window that asks for the password.
+    Declined,
+    /// Its repository has nothing newer.
+    NotListed,
+    Failed,
+}
+
+/// Runs a script as root. The password is asked for in the terminal, or else in a window of the
+/// desktop.
+#[cfg(any(target_os = "linux", test))]
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+pub fn as_root(script: &str, in_terminal: bool) -> io::Result<ExitStatus> {
+    let is_root = Command::new("id")
+        .arg("-u")
+        .output()
+        .is_ok_and(|output| output.stdout.trim_ascii() == b"0");
+    let mut command = if is_root {
+        Command::new("sh")
+    } else {
+        let mut asking = Command::new(if in_terminal { "sudo" } else { "pkexec" });
+        asking.arg("sh");
+        asking
+    };
+    command.args(["-c", script]).stdout(Stdio::null()).status()
 }
 
 #[cfg(target_os = "macos")]
@@ -212,10 +303,7 @@ mod tests {
                 path: PathBuf::new(),
             };
             assert!(!(copy.replaces_itself() && copy.update_command().is_some()));
-            assert_eq!(
-                copy.update_command().is_some(),
-                copy.uninstall_command().is_some()
-            );
+            assert_eq!(copy.update_command().is_some(), copy.manager().is_some());
         }
     }
 }

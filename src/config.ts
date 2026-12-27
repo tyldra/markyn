@@ -30,6 +30,8 @@ export interface Settings {
   /** Folders also show .txt files. */
   readonly textFiles: boolean;
   readonly checkForUpdates: boolean;
+  /** Gets a newer version by itself, which goes in when the app quits. */
+  readonly updateAutomatically: boolean;
   /** Where added pictures go, relative to the document. */
   readonly imageFolder: string;
 }
@@ -98,5 +100,6 @@ export const defaultSettings: Settings = {
   remoteImages: true,
   textFiles: false,
   checkForUpdates: true,
+  updateAutomatically: true,
   imageFolder: "assets",
 };

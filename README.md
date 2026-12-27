@@ -48,7 +48,7 @@ Or download the [disk image](https://github.com/tyldra/markyn/releases/latest) (
 time you open it, macOS stops it: close the message, then choose **Open Anyway** in **System
 Settings → Privacy & Security**.
 
-Homebrew updates its own copy. The one from the disk image updates itself, and asks first.
+Markyn updates itself, also when Homebrew installed it.
 
 ### Windows
 
@@ -56,8 +56,7 @@ For Windows 10 or later, on x86_64. A preview: it passes the same tests, but has
 use. [Tell us](https://github.com/tyldra/markyn/issues) what does not work.
 
 Download the [installer](https://github.com/tyldra/markyn/releases/latest) (`.exe`). If you see
-"Windows protected your PC", choose **More info**, then **Run anyway**. Markyn updates itself, and
-asks first.
+"Windows protected your PC", choose **More info**, then **Run anyway**. Markyn updates itself.
 
 ### Linux
 
@@ -85,7 +84,8 @@ sudo dnf install markyn
 it to run with `chmod +x markyn-*.AppImage`. It uses the desktop's own graphics libraries. On a bare
 Debian or Ubuntu system, add them with `sudo apt install libegl1 libgles2`.
 
-apt and dnf update Markyn with the system. The AppImage updates itself, and asks first.
+apt and dnf update Markyn with the system, or when you choose **Update and Restart** in Markyn. The
+AppImage updates itself.
 
 <details>
 <summary>Check a download</summary>
@@ -163,7 +163,7 @@ page updates; if you have unsaved changes, Markyn asks which version to keep.
 ## Privacy and safety
 
 There is no account or telemetry. The only thing Markyn loads from the web by itself is the images,
-video and audio a document links to, and one setting stops the images. Once a day it also asks GitHub
+video and audio a document links to, and one setting stops the images. Once an hour it also asks GitHub
 for the newest version number. That sends nothing about you, installs nothing until you say so, and
 can be turned off in **Settings → About**.
 

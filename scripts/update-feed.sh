@@ -5,7 +5,8 @@
 #
 # The key comes from TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD. Each
 # signature also covers the version, so an old download cannot be passed off as a new one. Every
-# download has to be there.
+# download has to be there. The first three changes of the version go in as plain lines, which the
+# app shows when it offers the update.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 if [ $# -ne 3 ]; then
@@ -40,5 +41,11 @@ add "markyn-$version-windows-x86_64-setup.exe" windows-x86_64
 add "markyn-$version-linux-x86_64.AppImage" linux-x86_64
 add "markyn-$version-linux-aarch64.AppImage" linux-aarch64
 
-jq -n --arg version "$version" --argjson platforms "$platforms" \
-  '{ version: $version, pub_date: (now | strftime("%Y-%m-%dT%H:%M:%SZ")), platforms: $platforms }'
+# Without the Markdown, and without who did it and where.
+notes=$("$root/scripts/release-notes.sh" "$version" | awk '
+  /^## Install/ { exit }
+  /^- / && count < 3 { count++; sub(/^- /, ""); print }' | sed -E \
+  -e 's/\[([^]]*)\]\([^)]*\)/\1/g' -e 's/\*\*|`//g')
+
+jq -n --arg version "$version" --arg notes "$notes" --argjson platforms "$platforms" \
+  '{ version: $version, notes: $notes, pub_date: (now | strftime("%Y-%m-%dT%H:%M:%SZ")), platforms: $platforms }'

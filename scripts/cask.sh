@@ -31,6 +31,8 @@ cask "markyn" do
     strategy :github_latest
   end
 
+  # Markyn updates itself (Settings › About › Updates).
+  auto_updates true
   depends_on macos: :sequoia
 
   app "Markyn.app"
