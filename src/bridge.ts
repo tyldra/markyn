@@ -76,6 +76,8 @@ export interface SaveOptions {
 /** Everything the page asks of the desktop app. */
 export interface Host {
   start(): Promise<Start>;
+  /** Shows the window, the first time, and gives what is behind the page its color. */
+  pageReady(paper: readonly number[]): Promise<void>;
   newWindow(): Promise<void>;
   /** False when nothing was opened. */
   open(): Promise<boolean>;
@@ -141,6 +143,7 @@ export interface Host {
 
 const desktop: Host = {
   start: () => invoke("start"),
+  pageReady: (paper) => invoke("page_ready", { paper }),
   newWindow: () => invoke("new_window"),
   open: () => invoke("open"),
   listRecent: () => invoke("list_recent"),
@@ -204,6 +207,7 @@ function subscribe<T>(event: string, handle: (payload: T) => void): void {
 /** `bun run dev` serves the page to a normal browser with the same data over HTTP. */
 const browser: Host = {
   start: async () => (await fetch(`/__start${location.search}`)).json(),
+  pageReady: async () => {},
   newWindow: async () => {},
   open: async () => false,
   listRecent: async () => [

@@ -69,6 +69,12 @@ pub fn start(
     })
 }
 
+/// The page has its look, whose background is this color.
+#[tauri::command(async)]
+pub fn page_ready(window: WebviewWindow, paper: [u8; 3]) {
+    windows::page_ready(&window, paper);
+}
+
 #[tauri::command(async)]
 pub fn new_window(app: AppHandle) {
     windows::open(&app, None);

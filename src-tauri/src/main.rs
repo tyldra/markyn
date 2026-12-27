@@ -61,9 +61,11 @@ fn main() {
         .manage(Documents::default())
         .manage(folders::Folders::default())
         .manage(Quitting::default())
+        .manage(windows::Waiting::default())
         .register_asynchronous_uri_scheme_protocol("markyn", protocol::respond)
         .invoke_handler(tauri::generate_handler![
             commands::start,
+            commands::page_ready,
             commands::new_window,
             commands::open,
             commands::open_link,

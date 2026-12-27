@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Action needed
+
+None.
+
+### Fixed
+
+- A window opens in the colors of its theme at once, without turning white first.
+
 ## [1.0.1] - 2026-12-27
 
 ### Action needed
