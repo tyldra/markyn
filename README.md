@@ -173,11 +173,14 @@ A document is untrusted: its HTML is cleaned, and it cannot run code or read you
 ## Uninstall
 
 Open **Settings → About → Uninstall Markyn…**. It lists what goes before it removes anything, and
-your documents and their pictures stay. This is everything Markyn adds:
+your documents and their pictures stay. With Markyn closed, `markyn --uninstall` does the same in a
+terminal. This is everything Markyn adds:
 
 | What | macOS | Windows | Linux |
 | --- | --- | --- | --- |
 | Settings, shortcuts, recent files, themes, styles and icons | `~/Library/Application Support/Markyn` | `%APPDATA%\Markyn` | `~/.config/Markyn` |
+| The app | `Markyn.app`, or Homebrew's copy of it | The folder `%LOCALAPPDATA%\Markyn` and its entry in **Installed apps** | The AppImage, or the package and Tyldra's repository when nothing else comes from it |
+| Its place on the desktop | The Dock | The Start menu, desktop and taskbar | GNOME's dock and the default apps |
 | What the system keeps for it | `com.tyldra.markyn` in `WebKit`, `Caches`, `HTTPStorages`, `Preferences` and `Saved Application State` of `~/Library`, and an empty `Containers/com.tyldra.markyn.preview` | `%LOCALAPPDATA%\com.tyldra.markyn` | `~/.local/share/com.tyldra.markyn` and `~/.cache/com.tyldra.markyn` |
 
 The settings folder goes to the Trash, so themes you made can be taken back. A copy run from source

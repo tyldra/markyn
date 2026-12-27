@@ -27,6 +27,11 @@ use tauri::Manager;
 use watcher::Watcher;
 
 fn main() {
+    let mut arguments = std::env::args_os().skip(1);
+    if arguments.next().is_some_and(|first| first == "--uninstall") {
+        let confirmed = arguments.next().is_some_and(|second| second == "--yes");
+        std::process::exit(uninstall::from_terminal(confirmed));
+    }
     let customization = Customization::open(customization::folder());
     let recent = recent::Recent::new(customization.folder());
     let updates = updates::Updates::new(customization.folder());

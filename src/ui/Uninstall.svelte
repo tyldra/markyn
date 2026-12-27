@@ -26,11 +26,14 @@ const short = (path: string) => path.replace(/^(?:\/Users|\/home)\/[^/]+/, "~");
         {:else if plan.program.kind === "installer"}
           <dt>The app, with its own uninstaller</dt>
           <dd>{plan.program.path}</dd>
+        {:else if plan.program.manager}
+          <dt>The app, with {plan.program.manager}</dt>
+          <dd>{short(plan.program.path)}</dd>
         {/if}
         <dt>Your settings, shortcuts, themes, styles and icons</dt>
         <dd>{short(plan.folder)}</dd>
         <dt>What the system keeps for Markyn</dt>
-        <dd>Caches and preferences</dd>
+        <dd>{plan.kept}</dd>
       </dl>
       <p>
         Your documents and their pictures stay where they are.
@@ -38,10 +41,6 @@ const short = (path: string) => path.replace(/^(?:\/Users|\/home)\/[^/]+/, "~");
           So does the program itself, as a build put it there: {short(plan.program.path)}
         {/if}
       </p>
-      {#if plan.program.command}
-        <p>Your package manager removes the app itself. Run this afterwards:</p>
-        <p><code>{plan.program.command}</code></p>
-      {/if}
       <div class="actions">
         <button
           type="button"
@@ -108,13 +107,6 @@ const short = (path: string) => path.replace(/^(?:\/Users|\/home)\/[^/]+/, "~");
 
   .ask p {
     margin-top: 14px;
-  }
-
-  code {
-    font-family: var(--md-code-font);
-    font-size: 12px;
-    user-select: text;
-    -webkit-user-select: text;
   }
 
   .actions {

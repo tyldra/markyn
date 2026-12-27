@@ -43,6 +43,12 @@ wait_for() {
   echo "ok: $what"
 }
 gone() { [ ! -e "$1" ]; }
+all_gone() {
+  local place
+  for place in "$@"; do
+    if [ -e "$place" ]; then echo "still there: $place"; return 1; fi
+  done
+}
 
 case $(uname -s) in
   Darwin)
@@ -125,6 +131,31 @@ case $(uname -s) in
     done
     rm -rf "$app"
 
+    say 'Its own uninstall'
+    ditto_from_image() {
+      hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/volume" "$new/markyn-$version-macos.dmg"
+      ditto "$work/volume/Markyn.app" "$app"
+      hdiutil detach -quiet "$work/volume"
+    }
+    library="$HOME/Library"
+    kept=("$library/Application Support/Markyn" "$library/Caches/com.tyldra.markyn"
+      "$library/WebKit/com.tyldra.markyn" "$library/Preferences/com.tyldra.markyn.plist")
+    pin() {
+      defaults write com.apple.dock persistent-apps -array-add \
+        '<dict><key>tile-data</key><dict><key>bundle-identifier</key><string>com.tyldra.markyn</string></dict><key>tile-type</key><string>file-tile</string></dict>'
+      in_dock || fail 'the test could not put the app in the Dock'
+    }
+    in_dock() { grep -q '<string>com.tyldra.markyn</string>' <<<"$(defaults export com.apple.dock -)"; }
+    not_in_dock() { ! in_dock; }
+    ditto_from_image
+    pin
+    if "$program" --uninstall; then fail 'it removes without being told --yes'; fi
+    [ -d "$app" ] || fail 'listing what goes removed the app'
+    "$program" --uninstall --yes
+    wait_for 5 'the app to be gone' gone "$app"
+    wait_for 30 'what it added to be gone' all_gone "${kept[@]}"
+    wait_for 30 'the Dock to forget it' not_in_dock
+
     say 'Homebrew'
     # As an install does by itself: a machine's Homebrew can be too old for the cask.
     brew update --quiet
@@ -142,9 +173,20 @@ case $(uname -s) in
     open -a "$app" "$page"
     wait_for 30 'the app to open' running
     sleep 5
+    pin
     brew uninstall --cask --zap markyn-e2e/cask/markyn
     wait_for 20 'the app to be gone' gone "$app"
     wait_for 5 'the settings to be gone' gone "$HOME/Library/Application Support/Markyn"
+    wait_for 5 'the Dock to forget it' not_in_dock
+
+    say 'Its own uninstall of what Homebrew installed'
+    brew install --cask markyn-e2e/cask/markyn
+    pin
+    "$program" --uninstall --yes
+    wait_for 90 'Homebrew to remove the app' gone "$app"
+    wait_for 60 "Homebrew's record to be gone" gone "$(brew --prefix)/Caskroom/markyn"
+    wait_for 30 'what it added to be gone' all_gone "${kept[@]}"
+    wait_for 30 'the Dock to forget it' not_in_dock
     ;;
   Linux)
     say 'The AppImage'
@@ -156,6 +198,18 @@ case $(uname -s) in
     running || fail 'the app did not stay open'
     picture appimage
     stop
+    sleep 2
+
+    say 'Its own uninstall'
+    config="${XDG_CONFIG_HOME:-$HOME/.config}"
+    mkdir -p "$config"
+    printf '[Default Applications]\ntext/markdown=Markyn.desktop\ntext/html=other.desktop\n' >"$config/mimeapps.list"
+    "$program" --uninstall --yes
+    wait_for 5 'the app to be gone' gone "$program"
+    wait_for 30 'what it added to be gone' all_gone "$config/Markyn" \
+      "$HOME/.local/share/com.tyldra.markyn" "$HOME/.cache/com.tyldra.markyn"
+    if grep -q Markyn "$config/mimeapps.list"; then fail 'it is still a default app'; fi
+    grep -q other.desktop "$config/mimeapps.list" || fail 'another default app went too'
     ;;
   *)
     say 'The installer'
@@ -169,6 +223,33 @@ case $(uname -s) in
     sleep 2
     MSYS_NO_PATHCONV=1 "$folder/uninstall.exe" /S
     wait_for 60 'the program to be gone' gone "$program"
+
+    say 'Its own uninstall'
+    MSYS_NO_PATHCONV=1 "$new/markyn-$version-windows-x86_64-setup.exe" /S
+    wait_for 60 'the app to be installed again' is_version
+    # A key that is not there makes PowerShell exit with 1.
+    registered() {
+      powershell -NoProfile -Command "
+        Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+          Where-Object DisplayName -eq 'Markyn' | ForEach-Object PSPath
+        Get-ChildItem 'HKCU:\Software\Tyldra' -ErrorAction SilentlyContinue | ForEach-Object Name
+        exit 0" | tr -d '\r'
+    }
+    [ -n "$(registered)" ] || fail 'the test cannot find the app in the registry'
+    roaming=$(cygpath "$APPDATA")
+    pins="$roaming/Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar"
+    mkdir -p "$pins"
+    powershell -NoProfile -Command "
+      \$pin = (New-Object -ComObject WScript.Shell).CreateShortcut('$(cygpath -w "$pins")\Markyn.lnk')
+      \$pin.TargetPath = '$(cygpath -w "$program")'
+      \$pin.Save()"
+    [ -f "$pins/Markyn.lnk" ] || fail 'the test could not pin the app'
+    [ -f "$roaming/Microsoft/Windows/Start Menu/Programs/Markyn.lnk" ] || fail 'the app is not in the Start menu'
+    "$program" --uninstall --yes
+    wait_for 90 'everything to be gone' all_gone "$folder" "$roaming/Markyn" "$pins/Markyn.lnk" \
+      "$(cygpath "$LOCALAPPDATA")/com.tyldra.markyn" "$roaming/Microsoft/Windows/Start Menu/Programs/Markyn.lnk"
+    left=$(registered)
+    [ -z "$left" ] || fail "left in the registry: $left"
     ;;
 esac
 printf '\nEverything people download works.\n'
