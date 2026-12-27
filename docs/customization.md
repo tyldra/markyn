@@ -44,7 +44,7 @@ and the rest keeps working.
 | `corners` | `100` | 0 to 300, in percent: `0` is square |
 | `iconThickness` | `100` | 25 to 300, in percent |
 | `showSymbols` | `"cursor"` | `"cursor"`: near the cursor. `"line"`: on the whole line |
-| `lineNumbers` | `true` | |
+| `lineNumbers` | `false` | |
 | `spellcheck` | `true` | |
 | `autosave` | `false` | `true` saves a document that has a file a moment after you stop typing |
 | `tabSize` | `4` | 1 to 16 |

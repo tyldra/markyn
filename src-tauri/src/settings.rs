@@ -80,7 +80,7 @@ impl Default for Settings {
             corners: 100.0,
             icon_thickness: 100.0,
             show_symbols: ShowSymbols::Cursor,
-            line_numbers: true,
+            line_numbers: false,
             spellcheck: true,
             autosave: false,
             tab_size: 4.0,

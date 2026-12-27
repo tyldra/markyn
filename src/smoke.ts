@@ -272,7 +272,10 @@ async function isSharp(html: string): Promise<boolean> {
 export async function check(session: Session, editor: Editor): Promise<unknown> {
   const { view } = editor;
   const sidebarStartsClosed = session.sidebar === null;
-  const numbersLines = view.dom.querySelector(".md-numbers") !== null;
+  const hasNumbers = () => view.dom.querySelector(".md-numbers") !== null;
+  const startsWithoutNumbers = !hasNumbers();
+  session.updateSettings({ lineNumbers: true });
+  const numbersLines = startsWithoutNumbers && hasNumbers();
   const before = editor.text;
   const seen = new Map<string, boolean>();
   const step = view.scrollDOM.clientHeight || 600;
