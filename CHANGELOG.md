@@ -14,6 +14,7 @@ None.
 
 - Choosing a theme for the other appearance no longer turns the window light or dark. Only Auto,
   Light and Dark do.
+- A look or setting changed twice in a row no longer flips back for a moment.
 - The lists of fonts open complete and stay in place, and no longer push the window's title out of
   view.
 

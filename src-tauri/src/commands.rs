@@ -391,18 +391,19 @@ pub fn confirm_close(window: WebviewWindow, documents: State<'_, Documents>) -> 
     }
 }
 
+/// Answers with the revision that has the change: a copy read before it is older.
 #[tauri::command(async)]
 pub fn update_settings(
     customization: State<'_, Customization>,
     app: AppHandle,
     patch: Map<String, Value>,
-) -> Result<()> {
+) -> Result<u32> {
     change_folder(&app, &customization, || {
         customization.update_settings(patch)
     })?;
-    customization.reload();
+    let config = customization.reload();
     windows::apply_appearance(&app);
-    Ok(())
+    Ok(config.revision)
 }
 
 /// Null for a command brings back its own key.

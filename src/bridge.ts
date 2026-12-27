@@ -106,7 +106,8 @@ export interface Host {
   reload(): Promise<OpenedDocument>;
   confirmClose(): Promise<"save" | "discard" | "cancel">;
   close(): Promise<void>;
-  updateSettings(patch: Partial<Settings>): Promise<void>;
+  /** The revision of the customization that has the change. */
+  updateSettings(patch: Partial<Settings>): Promise<number>;
   /** Null for a command brings back its own key. */
   updateKeymap(patch: Readonly<Record<string, string | null>>): Promise<void>;
   openConfigFolder(): Promise<void>;
@@ -234,7 +235,7 @@ const browser: Host = {
   skipUpdate: async () => {},
   confirmClose: async () => "cancel",
   close: async () => {},
-  updateSettings: async () => {},
+  updateSettings: async () => 0,
   updateKeymap: async () => {},
   openConfigFolder: async () => {},
   listFonts: async () => [
