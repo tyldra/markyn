@@ -20,6 +20,8 @@ None.
 
 ### Fixed
 
+- The space bar previews Markdown files in Finder on every Mac with macOS 15, also without Apple's
+  developer tools.
 - Uninstalling takes Markyn out of the Dock even when macOS holds on to the folder of its preview.
 
 ## [1.0.2] - 2026-12-27
