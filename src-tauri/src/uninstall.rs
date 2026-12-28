@@ -181,14 +181,7 @@ fn remove(folder: &Path, in_terminal: bool) -> Vec<String> {
             note(place, delete(place));
         }
     }
-    // The system writes some of them again while the app quits. It guards the folder it gives the
-    // Quick Look preview, which is empty, so whether that one goes is not reported.
-    let mut places = places;
-    if cfg!(target_os = "macos")
-        && let Some(home) = dirs::home_dir()
-    {
-        places.push(home.join(format!("Library/Containers/{IDENTIFIER}.preview")));
-    }
+    // The system writes some of them again while the app quits.
     note(&copy.path, delete_after_exit(&names, &places, &copy));
     failures
 }
@@ -247,10 +240,12 @@ fn delete_after_exit(names: &[&str], places: &[PathBuf], copy: &Installation) ->
     use std::os::unix::process::CommandExt;
     use std::process::{Command, Stdio};
 
-    // A Dock gets a quitting app back among its recent ones, so it goes last.
+    // A Dock gets a quitting app back among its recent ones, so it goes late. The system guards the
+    // folder it gives the Quick Look preview, which is empty, and deleting it can wait for an answer
+    // that never comes. So nothing comes after it, and whether it goes is not reported.
     const SCRIPT: &str = r#"
-pid=$1 names=$2 app=$3 unpin=$4 brew=$5 command=$6
-shift 6
+pid=$1 names=$2 app=$3 unpin=$4 brew=$5 command=$6 preview=$7
+shift 7
 tries=0
 while kill -0 "$pid" 2>/dev/null && [ "$tries" -lt 300 ]; do
   sleep 0.2
@@ -277,7 +272,14 @@ if [ -n "$app" ]; then
   sleep 1
   sh -c "$unpin" unpin "$app"
 fi
+if [ -n "$preview" ]; then rm -rf -- "$preview"; fi
 "#;
+    let preview = match dirs::home_dir() {
+        Some(home) if cfg!(target_os = "macos") => {
+            home.join(format!("Library/Containers/{IDENTIFIER}.preview"))
+        }
+        _ => PathBuf::new(),
+    };
     let brew = match copy.kind {
         Kind::Homebrew => crate::installation::brew().unwrap_or_default(),
         _ => PathBuf::new(),
@@ -293,6 +295,7 @@ fi
         .arg(include_str!("../../scripts/unpin.sh"))
         .arg(brew)
         .arg(copy.uninstall_command().unwrap_or_default())
+        .arg(preview)
         .args(places)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
