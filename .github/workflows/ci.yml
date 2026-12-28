@@ -65,7 +65,7 @@ jobs:
     name: Check scripts and workflows
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
-    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.run_attempt == 2 && (github.triggering_actor == 'github-actions[bot]' || vars.TYLDRA_MAC_RUN == github.run_id) && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,7 +78,7 @@ jobs:
     name: Check TypeScript and Svelte
     needs: changes
     if: needs.changes.outputs.page == 'true'
-    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.run_attempt == 2 && (github.triggering_actor == 'github-actions[bot]' || vars.TYLDRA_MAC_RUN == github.run_id) && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 40
     env:
       # The Rust job opens the app too, so this one does it only when that job does not run.
@@ -125,7 +125,7 @@ jobs:
     runs-on: >-
       ${{ vars.TYLDRA_MAC_RUN == github.run_id && matrix.os == 'xcode-27'
       && fromJSON(format('{{"group":"Tyldra Macs","labels":["tyldra-macos-27","run-{0}"]}}', github.run_id))
-      || github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
+      || github.run_attempt == 2 && (github.triggering_actor == 'github-actions[bot]' || vars.TYLDRA_MAC_RUN == github.run_id) && matrix.spare || matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
