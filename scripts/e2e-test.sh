@@ -112,6 +112,10 @@ case $(uname -s) in
       icon=$(plutil -extract "CFBundleDocumentTypes.$type.CFBundleTypeIconFile" raw "$app/Contents/Info.plist") &&
         [ -s "$app/Contents/Resources/$icon.icns" ] || fail 'no icon for the files it opens'
     done
+    # Developer tools teach a Mac what Markdown is, and test machines have them. Without them only
+    # the app does.
+    grep -q net.daringfireball.markdown <<<"$(plutil -extract UTImportedTypeDeclarations xml1 -o - "$app/Contents/Info.plist")" ||
+      fail 'the app does not say what a Markdown file is'
     open -a "$app" "$page"
     wait_for 30 'the app to open' running
     sleep 12
