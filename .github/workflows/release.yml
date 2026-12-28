@@ -211,7 +211,10 @@ jobs:
           - { name: Apple silicon, kind: arm64, target: aarch64-apple-darwin }
           - { name: Intel, kind: x86_64, target: x86_64-apple-darwin }
     # xcode-27 is GitHub's name for its macOS 27 machine.
-    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
+    runs-on: >-
+      ${{ vars.TYLDRA_MAC_RUN == github.run_id
+      && fromJSON(format('{{"group":"Tyldra Macs","labels":["tyldra-macos-27","run-{0}"]}}', github.run_id))
+      || github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -244,12 +247,12 @@ jobs:
           retention-days: 7
 
   waiting:
-    # When GitHub has no runner free for one minute, this moves the rest of a dry run to Blacksmith
-    # (spare-runners.yml): only a run the maintainer started, of commits that are the maintainer's
-    # alone. A tagged release always stays on GitHub, as it builds what people download.
+    # When GitHub has no runner free for one minute, this starts the search for another one
+    # (spare-runners.yml): only for a run the maintainer started, of commits that are the maintainer's
+    # alone. The job with the release's certificate never goes to Blacksmith.
     name: Watch for waiting jobs
     if: >-
-      github.event_name == 'workflow_dispatch' && github.run_attempt == 1
+      github.run_attempt == 1
       && github.actor == 'yogeshprasad098' && github.triggering_actor == 'yogeshprasad098'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -290,7 +293,10 @@ jobs:
   mac:
     name: Sign the macOS app
     needs: [verify, build-mac]
-    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
+    runs-on: >-
+      ${{ vars.TYLDRA_MAC_RUN == github.run_id
+      && fromJSON(format('{{"group":"Tyldra Macs","labels":["tyldra-macos-27","run-{0}"]}}', github.run_id))
+      || github.event_name != 'push' && github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'blacksmith-6vcpu-macos-27' || 'xcode-27' }}
     timeout-minutes: 15
     # Only version tags can read the certificate. A dry run makes one to throw away, so that it
     # signs the same way.
@@ -396,7 +402,10 @@ jobs:
               os: ubuntu-24.04-arm,
               spare: blacksmith-2vcpu-ubuntu-2404-arm,
             }
-    runs-on: ${{ github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
+    runs-on: >-
+      ${{ vars.TYLDRA_MAC_RUN == github.run_id && matrix.os == 'xcode-27'
+      && fromJSON(format('{{"group":"Tyldra Macs","labels":["tyldra-macos-27","run-{0}"]}}', github.run_id))
+      || github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && matrix.spare || matrix.os }}
     timeout-minutes: 30
     permissions:
       contents: read
