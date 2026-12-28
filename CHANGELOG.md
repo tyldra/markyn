@@ -18,6 +18,10 @@ None.
 
 - Markyn looks for a new version once an hour instead of once a day.
 
+### Fixed
+
+- Uninstalling takes Markyn out of the Dock even when macOS holds on to the folder of its preview.
+
 ## [1.0.2] - 2026-12-27
 
 ### Action needed
