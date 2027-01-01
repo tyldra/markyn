@@ -23,7 +23,7 @@ page() {
 compile() {
   local kind=$1 result=$2
   shift 2
-  xcrun swiftc -target "$kind-apple-macos15.0" -swift-version 6 -warnings-as-errors -O \
+  xcrun swiftc -target "$kind-apple-macos26.0" -swift-version 6 -warnings-as-errors -O \
     -parse-as-library -module-name MarkynPreview "$@" -o "$result"
 }
 

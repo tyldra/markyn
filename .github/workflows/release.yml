@@ -380,10 +380,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The last macOS is the oldest that Markyn supports, on Intel.
+          # macOS 26 is the oldest that Markyn supports, and the last one for Intel.
           - { name: macOS 27, id: macos, os: xcode-27, spare: blacksmith-6vcpu-macos-27 }
           - { name: macOS 26, id: macos, os: macos-26, spare: blacksmith-6vcpu-macos-26 }
-          - { name: macOS 15 Intel, id: macos, os: macos-15-intel }
+          - { name: macOS 26 Intel, id: macos, os: macos-26-intel }
           - {
               name: Windows x86_64,
               id: windows-x86_64,

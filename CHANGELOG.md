@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Action needed
+
+Markyn now needs macOS 26 or later. On macOS 15, keep
+[version 1.1.0](https://github.com/tyldra/markyn/releases/tag/v1.1.0) and turn off **Settings → About →
+Update automatically**: that version cannot tell that a newer one does not open on your Mac. Windows and
+Linux are not affected.
+
+### Changed
+
+- On a Mac, Markyn needs macOS 26 or later.
+- Markyn no longer offers a Mac a version that needs a newer macOS than it has.
+
 ## [1.1.0] - 2026-12-27
 
 ### Action needed

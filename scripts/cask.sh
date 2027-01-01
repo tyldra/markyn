@@ -33,7 +33,7 @@ cask "markyn" do
 
   # Markyn updates itself (Settings › About › Updates).
   auto_updates true
-  depends_on macos: :sequoia
+  depends_on macos: :tahoe
 
   app "Markyn.app"
 

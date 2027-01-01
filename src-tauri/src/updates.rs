@@ -229,6 +229,30 @@ fn short_notes(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// Whether this Mac's system can open the version. Other systems have no such limit.
+fn runs_here(update: &Update) -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        let system = objc2_foundation::NSProcessInfo::processInfo().operatingSystemVersion();
+        let system = (system.majorVersion as i64, system.minorVersion as i64);
+        minimum_macos(&update.raw_json).is_none_or(|minimum| system >= minimum)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = update;
+        true
+    }
+}
+
+/// The oldest macOS that opens the version, as the list of versions says it.
+#[cfg(any(target_os = "macos", test))]
+fn minimum_macos(list: &serde_json::Value) -> Option<(i64, i64)> {
+    let mut parts = list.get("minimumMacos")?.as_str()?.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next().and_then(|minor| minor.parse().ok());
+    Some((major, minor.unwrap_or(0)))
+}
+
 fn installs_by_itself(app: &AppHandle) -> bool {
     app.state::<Customization>()
         .config()
@@ -300,6 +324,21 @@ pub async fn check(app: &AppHandle, asked: bool) {
         });
     }
     match found {
+        Ok(Some(update)) if !runs_here(&update) => {
+            if asked {
+                let reason = format!(
+                    "Markyn {} needs a newer macOS than this Mac has.",
+                    update.version
+                );
+                set(
+                    app,
+                    State::Failed {
+                        version: None,
+                        reason,
+                    },
+                );
+            }
+        }
         Ok(Some(update)) => {
             let version = update.version.clone();
             let way = Way::of(Installation::find().ok().as_ref());
@@ -635,6 +674,16 @@ mod tests {
         assert!(memory.is_put_off("1.1.0", 1_800_000_000 + DAY - 1));
         assert!(!memory.is_put_off("1.1.0", 1_800_000_000 + DAY));
         assert!(!memory.is_put_off("1.2.0", 1_800_000_000));
+    }
+
+    #[test]
+    fn the_list_says_which_macos_a_version_needs() {
+        let minimum = |text: &str| minimum_macos(&serde_json::from_str(text).unwrap());
+        assert_eq!(minimum(r#"{"minimumMacos": "26.0"}"#), Some((26, 0)));
+        assert_eq!(minimum(r#"{"minimumMacos": "26.4.1"}"#), Some((26, 4)));
+        assert_eq!(minimum(r#"{"minimumMacos": "27"}"#), Some((27, 0)));
+        assert_eq!(minimum(r#"{"version": "1.1.0"}"#), None);
+        assert!((15, 7) < (26, 0) && (26, 4) >= (26, 0));
     }
 
     #[test]

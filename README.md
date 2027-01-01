@@ -38,7 +38,7 @@ Windows and Linux) switches the whole file to source and back. Saving changes on
 
 ### macOS
 
-For macOS 15 or later, on Apple silicon and Intel.
+For macOS 26 or later, on Apple silicon and Intel.
 
 ```sh
 brew install --cask tyldra/tools/markyn
