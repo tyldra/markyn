@@ -47,5 +47,8 @@ notes=$("$root/scripts/release-notes.sh" "$version" | awk '
   /^- / && count < 3 { count++; sub(/^- /, ""); print }' | sed -E \
   -e 's/\[([^]]*)\]\([^)]*\)/\1/g' -e 's/\*\*|`//g')
 
-jq -n --arg version "$version" --arg notes "$notes" --argjson platforms "$platforms" \
-  '{ version: $version, notes: $notes, pub_date: (now | strftime("%Y-%m-%dT%H:%M:%SZ")), platforms: $platforms }'
+# A Mac with an older system is not offered a version it cannot open.
+macos=$(jq -er .bundle.macOS.minimumSystemVersion "$root/src-tauri/tauri.conf.json")
+
+jq -n --arg version "$version" --arg notes "$notes" --arg macos "$macos" --argjson platforms "$platforms" \
+  '{ version: $version, notes: $notes, pub_date: (now | strftime("%Y-%m-%dT%H:%M:%SZ")), minimumMacos: $macos, platforms: $platforms }'

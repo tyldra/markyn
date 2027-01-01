@@ -38,7 +38,7 @@
     "publisher": "Tyldra",
     "homepage": "https://github.com/tyldra/markyn",
     "license": "Apache-2.0",
-    "macOS": { "minimumSystemVersion": "15.0", "signingIdentity": "-" },
+    "macOS": { "minimumSystemVersion": "26.0", "signingIdentity": "-" },
     "linux": { "deb": { "section": "editors" } },
     "windows": {
       "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" }
