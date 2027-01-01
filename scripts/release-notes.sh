@@ -36,7 +36,7 @@ cat <<NOTES
 
 | System | Download |
 | --- | --- |
-| **macOS** 15 or later | \`brew install --cask tyldra/tools/markyn\`, or [the disk image](https://github.com/tyldra/markyn/releases/download/v$version/markyn-$version-macos.dmg) |
+| **macOS** 26 or later | \`brew install --cask tyldra/tools/markyn\`, or [the disk image](https://github.com/tyldra/markyn/releases/download/v$version/markyn-$version-macos.dmg) |
 | **Windows** 10 or later (preview) | [The installer](https://github.com/tyldra/markyn/releases/download/v$version/markyn-$version-windows-x86_64-setup.exe) |
 | **Linux** (preview) | [AppImage](https://github.com/tyldra/markyn/releases/download/v$version/markyn-$version-linux-x86_64.AppImage), .deb and .rpm, also for ARM |
 
