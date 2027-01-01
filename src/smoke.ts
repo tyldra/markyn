@@ -228,12 +228,15 @@ async function themeFaults(session: Session): Promise<readonly string[]> {
     ].join(" ");
   };
   const seen = [look()];
-  const watch = async () => {
-    const until = performance.now() + 1000;
+  // A busy computer can take seconds to switch. From then on, a second change is a flash.
+  const watch = async (looks: number) => {
+    const latest = performance.now() + 10_000;
+    let until = performance.now() + 1000;
     while (performance.now() < until) {
       await nextTask();
       const now = look();
       if (now !== seen.at(-1)) seen.push(now);
+      if (seen.length < looks) until = Math.min(performance.now() + 1000, latest);
     }
   };
   const { dark } = session;
@@ -243,14 +246,14 @@ async function themeFaults(session: Session): Promise<readonly string[]> {
   // The themes for the appearance in use come first.
   const other = document.querySelectorAll(".settings .themes")[1];
   other?.querySelector<HTMLInputElement>("label:nth-child(4) input")?.click();
-  await watch();
+  await watch(1);
   const chosen = dark ? session.config.settings.lightTheme : session.config.settings.darkTheme;
   const waited = seen.length === 1 && chosen === (dark ? "github-light" : "github-dark");
   session.closePanel();
   session.updateSettings({ appearance: dark ? "light" : "dark" });
-  await watch();
+  await watch(2);
   session.updateSettings({ appearance });
-  await watch();
+  await watch(3);
   session.updateSettings({ lightTheme, darkTheme });
   const passed = waited && seen.length === 3 && seen[0] === seen[2] && session.dark === dark;
   return passed ? [] : [`chose ${chosen}`, ...seen];
