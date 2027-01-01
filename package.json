@@ -23,7 +23,7 @@
     "@codemirror/language-data": "6.5.2",
     "@codemirror/search": "6.7.3",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.4",
+    "@codemirror/view": "6.44.5",
     "@fontsource-variable/hanken-grotesk": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@lezer/common": "1.5.7",
@@ -47,7 +47,7 @@
     "@types/markdown-it": "14.2.0",
     "svelte-check": "4.8.2",
     "typescript": "7.1.2",
-    "vite": "8.4.5"
+    "vite": "8.4.6"
   },
   "version": "1.2.0",
   "packageManager": "bun@1.5.0"
