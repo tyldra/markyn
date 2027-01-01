@@ -1,27 +1,28 @@
 {
-  "version": "1.1.0",
-  "notes": "A new version is offered in the middle of the window, with what is new. Update and Restart does the rest in one click and opens your documents again, also for a copy from Homebrew, apt or dnf.\nSettings → About → Update automatically, on from the start: a new version downloads by itself and goes in when you quit Markyn. Turn it off to be asked first. Copies from apt and dnf always ask, as the system wants your password.\nMarkyn looks for a new version once an hour instead of once a day.",
-  "pub_date": "2026-12-28T07:18:19Z",
+  "version": "1.2.0",
+  "notes": "On a Mac, Markyn needs macOS 26 or later.\nMarkyn no longer offers a Mac a version that needs a newer macOS than it has.",
+  "pub_date": "2027-01-01T03:38:53Z",
+  "minimumMacos": "26.0",
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://github.com/tyldra/markyn/releases/download/v1.1.0/markyn-1.1.0-macos.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXd4UmgyMVVuRkVUdGJRYzhnTXB0NUpPUisweHN6cll2MkhJaEtwRkZQM0pxSEJFOFJXb0lPSHJlUmZ1ZWorTWlOV1doRi9scjY4TDFacXVWVVpEUXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDQyMjk4CWZpbGU6bWFya3luLTEuMS4wLW1hY29zLmFwcC50YXIuZ3oJdmVyc2lvbjoxLjEuMApoaTNHT2RpKzJDOGtBMlNHTVk4ZmVMZjZpWGc5UWRFSDEvcDRCRXhWanoxZE5xYmorcHdha1d1anpiUUFNcHZlS2ZBRy96UFpXaVQ1YzNkaS91KzBDUT09Cg=="
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-macos.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bTU0QUhvNE8xVFJFcmNqVllEK1Z4RDdPNTE3dzNPRUYxV1QwU3MwSnM1YXlDdlIvM2tqSTc3UUcyMkVaOFpFZC9DLzNYd3VEd3pqclNsTVVPS0FQQ3dBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Nzc0NzMzCWZpbGU6bWFya3luLTEuMi4wLW1hY29zLmFwcC50YXIuZ3oJdmVyc2lvbjoxLjIuMApnbThEL1BDZUswOHY5Ni9Kd1BSRWtLQXc0ME1ibVdnbWhWRUNob2RvVUIwT3FKcTFLd045NVFLMmVaN0lSOVlTQ2RYeCtiUU10TjMrTGtxMTJYYWZBdz09Cg=="
     },
     "darwin-x86_64": {
-      "url": "https://github.com/tyldra/markyn/releases/download/v1.1.0/markyn-1.1.0-macos.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXd4UmgyMVVuRkVUdGJRYzhnTXB0NUpPUisweHN6cll2MkhJaEtwRkZQM0pxSEJFOFJXb0lPSHJlUmZ1ZWorTWlOV1doRi9scjY4TDFacXVWVVpEUXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDQyMjk4CWZpbGU6bWFya3luLTEuMS4wLW1hY29zLmFwcC50YXIuZ3oJdmVyc2lvbjoxLjEuMApoaTNHT2RpKzJDOGtBMlNHTVk4ZmVMZjZpWGc5UWRFSDEvcDRCRXhWanoxZE5xYmorcHdha1d1anpiUUFNcHZlS2ZBRy96UFpXaVQ1YzNkaS91KzBDUT09Cg=="
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-macos.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bTU0QUhvNE8xVFJFcmNqVllEK1Z4RDdPNTE3dzNPRUYxV1QwU3MwSnM1YXlDdlIvM2tqSTc3UUcyMkVaOFpFZC9DLzNYd3VEd3pqclNsTVVPS0FQQ3dBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Nzc0NzMzCWZpbGU6bWFya3luLTEuMi4wLW1hY29zLmFwcC50YXIuZ3oJdmVyc2lvbjoxLjIuMApnbThEL1BDZUswOHY5Ni9Kd1BSRWtLQXc0ME1ibVdnbWhWRUNob2RvVUIwT3FKcTFLd045NVFLMmVaN0lSOVlTQ2RYeCtiUU10TjMrTGtxMTJYYWZBdz09Cg=="
     },
     "windows-x86_64": {
-      "url": "https://github.com/tyldra/markyn/releases/download/v1.1.0/markyn-1.1.0-windows-x86_64-setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXpQVkE4Q1FNc1JKTnhLRXZhdjRjdWdkVzZXWHZ3aGRRMnJONk9mb0x6RkprZ2pYalJjSEMva1R4NndZQm40MnVKUDBaakhWZmZ6eDhKTFhQYjhma2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDQyMjk4CWZpbGU6bWFya3luLTEuMS4wLXdpbmRvd3MteDg2XzY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMS4wCkFEYjhKUXZQbFhoTURkS1JrSWplMkFoa3pQNzljL2IrSmNXcFFTMm55VHpEcUJMTC9Fak9FTW8yeDNqb3NtV3ppdzM4OWU2WkRZUnNWc3VnaUpPZkFBPT0K"
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-windows-x86_64-setup.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXlGRXh5WXlhdmdTZTltY214NU9mbCtibVVRSGR1eVJrWk1IY1RuLzBvTDViek9Gak1hUDJEY3BKcW5zNEVlMUF5SnVmZmprY1h4c00wRFFhU2xVRHdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Nzc0NzMzCWZpbGU6bWFya3luLTEuMi4wLXdpbmRvd3MteDg2XzY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMi4wCitJSmRQbXo2TUdhMnpQeVlOZmVvTzJ4eDBIYUFST3htUlVvVW1IREg4bFBMRnRTWGhnRjZZOCtCODUyYTVSSE82QkxtL3Y2S2JpUnYyUlJSTU5OS0FRPT0K"
     },
     "linux-x86_64": {
-      "url": "https://github.com/tyldra/markyn/releases/download/v1.1.0/markyn-1.1.0-linux-x86_64.AppImage",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXlPZjNrQzZ5Q3djSUpVdllOeUZjZSsvL1RLenhsYXJGOXdZaTlzUzJyT2N4VHJLbmpjaUV5TzdqQlJtV1J1RmxZTjdraEZrMFlGcS8vK3M4Qk5tdndVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDQyMjk4CWZpbGU6bWFya3luLTEuMS4wLWxpbnV4LXg4Nl82NC5BcHBJbWFnZQl2ZXJzaW9uOjEuMS4wClR6QTFucTZLVnFvYnJIUFQ2Zlo3OEtsMXNEZkp4NXNwSEVvbnlYREpGMCtpLzFUWXhxc3p1Wk1QYVljUGpKakQ3Vjg0L3hsclhiODYvbGhza0NOMUF3PT0K"
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-x86_64.AppImage",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bTNURkxhR2gyRlZsL2FYL05LZjdsOEl2MDBOR0hNb0tBaFVIYzVGUWl2QmwwdkJ1WWdZWFNOaHZ6Rm9lemVVOHZCcVlZd3RJK2VUNDdsemsrd0lpR0FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Nzc0NzMzCWZpbGU6bWFya3luLTEuMi4wLWxpbnV4LXg4Nl82NC5BcHBJbWFnZQl2ZXJzaW9uOjEuMi4wCkRvT1RvWEp1dlZKZWRxNmNsU00wR0prdnFUeHVRdkNrQmFBZTFYc3pHR3g1WERhbllhaE80UnRYbG1TUFB4N3l4dEN4a2ozaGREYVFKdjl2NXAzYUN3PT0K"
     },
     "linux-aarch64": {
-      "url": "https://github.com/tyldra/markyn/releases/download/v1.1.0/markyn-1.1.0-linux-aarch64.AppImage",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXh5bmV2Uk5rdVdpS0FIT200eFB3TmZsLzVZakJ2OFZPZ0JtTS82YzRxUVhZTW83MURZeVNvWHozaTNkSTVHM0REODI5aURreDFibWExV0hOWTNueXdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDQyMjk5CWZpbGU6bWFya3luLTEuMS4wLWxpbnV4LWFhcmNoNjQuQXBwSW1hZ2UJdmVyc2lvbjoxLjEuMApSK3Awcm9EazV4Q3JicHlzajFsZkZEMFJWT3NKTnkyMFBPdUliQlJuVElLcHBUWDNtNWZrRGY4elcxUmJxU1JEL3pUQ0s1djRoQ05SS21KQU54ZkJEZz09Cg=="
+      "url": "https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-aarch64.AppImage",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUWUJlZWFvdHg4bXhVNlVkbTN4Smp4L3NZOHZnK1Z3aTBpTy9wT0Jld3JUUFUrVUl2MWtpNVVrZkFhUk5HZVJOZjlZYWIzQWFKR1NOaVphK2EvVFFxeEVGM3VRSHBvTXdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Nzc0NzMzCWZpbGU6bWFya3luLTEuMi4wLWxpbnV4LWFhcmNoNjQuQXBwSW1hZ2UJdmVyc2lvbjoxLjIuMAptdGpmSlFxZWw3S3M0d1hvVTlZdWxIM3BtaFR4NmM1cERoMmlzUHNkRFRzVmN3V0E0aFNXNk1KdURoOUYvSFV0bHhtcURwemt0UVJOSnJ2cytFNUlBQT09Cg=="
     }
   }
 }
