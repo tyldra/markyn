@@ -44,7 +44,7 @@ For macOS 26 or later, on Apple silicon and Intel.
 brew install --cask tyldra/tools/markyn
 ```
 
-Or download the [disk image](https://github.com/tyldra/markyn/releases/latest) (`.dmg`). The first
+Or download the [disk image](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-macos.dmg) (`.dmg`). The first
 time you open it, macOS stops it: close the message, then choose **Open Anyway** in **System
 Settings → Privacy & Security**.
 
@@ -55,7 +55,7 @@ Markyn updates itself, also when Homebrew installed it.
 For Windows 10 or later, on x86_64. A preview: it passes the same tests, but has had little real
 use. [Tell us](https://github.com/tyldra/markyn/issues) what does not work.
 
-Download the [installer](https://github.com/tyldra/markyn/releases/latest) (`.exe`). If you see
+Download the [installer](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-windows-x86_64-setup.exe) (`.exe`). If you see
 "Windows protected your PC", choose **More info**, then **Run anyway**. Markyn updates itself.
 
 ### Linux
@@ -80,8 +80,8 @@ sudo curl -fsSLo /etc/yum.repos.d/tyldra.repo https://tyldra.github.io/packages/
 sudo dnf install markyn
 ```
 
-**Any other:** download the [AppImage](https://github.com/tyldra/markyn/releases/latest) and allow
-it to run with `chmod +x markyn-*.AppImage`. It uses the desktop's own graphics libraries. On a bare
+**Any other:** download the AppImage for [x86_64](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-x86_64.AppImage) or
+[aarch64](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-aarch64.AppImage) and allow it to run with `chmod +x markyn-*.AppImage`. It uses the desktop's own graphics libraries. On a bare
 Debian or Ubuntu system, add them with `sudo apt install libegl1 libgles2`.
 
 apt and dnf update Markyn with the system, or when you choose **Update and Restart** in Markyn. The
