@@ -196,3 +196,12 @@ None. Windows and Linux are previews: they pass the tests, but have had little r
 - The text and the page grow with the window, from a small laptop to a very wide screen. The page can
   also have a fixed width or fill the window.
 - Your own themes, `user.css` and SVG icons can change every part of the window.
+
+[Unreleased]: https://github.com/tyldra/markyn/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/tyldra/markyn/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/tyldra/markyn/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/tyldra/markyn/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/tyldra/markyn/compare/v1.0.2...v1.1.0
+[1.0.2]: https://github.com/tyldra/markyn/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/tyldra/markyn/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/tyldra/markyn/releases/tag/v1.0.0
