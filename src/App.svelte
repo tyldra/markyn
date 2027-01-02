@@ -57,7 +57,9 @@ const attachEditor = (element: HTMLElement) => session.attach(element);
   <Rename {session} />
 {/if}
 
-{#if session.offer}
+{#if session.news}
+  <UpdateOffer {session} news={session.news} />
+{:else if session.offer}
   <UpdateOffer {session} />
 {/if}
 

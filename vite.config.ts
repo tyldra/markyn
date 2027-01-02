@@ -49,7 +49,7 @@ function browserHost(): Plugin {
               platform: "macos",
               mediaBase: "/__markyn",
               folder: false,
-              version: "dev",
+              version: url.searchParams.get("version") ?? "dev",
               update: JSON.parse(
                 url.searchParams.get("update") ?? process.env.MARKYN_UPDATE ?? '{"kind":"idle"}',
               ),

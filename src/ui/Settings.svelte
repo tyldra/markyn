@@ -222,7 +222,7 @@ function open(id: SettingsSection): void {
             {/if}
             <Switch
               title="Check for new versions"
-              note="Once an hour. Only asks for the newest version number, and sends nothing about you."
+              note="When Markyn opens, and once an hour. Only asks for the newest version number, and sends nothing about you."
               checked={settings.checkForUpdates}
               onchange={(checkForUpdates) => update({ checkForUpdates })}
             />

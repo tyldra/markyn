@@ -12,6 +12,13 @@ None.
   `THIRD-PARTY-NOTICES.txt`, and Markyn's own in `LICENSE.txt`. They are in `Contents/Resources` of the Mac
   app, beside the program on Windows, and in `/usr/lib/Markyn` of the Linux packages and the AppImage.
   ([#46](https://github.com/tyldra/markyn/pull/46))
+- What's new, after an update: the first time Markyn opens on a new version, a window lists what it
+  brings. ([#PR](https://github.com/tyldra/markyn/pull/PR))
+
+### Changed
+
+- Markyn also looks for a new version each time it opens, not only once an hour.
+  ([#PR](https://github.com/tyldra/markyn/pull/PR))
 
 ### Fixed
 

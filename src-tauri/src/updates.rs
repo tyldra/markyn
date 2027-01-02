@@ -266,7 +266,7 @@ fn set(app: &AppHandle, state: State) {
     let _ = app.emit("update", state);
 }
 
-/// Looks once an hour while the app runs, unless the user turned that off.
+/// Looks when the app opens and once an hour while it runs, unless the user turned that off.
 pub fn watch(app: &AppHandle) {
     let Ok(installation) = Installation::find() else {
         return;
@@ -276,6 +276,7 @@ pub fn watch(app: &AppHandle) {
     }
     let app = app.clone();
     thread::spawn(move || {
+        let mut opening = true;
         loop {
             thread::sleep(Duration::from_secs(10));
             let wanted = app
@@ -283,7 +284,9 @@ pub fn watch(app: &AppHandle) {
                 .config()
                 .settings
                 .check_for_updates;
-            if wanted && is_due(app.state::<Updates>().read().checked_at, now()) {
+            let due = opening || is_due(app.state::<Updates>().read().checked_at, now());
+            opening = false;
+            if wanted && due {
                 tauri::async_runtime::block_on(check(&app, false));
             }
             // Shorter than an hour, as a sleeping computer stops this clock too.
