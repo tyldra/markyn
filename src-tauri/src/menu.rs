@@ -24,6 +24,7 @@ mod mac {
 
     use crate::customization::Customization;
     use crate::recent::Recent;
+    use crate::updates::{self, Updates};
     use crate::{commands, windows};
 
     #[derive(Deserialize)]
@@ -320,7 +321,14 @@ mod mac {
 
     fn quit(app: &AppHandle) {
         if app.webview_windows().is_empty() {
-            app.exit(0);
+            // No window is left whose closing would put a downloaded version in place.
+            if app.state::<Updates>().is_ready() {
+                let app = app.clone();
+                tauri::async_runtime::spawn_blocking(move || updates::finish(&app, false));
+            } else {
+                app.exit(0);
+            }
+            return;
         }
         app.state::<crate::documents::Quitting>().begin();
         windows::close_all(app);

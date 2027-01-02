@@ -387,8 +387,11 @@ export class Session {
     this.#report(host.openLink(url), "Could not open the page");
   }
 
-  uninstallPlan(): Promise<UninstallPlan> {
-    return host.uninstallPlan();
+  /** Null when it could not be read, which a message then says. */
+  async uninstallPlan(): Promise<UninstallPlan | null> {
+    const plan = host.uninstallPlan();
+    this.#report(plan, "Could not list what would be removed");
+    return plan.catch(() => null);
   }
 
   /** Every window asks about unsaved changes first, and keeping one open stops it. */
@@ -879,7 +882,12 @@ export class Session {
   async #close(): Promise<void> {
     let leaves = false;
     try {
-      leaves = await this.#mayLeave();
+      if (await this.#mayLeave()) {
+        // A choice made just now still waits for its pause.
+        clearTimeout(this.#settingsTimer);
+        if (Object.keys(this.#unsent).length > 0) await this.#writeSettings();
+        leaves = true;
+      }
     } finally {
       if (!leaves) await host.keepOpen();
     }

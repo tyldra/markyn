@@ -145,7 +145,7 @@ export interface Host {
   onConfig(apply: (config: Config) => void): void;
   onFileChanged(changed: () => void): void;
   onUpdate(apply: (state: UpdateState) => void): void;
-  /** The daily look found a version the user has not heard of; only one window is told. */
+  /** The hourly look found a version the user has not heard of; only one window is told. */
   onUpdateFound(tell: () => void): void;
   onCloseRequested(ask: () => void): void;
 }
