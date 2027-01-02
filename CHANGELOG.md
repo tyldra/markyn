@@ -11,11 +11,21 @@ scripts/changelog-check.sh and scripts/release-notes.sh check this.
 
 ## [Unreleased]
 
+## [1.3.1] - 2027-01-02
+
+**The release page lists each download once, with all checksums in one file.**
+
+### Action needed
+
+None. This release needs no changes from you.
+
 ### Changed
 
-- Each download is on the release once, with the version in its name, such as
-  `markyn-1.4.0-macos.dmg`. The copies without it, such as `markyn-macos.dmg`, are gone from the next release on, and links to
-  them stop working. ([#63](https://github.com/tyldra/markyn/pull/63))
+- Each download is on the release once, with the version in its name, such as `markyn-1.3.1-macos.dmg`.
+  The copies without it, such as `markyn-macos.dmg`, are gone, and links to them no longer work.
+  ([#63](https://github.com/tyldra/markyn/pull/63))
+- `SHA256SUMS` holds the checksum of every download, in place of a `.sha256` file beside each.
+  ([#64](https://github.com/tyldra/markyn/pull/64))
 
 ## [1.3.0] - 2027-01-02
 
