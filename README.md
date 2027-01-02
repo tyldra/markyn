@@ -47,7 +47,7 @@ For macOS 26 or later, on Apple silicon and Intel.
 brew install --cask tyldra/tools/markyn
 ```
 
-Or download the [disk image](https://github.com/tyldra/markyn/releases/download/v1.3.0/markyn-1.3.0-macos.dmg) (`.dmg`). The first
+Or download the [disk image](https://github.com/tyldra/markyn/releases/download/v1.3.1/markyn-1.3.1-macos.dmg) (`.dmg`). The first
 time you open it, macOS stops it: close the message, then choose **Open Anyway** in **System
 Settings → Privacy & Security**.
 
@@ -58,7 +58,7 @@ Markyn updates itself, also when Homebrew installed it.
 For Windows 10 or later, on Intel or AMD. A preview: it passes the same tests, but has had little real
 use. Please [report](https://github.com/tyldra/markyn/issues/new/choose) what does not work.
 
-Download the [installer](https://github.com/tyldra/markyn/releases/download/v1.3.0/markyn-1.3.0-windows-x86_64-setup.exe) (`.exe`). If you see
+Download the [installer](https://github.com/tyldra/markyn/releases/download/v1.3.1/markyn-1.3.1-windows-x86_64-setup.exe) (`.exe`). If you see
 "Windows protected your PC", choose **More info**, then **Run anyway**. Markyn updates itself.
 
 ### Linux
@@ -83,8 +83,8 @@ sudo curl -fsSLo /etc/yum.repos.d/tyldra.repo https://tyldra.github.io/packages/
 sudo dnf install markyn
 ```
 
-**Any other:** download the AppImage for [Intel or AMD](https://github.com/tyldra/markyn/releases/download/v1.3.0/markyn-1.3.0-linux-x86_64.AppImage) or
-[ARM](https://github.com/tyldra/markyn/releases/download/v1.3.0/markyn-1.3.0-linux-aarch64.AppImage), then
+**Any other:** download the AppImage for [Intel or AMD](https://github.com/tyldra/markyn/releases/download/v1.3.1/markyn-1.3.1-linux-x86_64.AppImage) or
+[ARM](https://github.com/tyldra/markyn/releases/download/v1.3.1/markyn-1.3.1-linux-aarch64.AppImage), then
 allow it to run:
 
 ```sh
