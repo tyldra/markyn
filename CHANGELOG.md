@@ -12,45 +12,6 @@ scripts/changelog-check.sh and scripts/release-notes.sh check this.
 
 ## [Unreleased]
 
-### Action needed
-
-None. This release needs no changes from you.
-
-### Added
-
-- Every download carries the licenses of the crates, packages and fonts built into Markyn, in
-  `THIRD-PARTY-NOTICES.txt`, and Markyn's own in `LICENSE.txt`. They are in `Contents/Resources` of the Mac
-  app, beside the program on Windows, and in `/usr/lib/Markyn` of the Linux packages and the AppImage.
-  ([#46](https://github.com/tyldra/markyn/pull/46))
-- What's new, after an update: the first time Markyn opens on a new version, a window lists what it
-  brings. ([#55](https://github.com/tyldra/markyn/pull/55))
-
-### Changed
-
-- Markyn also looks for a new version each time it opens, not only once an hour.
-  ([#55](https://github.com/tyldra/markyn/pull/55))
-
-### Fixed
-
-- With a Japanese, Chinese or Korean input method, the Enter that accepts a word no longer also runs a
-  command, chooses a font, creates a file, moves to the next match or leaves a table cell.
-  ([#49](https://github.com/tyldra/markyn/pull/49))
-- Tab stays in the Rename dialog instead of reaching the window behind it.
-  ([#49](https://github.com/tyldra/markyn/pull/49))
-- Screen readers announce the messages Markyn shows above a document.
-  ([#49](https://github.com/tyldra/markyn/pull/49))
-- Switches no longer slide when the system asks for reduced motion.
-  ([#49](https://github.com/tyldra/markyn/pull/49))
-- An MDX file shows its components as code when it is printed or exported to PDF, HTML, Word,
-  OpenDocument, rich text or EPUB. They were missing before.
-  ([#50](https://github.com/tyldra/markyn/pull/50))
-- On a Mac, a downloaded version also goes in when you choose **Quit Markyn** in the menu or press ⌘Q
-  with no window open. ([#51](https://github.com/tyldra/markyn/pull/51))
-- A setting changed just before you close the window is kept.
-  ([#51](https://github.com/tyldra/markyn/pull/51))
-- **Uninstall Markyn…** says so when it cannot list what it would remove, instead of doing nothing.
-  ([#51](https://github.com/tyldra/markyn/pull/51))
-
 ## [1.2.0] - 2026-12-31
 
 ### Action needed
