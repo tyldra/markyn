@@ -546,10 +546,6 @@ jobs:
           expected=(macos.app.tar.gz macos.dmg windows-x86_64-setup.exe)
           for arch in x86_64 aarch64; do expected+=("linux-$arch.AppImage" "linux-$arch.deb" "linux-$arch.rpm"); done
           diff <(printf "markyn-$VERSION-%s\n" "${expected[@]}" | LC_ALL=C sort) <(find . -type f | sed 's|^./||' | LC_ALL=C sort)
-          # The same files under names without a version, for releases/latest/download links.
-          for kind in macos.dmg windows-x86_64-setup.exe linux-x86_64.AppImage linux-aarch64.AppImage; do
-            cp "markyn-$VERSION-$kind" "markyn-$kind"
-          done
           for file in markyn-*; do sha256sum "$file" > "$file.sha256"; done
           echo "dmg=$(cut -d ' ' -f 1 "markyn-$VERSION-macos.dmg.sha256")" >> "$GITHUB_OUTPUT"
       - name: Publish

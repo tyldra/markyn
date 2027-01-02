@@ -11,6 +11,12 @@ scripts/changelog-check.sh and scripts/release-notes.sh check this.
 
 ## [Unreleased]
 
+### Changed
+
+- Each download is on the release once, with the version in its name, such as
+  `markyn-1.4.0-macos.dmg`. The copies without it, such as `markyn-macos.dmg`, are gone from the next release on, and links to
+  them stop working. ([#63](https://github.com/tyldra/markyn/pull/63))
+
 ## [1.3.0] - 2027-01-02
 
 **Markyn says what is new after an update, and Enter in a Japanese, Chinese or Korean input method no longer sets off commands.**
