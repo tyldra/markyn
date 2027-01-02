@@ -1,11 +1,12 @@
 # AGENTS.md
 
 Markyn: a Markdown editor for macOS, Windows and Linux. Tauri 2 (Rust) around a Svelte 5 and
-CodeMirror 6 page. [CONTRIBUTING.md](CONTRIBUTING.md) has the commands and the layout.
+CodeMirror 6 page. [CONTRIBUTING.md](CONTRIBUTING.md) has the commands, the layout and the rules for
+pull requests.
 
 Profile: public, collaboration on, an app for macOS, Windows and Linux. Release channels:
-Homebrew cask (`tyldra/homebrew-tools`), disk image, Windows installer and winget, apt and dnf
-(`tyldra/packages`), AppImage, and the `feed` branch for copies that update themselves. Tag or
+Homebrew cask (`tyldra/homebrew-tools`), disk image, Windows installer (not in winget yet), apt and
+dnf (`tyldra/packages`), AppImage, and the `feed` branch for copies that update themselves. Tag or
 publish a release only when the user asks.
 
 ## Rules
@@ -19,7 +20,10 @@ publish a release only when the user asks.
   `scripts/smoke.sh`. Neither shows a window.
 - The Mac's Quick Look preview (`src-tauri/quicklook`, `src/quicklook.ts`) draws the exported page.
   Look at it with `scripts/quicklook.sh --check <picture.png> <file.md>`, which installs nothing.
+- `bun test test/table.test.ts` runs one test file, `scripts/check.sh page` one part of the checks.
 - happy-dom cannot test HTML cleaning; `src/smoke.ts` does.
+- Every entry in `CHANGELOG.md` links its pull request: `scripts/credits.sh` finds whom to credit
+  through that link, and checks nothing without it.
 - Colors come from the `--md-*` properties in `public/themes`. A new one goes in every theme there.
 - A path that no list in `scripts/ci-scope.sh` names makes CI run everything. Add it to a list, with
   a case in `scripts/ci-scope.test.sh`.

@@ -2,7 +2,9 @@
 Title: the commit subject. type(scope): summary, one change, imperative,
 under 64 characters. One problem per pull request; split independent fixes.
 Write in your own words and in prose, not a list of files. Don't hard-wrap
-paragraphs. Report security problems privately (SECURITY.md), not here.
+paragraphs. A change users notice needs its line in CHANGELOG.md, and the docs
+that describe it. A breaking one has `!` in the title and says here what people
+must do. Report security problems privately (SECURITY.md), not here.
 -->
 
 <!-- The issue this resolves. Delete the line if there is none. -->
@@ -21,7 +23,3 @@ Delete this section if there is nothing. -->
 Regression test: <!-- the test that fails without this change, or why there is none -->
 Tested: <!-- what you ran by hand beyond CI, where, and what you saw -->
 Not tested: <!-- what you could not check, and why -->
-
-- [ ] `CHANGELOG.md` has an entry under Unreleased saying what a user now sees, or nothing user-visible changed.
-- [ ] Docs are updated, or the change needs none.
-- [ ] A breaking change has `!` in the title and the migration above.

@@ -8,7 +8,6 @@ Bug reports, ideas, themes and pull requests are welcome.
 - Search the [existing issues](https://github.com/tyldra/markyn/issues) first.
 - For more than a small fix, open an issue and agree on the approach before writing code.
 - Report security problems through [SECURITY.md](SECURITY.md), never in public.
-- Issues labelled `good first issue` and `help wanted` are ready for you.
 
 ## Set up
 
@@ -54,7 +53,8 @@ run `scripts/check.sh page rust app`.
 1. Fork the repository, branch from `main` and keep to one purpose.
 2. Add a test that fails without the change.
 3. For anything visible, add before and after screenshots, light and dark.
-4. Add a line to `CHANGELOG.md` under Unreleased when users will notice. Say what they now see.
+4. Add a line to `CHANGELOG.md` under Unreleased when users will notice. Say what they now see, and link
+   your pull request once it has a number: the release finds whom to credit through that link.
 5. Run `scripts/check.sh`.
 6. Open a pull request and fill in its template. Link the issue with `Closes #<number>`.
 
@@ -72,12 +72,14 @@ used: read it, test it and be able to explain it.
 A pull request from anyone not in [`.github/MAINTAINERS`](.github/MAINTAINERS) fails the
 `protected-files` check when it touches one of these. Open an issue describing the change instead.
 
-- `.github/`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`.
+- `.github/`, the license, and the policy files such as this one.
 - `AGENTS.md` and other agent instructions or settings.
-- `scripts/check.sh`, `scripts/smoke.sh`, `scripts/together.*` and `scripts/ci-scope.*`, which decide what CI checks.
-- The scripts that `.github/workflows/release.yml` runs, which build and sign a release, and
-  `src-tauri/dmg/`, which decides how the disk image is made.
+- The scripts that decide what CI checks.
+- The scripts and folders that build, sign and list a release, the disk image and the Quick Look
+  preview included.
 - `src-tauri/tauri.conf.json` and `src-tauri/capabilities/`, which decide what the app may do.
+
+The exact list is in [`pull-requests.yml`](.github/workflows/pull-requests.yml), under `protected()`.
 
 ## License
 

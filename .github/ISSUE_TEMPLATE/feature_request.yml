@@ -1,6 +1,6 @@
 name: Feature request
 description: Something Markyn should do, or do differently.
-title: "feat: "
+type: Feature
 labels:
   - enhancement
   - needs-triage
@@ -24,22 +24,11 @@ body:
     id: problem
     attributes:
       label: Problem
-      placeholder: "What are you trying to write or read, and what gets in the way?"
+      description: What you are trying to write or read, what gets in the way, and what you do today instead.
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Proposed solution
-      placeholder: "How you would like Markyn to behave. Could a theme do it?"
-    validations:
-      required: true
-  - type: checkboxes
-    id: checks
-    attributes:
-      label: Checks
-      options:
-        - label: I searched existing issues.
-          required: true
-        - label: I agree to follow the Code of Conduct.
-          required: true
+      label: How it should work
+      description: Only if you have an idea. A theme or user.css may already do it (docs/customization.md).
