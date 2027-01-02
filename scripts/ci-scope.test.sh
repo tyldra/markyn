@@ -32,6 +32,8 @@ expect 'true true true false' package.json
 expect 'true false true false' quicklook.html src/quicklook.ts
 expect 'false false true false' src-tauri/quicklook/Preview.swift
 expect 'false false true true' scripts/quicklook.sh
+# A script that is also built into the app.
+expect 'false true true true' scripts/unpin.sh
 expect 'false false false true' src-tauri/dmg/background.tiff src-tauri/dmg/settings.py src-tauri/dmg/requirements.txt
 # The page's linter reads it.
 expect 'true false false true' src-tauri/dmg/background.html

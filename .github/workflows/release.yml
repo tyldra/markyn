@@ -424,6 +424,8 @@ jobs:
           # An AppImage uses the computer's own graphics libraries, which a desktop has.
           sudo apt-get install --yes xvfb imagemagick dbus-x11 libegl1 libgles2
       - name: Try it
+        env:
+          RELEASE_E2E: "true" # the script removes a real Markyn, so nothing else sets this
         run: |
           try=(./scripts/e2e-test.sh "$RUNNER_TEMP/dist" "$RUNNER_TEMP/pictures")
           if [[ "$RUNNER_OS" == Linux ]]; then
@@ -475,7 +477,7 @@ jobs:
           for image in ubuntu:22.04 ubuntu:24.04 ubuntu:26.04 debian:12 debian:13; do
             tests+=(-- ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.deb "$image")
           done
-          for image in fedora:43 fedora:44; do
+          for image in fedora:43 fedora:44 fedora:45; do
             tests+=(-- ./scripts/package-test.sh "$RUNNER_TEMP"/dist/*.rpm "$image")
           done
           ./scripts/together.sh "${tests[@]:1}"

@@ -4,16 +4,18 @@
 #
 # Usage: scripts/e2e-test.sh <folder> <pictures folder>     (after scripts/package.sh)
 #
-# It installs into the real places, so it runs only in CI. The pictures show the screen after each
-# step.
+# It installs into the real places and deletes Markyn's settings, so it runs only where release.yml
+# sets RELEASE_E2E. Never set that on a Mac or PC someone uses. The pictures show the screen after
+# each step.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 if [ $# -ne 2 ]; then
   echo 'Usage: scripts/e2e-test.sh <folder> <pictures folder>' >&2
   exit 2
 fi
-if [ "${CI:-}" != true ]; then
-  echo 'e2e-test.sh: this installs Markyn for real, so it runs only in CI' >&2
+# CI alone is not enough: people and tools set it on their own computers.
+if [ "${CI:-}" != true ] || [ "${GITHUB_ACTIONS:-}" != true ] || [ "${RELEASE_E2E:-}" != true ]; then
+  echo 'e2e-test.sh: this removes a real Markyn and its settings, so it runs only in release.yml' >&2
   exit 2
 fi
 new=$(cd "$1" && pwd)

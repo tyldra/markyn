@@ -25,6 +25,8 @@ publish a release only when the user asks.
   a case in `scripts/ci-scope.test.sh`.
 - The screenshots in `docs/assets/screenshots` show the real app in light and dark, with made-up
   documents. Replace both when the look changes.
+- Never set `RELEASE_E2E` outside `release.yml`: `scripts/e2e-test.sh` then deletes the real Markyn and its
+  settings. `scripts/package-test.sh` does the same test for a Linux package in a container.
 - `scripts/icons.sh` makes every app icon from `docs/assets/icon.svg` and
   `src-tauri/icons/icon-small.svg`, and the Finder's icon for Markdown files from `document.svg` and
   `document-small.svg` there. Never edit the PNG, ICNS or ICO files by hand.
