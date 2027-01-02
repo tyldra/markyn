@@ -30,9 +30,12 @@
 
 ---
 
-Markyn is a free, open-source Markdown editor for macOS, Windows and Linux. It shows a file as a
-finished page you can type in. The symbols appear only where your cursor is, and `⌘/` (`Ctrl+/` on
-Windows and Linux) switches the whole file to source and back. Saving changes only what you typed.
+Open a Markdown file and you get the finished page, ready to type in. The symbols show up only where
+your cursor is, and `⌘/` (`Ctrl+/` on Windows and Linux) switches the whole file to source and back.
+
+Saving changes only what you typed. Fix one line, and Git shows one changed line.
+
+Markyn is free and open source, for macOS, Windows and Linux.
 
 ## Install
 
