@@ -13,12 +13,12 @@ None.
   app, beside the program on Windows, and in `/usr/lib/Markyn` of the Linux packages and the AppImage.
   ([#46](https://github.com/tyldra/markyn/pull/46))
 - What's new, after an update: the first time Markyn opens on a new version, a window lists what it
-  brings. ([#PR](https://github.com/tyldra/markyn/pull/PR))
+  brings. ([#55](https://github.com/tyldra/markyn/pull/55))
 
 ### Changed
 
 - Markyn also looks for a new version each time it opens, not only once an hour.
-  ([#PR](https://github.com/tyldra/markyn/pull/PR))
+  ([#55](https://github.com/tyldra/markyn/pull/55))
 
 ### Fixed
 
