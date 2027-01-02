@@ -8,7 +8,7 @@
 #   app      build the app and check it in its real web view, light and dark, without a window
 #   native   the part of rust that differs between systems: Clippy and tests
 #   open     the part of app that does: every element, saving, and on a Mac Quick Look
-#   scripts  shellcheck, the tests of ci-scope.sh and together.sh, actionlint and zizmor
+#   scripts  shellcheck, the tests of the other scripts, actionlint and zizmor
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -64,6 +64,7 @@ scripts() {
   shellcheck scripts/*.sh
   scripts/ci-scope.test.sh
   scripts/together.test.sh
+  scripts/release.test.sh
   actionlint
   zizmor --offline .github
 }

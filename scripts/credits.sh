@@ -76,7 +76,7 @@ uncredited() {
   grep -qxF -- "$login" <<<"$maintainers"
 }
 
-missing=0
+missing=0 checked=0
 # expect <entry> <pr> <login> <credit> [pattern]
 expect() {
   local entry=$1 pr=$2 login=$3 credit=$4 pattern=${5:-$4} text=$1
@@ -103,6 +103,7 @@ while IFS= read -r entry; do
   own=$(sed -E 's/[Bb]ased on \[#[0-9]+\]\([^)]*\)//g' <<<"$entry")
   prs=$(grep -oiE "github\.com/$repo/pull/[0-9]+" <<<"$own" | grep -oE '[0-9]+$' | sort -un || true)
   for pr in $prs; do
+    checked=$((checked + 1))
     author=$(gh api "repos/$repo/pulls/$pr" --jq .user.login)
     expect "$entry" "$pr" "$author" "by @$author"
     body=$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""')
@@ -165,4 +166,8 @@ if [[ $missing -ne 0 ]]; then
   echo "credits.sh: add the missing credits to the $version entries in CHANGELOG.md." >&2
   exit 1
 fi
-echo "Every $version entry credits the people who did the work."
+if [[ $checked -eq 0 ]]; then
+  echo "credits.sh: no $version entry links a pull request, so nobody's credit was checked."
+  exit 0
+fi
+echo "The $version entries credit the people behind the $checked pull requests they link."

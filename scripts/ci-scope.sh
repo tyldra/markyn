@@ -30,6 +30,8 @@ is_page() {
 # The app around the page, and the files it is built from.
 is_rust() {
   case $1 in
+    # uninstall.rs builds it into the app.
+    scripts/unpin.sh) return 0 ;;
     src-tauri/quicklook/* | src-tauri/dmg/*) return 1 ;;
     src-tauri/* | rust-toolchain.toml | src/commands.json | examples/* | package.json) return 0 ;;
   esac

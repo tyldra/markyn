@@ -47,7 +47,8 @@ else
   dnf install -y -q rpm-build >/dev/null
   printf "Name: other\nVersion: 1\nRelease: 1\nSummary: test\nLicense: none\nVendor: Tyldra\nBuildArch: noarch\n%%description\ntest\n%%files\n" >/other.spec
   rpmbuild -bb --quiet --define "_rpmdir /other" /other.spec
-  rpm --install /other/noarch/other-1-1.noarch.rpm
+  # Since Fedora 45, rpm itself refuses a package without a signature.
+  dnf install -y -q /other/noarch/other-1-1.noarch.rpm >/dev/null
   repository="/etc/yum.repos.d/tyldra.repo"
 fi
 touch $repository

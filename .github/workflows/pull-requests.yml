@@ -81,9 +81,9 @@ jobs:
               .claude/* | .agents/* | .cursor/* | .mcp.json) return 0 ;;
               */.claude/* | */.agents/* | */.cursor/* | */.mcp.json) return 0 ;;
               # What CI runs and checks, and what the app may do.
-              scripts/check.sh | scripts/ci-scope.* | scripts/smoke.sh | scripts/together.* | src-tauri/tauri.conf.json | src-tauri/dmg/* | src-tauri/capabilities/*) return 0 ;;
+              scripts/check.sh | scripts/ci-scope.* | scripts/smoke.sh | scripts/together.* | scripts/release.test.sh | src-tauri/tauri.conf.json | src-tauri/dmg/* | src-tauri/capabilities/*) return 0 ;;
               # What builds, signs, tests and lists a release.
-              scripts/package*.sh | scripts/join-mac.sh | scripts/rpm-vendor.sh | scripts/quicklook.sh | src-tauri/quicklook/* | scripts/e2e-test.sh | scripts/update-feed.sh | scripts/cask.sh | scripts/check-cask.sh) return 0 ;;
+              scripts/package*.sh | scripts/join-mac.sh | scripts/rpm-vendor.sh | scripts/quicklook.sh | src-tauri/quicklook/* | scripts/e2e-test.sh | scripts/update-feed.sh | scripts/cask.sh | scripts/unpin.sh | scripts/check-cask.sh) return 0 ;;
               scripts/version.sh | scripts/release-notes.sh | scripts/credits.sh) return 0 ;;
             esac
             return 1
@@ -153,11 +153,11 @@ jobs:
             case $1 in
               src/quicklook.ts | quicklook.html | src-tauri/quicklook/* | scripts/quicklook.sh) echo 'area: quick look' ;;
               src/export.ts | src/raster.ts | src/styles/export.css | src-tauri/src/convert.rs) echo 'area: export' ;;
-              src/updates* | src/ui/Uninstall.svelte | src-tauri/src/updates.rs) echo 'area: install and update' ;;
+              src/updates* | src/ui/UpdateOffer.svelte | src/ui/Uninstall.svelte | src-tauri/src/updates.rs) echo 'area: install and update' ;;
               src-tauri/src/uninstall.rs | src-tauri/src/installation.rs) echo 'area: install and update' ;;
               src/themes.ts | src/fonts.ts | src/styles/* | src/ui/Theme* | src/ui/Font*) echo 'area: themes' ;;
               src/ui/Look.svelte | src/ui/PageSliders.svelte | src-tauri/src/fonts.rs) echo 'area: themes' ;;
-              src-tauri/src/customization.rs | src-tauri/themes/*) echo 'area: themes' ;;
+              src-tauri/src/customization.rs | public/themes/* | examples/*) echo 'area: themes' ;;
               src/files* | src/ui/Files.svelte | src/ui/Rename.svelte | src-tauri/icons/document*) echo 'area: files' ;;
               src-tauri/src/documents.rs | src-tauri/src/folders.rs | src-tauri/src/recent.rs) echo 'area: files' ;;
               src-tauri/src/text_file.rs | src-tauri/src/watcher.rs) echo 'area: files' ;;

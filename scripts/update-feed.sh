@@ -43,8 +43,8 @@ add "markyn-$version-linux-aarch64.AppImage" linux-aarch64
 
 # Without the Markdown, and without who did it and where.
 notes=$("$root/scripts/release-notes.sh" "$version" | awk '
-  /^## Install/ { exit }
-  /^- / && count < 3 { count++; sub(/^- /, ""); print }' | sed -E \
+  /^## Install/ { over = 1 }
+  /^- / && !over && count < 3 { count++; sub(/^- /, ""); print }' | sed -E \
   -e 's/\[([^]]*)\]\([^)]*\)/\1/g' -e 's/\*\*|`//g')
 
 # A Mac with an older system is not offered a version it cannot open.
