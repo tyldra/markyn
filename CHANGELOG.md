@@ -14,7 +14,7 @@ scripts/changelog-check.sh and scripts/release-notes.sh check this.
 ### Changed
 
 - Downloads no longer have a version in their names, such as `markyn-macos.dmg`, so the same link always gets the
-  newest.
+  newest ([#62](https://github.com/tyldra/markyn/pull/62)).
 
 ## [1.3.0] - 2027-01-02
 
