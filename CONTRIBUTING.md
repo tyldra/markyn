@@ -25,8 +25,8 @@ can't explain, and anything an unattended agent opened.
 
 ## Set up
 
-Install [Bun](https://bun.sh), [Rust](https://rustup.rs) and [Tauri's system
-packages](https://tauri.app/start/prerequisites/).
+Install [Bun](https://bun.sh), [Rust](https://rustup.rs) and
+[Tauri's system packages](https://tauri.app/start/prerequisites/).
 
 ```sh
 git clone https://github.com/tyldra/markyn.git
@@ -52,9 +52,9 @@ real ones, unless `MARKYN_CONFIG_DIR` names another folder.
   no longer drop images", not "fix buffer reuse"), ending in the pull request link. CI asks for it
   on every `feat`, `fix` and `perf`; if users won't notice, write `No changelog: <reason>` in the
   description.
-- Title it `type(scope): summary`, such as `fix(tables): keep the cursor in its cell
-  `: one change by its effect, lowercase, at most 64 characters. It becomes the commit. The types are `feat`, `fix
-  `, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`; `!` marks a
+- Title it `type(scope): summary`, such as `fix(tables): keep the cursor in its cell`: one change by
+  its effect, lowercase, at most 64 characters. It becomes the commit. The types are `feat`, `fix`,
+  `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`; `!` marks a
   breaking change ([Conventional Commits](https://www.conventionalcommits.org/)).
 - Link the issue with `Closes #<number>`, `Refs` for part of it, or `Based on` when you continue
   someone's pull request. The release credits people from these links.
