@@ -546,8 +546,8 @@ jobs:
           expected=(macos.app.tar.gz macos.dmg windows-x86_64-setup.exe)
           for arch in x86_64 aarch64; do expected+=("linux-$arch.AppImage" "linux-$arch.deb" "linux-$arch.rpm"); done
           diff <(printf "markyn-$VERSION-%s\n" "${expected[@]}" | LC_ALL=C sort) <(find . -type f | sed 's|^./||' | LC_ALL=C sort)
-          for file in markyn-*; do sha256sum "$file" > "$file.sha256"; done
-          echo "dmg=$(cut -d ' ' -f 1 "markyn-$VERSION-macos.dmg.sha256")" >> "$GITHUB_OUTPUT"
+          sha256sum markyn-* > SHA256SUMS
+          echo "dmg=$(awk -v file="markyn-$VERSION-macos.dmg" '$2 == file { print $1 }' SHA256SUMS)" >> "$GITHUB_OUTPUT"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -564,10 +564,10 @@ jobs:
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published"
           cd "$RUNNER_TEMP/published"
-          sha256sum --check --strict ./*.sha256
+          sha256sum --check --strict SHA256SUMS
           for file in *; do
             cmp "$file" "$RUNNER_TEMP/dist/$file"
-            [[ "$file" == *.sha256 ]] || gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+            [[ "$file" == SHA256SUMS ]] || gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref "refs/tags/$TAG" > /dev/null
           done
 
