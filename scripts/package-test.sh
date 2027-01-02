@@ -30,6 +30,9 @@ else
   rpm --query --file /usr/bin/markyn
   rpm --query --queryformat "%{VENDOR}\n" markyn | grep -q Tyldra || fail "no vendor"
 fi
+for name in LICENSE THIRD-PARTY-NOTICES; do
+  [ -s "/usr/lib/Markyn/$name.txt" ] || fail "no $name.txt"
+done
 if ldd /usr/bin/markyn | grep "not found"; then fail "a library is missing"; fi
 ls /usr/share/applications/*arkyn*.desktop /usr/share/icons/hicolor/128x128/apps/markyn.png
 printf "# Hello\n" >/tmp/hello.md

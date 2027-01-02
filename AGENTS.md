@@ -28,4 +28,6 @@ publish a release only when the user asks.
 - `scripts/icons.sh` makes every app icon from `docs/assets/icon.svg` and
   `src-tauri/icons/icon-small.svg`, and the Finder's icon for Markdown files from `document.svg` and
   `document-small.svg` there. Never edit the PNG, ICNS or ICO files by hand.
+- A dependency whose license is not in `accepted` in `scripts/notices.ts` fails the `rust` check. Adding
+  one there is the user's decision.
 - Run `scripts/check.sh` before reporting done.

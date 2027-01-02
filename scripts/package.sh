@@ -23,6 +23,11 @@ out=$(cd "$1" && pwd)
 
 version=$(scripts/version.sh)
 
+# Every download carries Markyn's license and those of what is built into it.
+bun scripts/notices.ts src-tauri/target/notices.txt >&2
+licenses='{ "bundle": { "resources": {
+  "../LICENSE": "LICENSE.txt", "target/notices.txt": "THIRD-PARTY-NOTICES.txt" } } }'
+
 case $(uname -s) in
   Darwin)
     case $kind in
@@ -32,7 +37,7 @@ case $(uname -s) in
     esac
     bundles=src-tauri/target/$target/release/bundle
     rm -rf "$bundles"
-    ./node_modules/.bin/tauri build --ci --target "$target" --bundles app >&2
+    ./node_modules/.bin/tauri build --ci --config "$licenses" --target "$target" --bundles app >&2
     if [ -n "$kind" ]; then scripts/quicklook.sh "$kind"; else scripts/quicklook.sh arm64 x86_64; fi
     mkdir -p "$bundles/macos/Markyn.app/Contents/PlugIns"
     ditto src-tauri/target/quicklook/MarkynPreview.appex "$bundles/macos/Markyn.app/Contents/PlugIns/MarkynPreview.appex"
@@ -51,7 +56,7 @@ case $(uname -s) in
     bundles=src-tauri/target/release/bundle
     rm -rf "$bundles"
     arch=$(uname -m)
-    ./node_modules/.bin/tauri build --ci --bundles deb,rpm,appimage >&2
+    ./node_modules/.bin/tauri build --ci --config "$licenses" --bundles deb,rpm,appimage >&2
     cp "$bundles"/appimage/*.AppImage "$out/markyn-$version-linux-$arch.AppImage"
     cp "$bundles"/deb/*.deb "$out/markyn-$version-linux-$arch.deb"
     cp "$bundles"/rpm/*.rpm "$out/markyn-$version-linux-$arch.rpm"
@@ -60,7 +65,7 @@ case $(uname -s) in
   MINGW* | MSYS*)
     bundles=src-tauri/target/release/bundle
     rm -rf "$bundles"
-    ./node_modules/.bin/tauri build --ci --bundles nsis >&2
+    ./node_modules/.bin/tauri build --ci --config "$licenses" --bundles nsis >&2
     cp "$bundles"/nsis/*-setup.exe "$out/markyn-$version-windows-x86_64-setup.exe"
     ;;
   *) echo "package.sh: nothing to build on $(uname -s)" >&2; exit 1 ;;
