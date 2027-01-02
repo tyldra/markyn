@@ -36,10 +36,10 @@ add() {
       '.[$platform] = { url: $url, signature: $signature }' <<<"$platforms")
   done
 }
-add "markyn-$version-macos.app.tar.gz" darwin-aarch64 darwin-x86_64
-add "markyn-$version-windows-x86_64-setup.exe" windows-x86_64
-add "markyn-$version-linux-x86_64.AppImage" linux-x86_64
-add "markyn-$version-linux-aarch64.AppImage" linux-aarch64
+add "markyn-macos.app.tar.gz" darwin-aarch64 darwin-x86_64
+add "markyn-windows-x86_64-setup.exe" windows-x86_64
+add "markyn-linux-x86_64.AppImage" linux-x86_64
+add "markyn-linux-aarch64.AppImage" linux-aarch64
 
 # Without the Markdown, and without who did it and where.
 notes=$("$root/scripts/release-notes.sh" "$version" | awk '

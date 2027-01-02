@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Builds what people download, for the system it runs on, into a folder:
 #
-#   macOS     markyn-<version>-macos.app.tar.gz     Apple silicon and Intel, signed ad hoc.
-#                                                   scripts/package-mac.sh signs it and makes
-#                                                   the disk image
-#   Windows   markyn-<version>-windows-x86_64-setup.exe
-#   Linux     markyn-<version>-linux-<arch>.AppImage, .deb and .rpm
+#   macOS     markyn-macos.app.tar.gz     Apple silicon and Intel, signed ad hoc.
+#                                         scripts/package-mac.sh signs it and makes the disk image
+#   Windows   markyn-windows-x86_64-setup.exe
+#   Linux     markyn-linux-<arch>.AppImage, .deb and .rpm
+#
+# The names have no version, so releases/latest/download links always get the newest.
 #
 # Usage: scripts/package.sh <folder> [arm64|x86_64]
 #
-# With a kind of Mac it builds for that one alone, markyn-<version>-macos-<kind>.app.tar.gz. Two
+# With a kind of Mac it builds for that one alone, markyn-macos-<kind>.app.tar.gz. Two
 # machines do that at the same time for a release, and scripts/join-mac.sh makes one app of both.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -20,8 +21,6 @@ esac
 kind=${2:-}
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
-
-version=$(scripts/version.sh)
 
 # Every download carries Markyn's license and those of what is built into it.
 bun scripts/notices.ts src-tauri/target/notices.txt >&2
@@ -50,23 +49,23 @@ case $(uname -s) in
     done
     codesign --force --sign - "$bundles/macos/Markyn.app"
     # Without the extra files that hold a Mac's own attributes.
-    COPYFILE_DISABLE=1 tar -czf "$out/markyn-$version-macos${kind:+-$kind}.app.tar.gz" -C "$bundles/macos" Markyn.app
+    COPYFILE_DISABLE=1 tar -czf "$out/markyn-macos${kind:+-$kind}.app.tar.gz" -C "$bundles/macos" Markyn.app
     ;;
   Linux)
     bundles=src-tauri/target/release/bundle
     rm -rf "$bundles"
     arch=$(uname -m)
     ./node_modules/.bin/tauri build --ci --config "$licenses" --bundles deb,rpm,appimage >&2
-    cp "$bundles"/appimage/*.AppImage "$out/markyn-$version-linux-$arch.AppImage"
-    cp "$bundles"/deb/*.deb "$out/markyn-$version-linux-$arch.deb"
-    cp "$bundles"/rpm/*.rpm "$out/markyn-$version-linux-$arch.rpm"
-    scripts/rpm-vendor.sh "$out/markyn-$version-linux-$arch.rpm" >&2
+    cp "$bundles"/appimage/*.AppImage "$out/markyn-linux-$arch.AppImage"
+    cp "$bundles"/deb/*.deb "$out/markyn-linux-$arch.deb"
+    cp "$bundles"/rpm/*.rpm "$out/markyn-linux-$arch.rpm"
+    scripts/rpm-vendor.sh "$out/markyn-linux-$arch.rpm" >&2
     ;;
   MINGW* | MSYS*)
     bundles=src-tauri/target/release/bundle
     rm -rf "$bundles"
     ./node_modules/.bin/tauri build --ci --config "$licenses" --bundles nsis >&2
-    cp "$bundles"/nsis/*-setup.exe "$out/markyn-$version-windows-x86_64-setup.exe"
+    cp "$bundles"/nsis/*-setup.exe "$out/markyn-windows-x86_64-setup.exe"
     ;;
   *) echo "package.sh: nothing to build on $(uname -s)" >&2; exit 1 ;;
 esac

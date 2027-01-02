@@ -95,20 +95,20 @@ is_version() { [ "$(installed)" = "$version" ]; }
 case $(uname -s) in
   Darwin)
     say 'The archive that updates a copy'
-    tar -xzf "$new/markyn-$version-macos.app.tar.gz" -C /Applications
+    tar -xzf "$new/markyn-macos.app.tar.gz" -C /Applications
     is_version || fail "the archive holds another version"
     codesign --verify --strict --verbose=2 "$app"
     has_licenses "$app/Contents/Resources"
     rm -rf "$app"
 
     say 'The disk image'
-    hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/volume" "$new/markyn-$version-macos.dmg"
+    hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/volume" "$new/markyn-macos.dmg"
     [ "$(readlink "$work/volume/Applications")" = /Applications ] || fail 'no link to Applications'
     [ -s "$work/volume/.DS_Store" ] && [ -s "$work/volume/.background.tiff" ] || fail 'the disk image has no look'
     ditto "$work/volume/Markyn.app" "$app"
     hdiutil detach -quiet "$work/volume"
     # As Finder shows it to someone who opens the download.
-    open "$new/markyn-$version-macos.dmg"
+    open "$new/markyn-macos.dmg"
     sleep 8
     picture disk-image
     hdiutil detach -quiet /Volumes/Markyn || hdiutil detach -quiet -force /Volumes/Markyn
@@ -145,7 +145,7 @@ case $(uname -s) in
 
     say 'Its own uninstall'
     ditto_from_image() {
-      hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/volume" "$new/markyn-$version-macos.dmg"
+      hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/volume" "$new/markyn-macos.dmg"
       ditto "$work/volume/Markyn.app" "$app"
       hdiutil detach -quiet "$work/volume"
     }
@@ -174,9 +174,9 @@ case $(uname -s) in
     export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 XDG_CONFIG_HOME="$work/brew"
     casks="$(brew --repository)/Library/Taps/markyn-e2e/homebrew-cask/Casks"
     mkdir -p "$casks"
-    sum=$(shasum -a 256 "$new/markyn-$version-macos.dmg" | cut -d ' ' -f 1)
+    sum=$(shasum -a 256 "$new/markyn-macos.dmg" | cut -d ' ' -f 1)
     scripts/cask.sh "$version" "$sum" |
-      sed "s|^  url .*|  url \"file://$new/markyn-$version-macos.dmg\"|" >"$casks/markyn.rb"
+      sed "s|^  url .*|  url \"file://$new/markyn-macos.dmg\"|" >"$casks/markyn.rb"
     brew trust --tap markyn-e2e/cask >/dev/null
     brew install --cask markyn-e2e/cask/markyn
     if grep -q com.apple.quarantine <<<"$(xattr -r "$app")"; then fail 'Homebrew left the app blocked'; fi
@@ -202,7 +202,7 @@ case $(uname -s) in
     ;;
   Linux)
     say 'The AppImage'
-    cp "$new/markyn-$version-linux-$(uname -m).AppImage" "$program"
+    cp "$new/markyn-linux-$(uname -m).AppImage" "$program"
     chmod +x "$program"
     (cd "$work" && "$program" --appimage-extract 'usr/lib/Markyn/*' >/dev/null)
     has_licenses "$work/squashfs-root/usr/lib/Markyn"
@@ -227,7 +227,7 @@ case $(uname -s) in
     ;;
   *)
     say 'The installer'
-    MSYS_NO_PATHCONV=1 "$new/markyn-$version-windows-x86_64-setup.exe" /S
+    MSYS_NO_PATHCONV=1 "$new/markyn-windows-x86_64-setup.exe" /S
     wait_for 60 'the app to be installed' is_version
     has_licenses "$folder"
     "$program" "$page" &
@@ -240,7 +240,7 @@ case $(uname -s) in
     wait_for 60 'the program to be gone' gone "$program"
 
     say 'Its own uninstall'
-    MSYS_NO_PATHCONV=1 "$new/markyn-$version-windows-x86_64-setup.exe" /S
+    MSYS_NO_PATHCONV=1 "$new/markyn-windows-x86_64-setup.exe" /S
     wait_for 60 'the app to be installed again' is_version
     # A key that is not there makes PowerShell exit with 1.
     registered() {

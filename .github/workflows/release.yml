@@ -313,12 +313,10 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/unsigned
       - name: Make one app of both kinds
-        env:
-          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           cd "$RUNNER_TEMP/unsigned"
-          "$GITHUB_WORKSPACE/scripts/join-mac.sh" "markyn-$VERSION-macos-arm64.app.tar.gz" \
-            "markyn-$VERSION-macos-x86_64.app.tar.gz" "markyn-$VERSION-macos.app.tar.gz"
+          "$GITHUB_WORKSPACE/scripts/join-mac.sh" markyn-macos-arm64.app.tar.gz \
+            markyn-macos-x86_64.app.tar.gz markyn-macos.app.tar.gz
       - name: Sign the app and make the disk image
         env:
           EVENT: ${{ github.event_name }}
@@ -326,7 +324,7 @@ jobs:
           CERTIFICATE: ${{ secrets.MAC_SIGNING_CERTIFICATE }}
           PASSWORD: ${{ secrets.MAC_SIGNING_PASSWORD }}
         run: |
-          archive="$RUNNER_TEMP/unsigned/markyn-$VERSION-macos.app.tar.gz"
+          archive="$RUNNER_TEMP/unsigned/markyn-macos.app.tar.gz"
           p12="$RUNNER_TEMP/release.p12"
           if [[ "$EVENT" == push ]]; then
             if [[ -z "$CERTIFICATE" ]]; then
@@ -545,13 +543,9 @@ jobs:
           cd "$RUNNER_TEMP/dist"
           expected=(macos.app.tar.gz macos.dmg windows-x86_64-setup.exe)
           for arch in x86_64 aarch64; do expected+=("linux-$arch.AppImage" "linux-$arch.deb" "linux-$arch.rpm"); done
-          diff <(printf "markyn-$VERSION-%s\n" "${expected[@]}" | LC_ALL=C sort) <(find . -type f | sed 's|^./||' | LC_ALL=C sort)
-          # The same files under names without a version, for releases/latest/download links.
-          for kind in macos.dmg windows-x86_64-setup.exe linux-x86_64.AppImage linux-aarch64.AppImage; do
-            cp "markyn-$VERSION-$kind" "markyn-$kind"
-          done
+          diff <(printf "markyn-%s\n" "${expected[@]}" | LC_ALL=C sort) <(find . -type f | sed 's|^./||' | LC_ALL=C sort)
           for file in markyn-*; do sha256sum "$file" > "$file.sha256"; done
-          echo "dmg=$(cut -d ' ' -f 1 "markyn-$VERSION-macos.dmg.sha256")" >> "$GITHUB_OUTPUT"
+          echo "dmg=$(cut -d ' ' -f 1 markyn-macos.dmg.sha256)" >> "$GITHUB_OUTPUT"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -700,8 +694,8 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/dist" \
-            --pattern "markyn-$VERSION-*.app.tar.gz" --pattern "markyn-$VERSION-*.exe" \
-            --pattern "markyn-$VERSION-*.AppImage"
+            --pattern "markyn-*.app.tar.gz" --pattern "markyn-*.exe" \
+            --pattern "markyn-*.AppImage"
           for file in "$RUNNER_TEMP"/dist/*; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref "refs/tags/$TAG"

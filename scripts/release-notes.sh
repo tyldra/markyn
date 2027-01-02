@@ -53,15 +53,23 @@ awk '
 previous=$(awk -v heading="## [$version]" '
   take && /^## \[[0-9]/ && !found { sub(/^## \[/, ""); sub(/\].*/, ""); print; found = 1 }
   index($0, heading) == 1 { take = 1 }' CHANGELOG.md)
+# Versions after 1.3.0 have no version in their file names.
+after_1_3_0() {
+  local major minor patch
+  IFS=. read -r major minor patch <<<"$1"
+  ((major > 1 || (major == 1 && (minor > 3 || (minor == 3 && patch > 0)))))
+}
+files="https://github.com/tyldra/markyn/releases/download/v$version/markyn"
+if ! after_1_3_0 "$version"; then files="$files-$version"; fi
 cat <<NOTES
 
 ## Install
 
 | System | Download |
 | --- | --- |
-| **macOS** 26 or later | \`brew install --cask tyldra/tools/markyn\`, or [the disk image](https://github.com/tyldra/markyn/releases/download/v$version/markyn-$version-macos.dmg) |
-| **Windows** 10 or later (preview) | [The installer](https://github.com/tyldra/markyn/releases/download/v$version/markyn-$version-windows-x86_64-setup.exe) |
-| **Linux** (preview) | [AppImage](https://github.com/tyldra/markyn/releases/download/v$version/markyn-$version-linux-x86_64.AppImage), .deb and .rpm, also for ARM |
+| **macOS** 26 or later | \`brew install --cask tyldra/tools/markyn\`, or [the disk image]($files-macos.dmg) |
+| **Windows** 10 or later (preview) | [The installer]($files-windows-x86_64-setup.exe) |
+| **Linux** (preview) | [AppImage]($files-linux-x86_64.AppImage), .deb and .rpm, also for ARM |
 
 The Mac app is not notarized and the Windows installer is not signed, so both systems stop the first start of a download. [Installing Markyn](https://github.com/tyldra/markyn#install) says how to open it, and has every other way to install. The .rpm here has no signature; the one from the dnf repository described there has.
 

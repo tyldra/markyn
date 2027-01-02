@@ -2,7 +2,7 @@
 # Prints the Homebrew cask of a release. The release workflow writes it to Casks/markyn.rb in
 # tyldra/homebrew-tools.
 #
-# Usage: scripts/cask.sh <version> <sha256 of markyn-<version>-macos.dmg>
+# Usage: scripts/cask.sh <version> <sha256 of markyn-macos.dmg>
 set -euo pipefail
 if [ $# -ne 2 ]; then
   echo 'Usage: scripts/cask.sh <version> <sha256>' >&2
@@ -21,7 +21,7 @@ cask "markyn" do
   version "$1"
   sha256 "$2"
 
-  url "https://github.com/tyldra/markyn/releases/download/v#{version}/markyn-#{version}-macos.dmg"
+  url "https://github.com/tyldra/markyn/releases/download/v#{version}/markyn-macos.dmg"
   name "Markyn"
   desc "Markdown editor that formats as you type"
   homepage "https://github.com/tyldra/markyn"

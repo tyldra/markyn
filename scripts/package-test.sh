@@ -2,7 +2,7 @@
 # Installs a Linux package in a throwaway container as people do, opens the app on a display
 # nobody sees, and removes it again.
 #
-# Usage: scripts/package-test.sh <markyn-<version>-linux-<arch>.deb or .rpm> <image>
+# Usage: scripts/package-test.sh <markyn-linux-<arch>.deb or .rpm> <image>
 set -euo pipefail
 if [ $# -ne 2 ]; then
   echo 'Usage: scripts/package-test.sh <package> <image>' >&2
