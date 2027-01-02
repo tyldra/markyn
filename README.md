@@ -5,7 +5,7 @@
 <h1 align="center">Markyn</h1>
 
 <p align="center">
-  <strong>A Markdown editor that formats as you type and never rewrites your files</strong>
+  <strong>Markdown editor with live preview for macOS, Windows and Linux, alternative to Typora</strong>
 </p>
 
 <p align="center">
@@ -30,9 +30,12 @@
 
 ---
 
-Markyn is a free, open-source Markdown editor for macOS, Windows and Linux. It shows a file as a
-finished page you can type in. The symbols appear only where your cursor is, and `⌘/` (`Ctrl+/` on
-Windows and Linux) switches the whole file to source and back. Saving changes only what you typed.
+Open a Markdown file and you get the finished page, ready to type in. The symbols show up only where
+your cursor is, and `⌘/` (`Ctrl+/` on Windows and Linux) switches the whole file to source and back.
+
+Saving changes only what you typed. Fix one line, and Git shows one changed line.
+
+Markyn is free and open source.
 
 ## Install
 
