@@ -5,7 +5,7 @@
 <h1 align="center">Markyn</h1>
 
 <p align="center">
-  <strong>A Markdown editor that formats as you type and never rewrites your files</strong>
+  <strong>Markdown editor with live preview for macOS, Windows and Linux, alternative to Typora</strong>
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ your cursor is, and `⌘/` (`Ctrl+/` on Windows and Linux) switches the whole fi
 
 Saving changes only what you typed. Fix one line, and Git shows one changed line.
 
-Markyn is free and open source, for macOS, Windows and Linux.
+Markyn is free and open source.
 
 ## Install
 
