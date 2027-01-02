@@ -7,7 +7,9 @@ labels:
 body:
   - type: markdown
     attributes:
-      value: Report security problems privately (SECURITY.md), not here.
+      value: |
+        One problem per report. [Already reported](https://github.com/tyldra/markyn/issues)? Add what you saw to that issue instead.
+        Security problem? Report it [privately](https://github.com/tyldra/markyn/security/advisories/new), not here.
   - type: dropdown
     id: area
     attributes:
@@ -26,15 +28,15 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: What happened, and what you expected
+      label: What happened, and what did you expect?
       placeholder: "The table disappeared when I moved the cursor above it. It should stay."
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: How to see it again
-      description: The steps, with the smallest piece of Markdown that still shows it when a file is involved.
+      label: How to make it happen again
+      description: The steps, in order, with the smallest piece of Markdown that still shows it when a file is involved.
     validations:
       required: true
   - type: input

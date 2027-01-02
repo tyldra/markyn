@@ -5,6 +5,9 @@ labels:
   - enhancement
   - needs-triage
 body:
+  - type: markdown
+    attributes:
+      value: Want to build it yourself? Say so, and wait for a yes before you write it.
   - type: dropdown
     id: area
     attributes:
@@ -23,12 +26,12 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: What you are trying to write or read, what gets in the way, and what you do today instead.
+      label: What are you trying to do, and what gets in the way?
+      description: What do you do today instead?
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: How it should work
-      description: Only if you have an idea. A theme or user.css may already do it (docs/customization.md).
+      label: How should it work?
+      description: Leave empty if you only know the problem. A theme or user.css may already do it (docs/customization.md).
