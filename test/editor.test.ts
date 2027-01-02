@@ -131,7 +131,8 @@ describe("formatting", () => {
 describe("HTML in documents", () => {
   const render = (source: string) => {
     const element = document.createElement("div");
-    element.append(renderFragment(source, { dir: "/notes", remoteImages: true, mediaBase: media }));
+    const context = { dir: "/notes", remoteImages: true, mediaBase: media, mdx: false };
+    element.append(renderFragment(source, context));
     return element;
   };
 

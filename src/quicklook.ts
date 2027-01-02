@@ -46,12 +46,7 @@ async function show(): Promise<void> {
       revision: 0,
       problems: [],
     },
-    context: {
-      dir,
-      remoteImages: settings.remoteImages,
-      mediaBase,
-      mdx: /\.mdx$/i.test(name),
-    },
+    context: { dir, remoteImages: settings.remoteImages, mediaBase },
   });
   const drawn = new DOMParser().parseFromString(page, "text/html");
   document.head.append(...drawn.head.querySelectorAll("style"));

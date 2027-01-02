@@ -9,7 +9,14 @@ export interface PreviewOptions extends RenderContext {
 
 export const previewOptions = Facet.define<PreviewOptions, PreviewOptions>({
   combine: (values) =>
-    values[0] ?? { dir: null, remoteImages: true, mediaBase: "", showSymbols: "cursor", look: 0 },
+    values[0] ?? {
+      dir: null,
+      remoteImages: true,
+      mediaBase: "",
+      mdx: false,
+      showSymbols: "cursor",
+      look: 0,
+    },
 });
 
 /** Holds the layout still while the mouse is down, so text does not move under the pointer. */

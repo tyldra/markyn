@@ -1,7 +1,9 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import "./setup";
 import { syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
+import { defaultSettings } from "../src/config";
+import { convertiblePage } from "../src/export";
 import { renderFragment } from "../src/html";
 import { markdownSupport, mdxSupport } from "../src/language";
 import { codeLines, inlineCode, isMdx } from "../src/mdx";
@@ -85,4 +87,31 @@ test("exported pages show components instead of dropping them", () => {
     "<Icon />",
   ]);
   expect(page.querySelector("strong")?.textContent).toBe("bold");
+});
+
+test("the name of an exported file decides whether its components are shown", async () => {
+  const config = {
+    settings: defaultSettings,
+    userThemes: [],
+    iconFiles: [],
+    hasUserCSS: false,
+    keymap: {},
+    revision: 0,
+    problems: [],
+  };
+  const exported = (name: string) =>
+    convertiblePage({
+      text: '<Chart data={[1]} />\n\n[^1] is a note.\n\n[^1]: With <Badge tone="new" /> in it.\n',
+      name,
+      config,
+      context: { dir: "/", remoteImages: false, mediaBase: "" },
+    });
+  const styles = spyOn(globalThis, "fetch").mockImplementation(
+    Object.assign(async () => new Response(""), { preconnect() {} }),
+  );
+  const [component, plain] = [await exported("a.mdx"), await exported("a.md")];
+  styles.mockRestore();
+  expect(component).toContain("&lt;Chart data={[1]} /&gt;");
+  expect(component).toContain("&lt;Badge tone=");
+  expect(plain).not.toContain("Chart");
 });

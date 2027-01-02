@@ -6,6 +6,7 @@ import { exportDiagram, tints } from "./diagram";
 import { fontStack } from "./fonts";
 import { formulas, type RenderContext, renderFragment } from "./html";
 import { mathMarkup } from "./math";
+import { isMdx } from "./mdx";
 import { alerts, alertTitle } from "./preview/alerts";
 import { contents, isContents } from "./preview/blocks";
 import { drawProperties } from "./preview/properties";
@@ -17,9 +18,10 @@ import { slug } from "./urls";
 
 export interface Page {
   readonly text: string;
+  /** Its ending says whether the text is MDX. */
   readonly name: string;
   readonly config: Config;
-  readonly context: RenderContext;
+  readonly context: Omit<RenderContext, "mdx">;
 }
 
 /** The whole document as clean HTML, without anything of the editor. */
@@ -36,14 +38,15 @@ async function render(page: Page, scope: Element, themed = true): Promise<HTMLEl
 
 /** The document's text with its contents, notes and boxes in place, and nothing drawn yet. */
 function arrange(page: Page): HTMLElement {
+  const context = { ...page.context, mdx: isMdx(page.name) };
   const main = document.createElement("main");
   main.className = "md-block";
   const body = page.text.replace(/^---\r?\n(?:[\s\S]*?\r?\n)?(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/, "");
   const { text, notes } = takeFootnotes(fenceProperties(body));
-  main.append(renderFragment(text, page.context, { drawMath: false }));
+  main.append(renderFragment(text, context, { drawMath: false }));
   nameHeadings(main);
   drawContents(main);
-  drawFootnotes(main, notes, page.context);
+  drawFootnotes(main, notes, context);
   drawTasks(main);
   return main;
 }
