@@ -10,8 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/tyldra/markyn/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tyldra/markyn/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
-  <a href="CONTRIBUTING.md"><img alt="Contributions welcome" src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg"></a>
+  <a href="https://github.com/tyldra/markyn/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tyldra/markyn"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/tyldra/markyn"></a>
 </p>
 
 <p align="center">
@@ -52,15 +52,15 @@ Markyn updates itself, also when Homebrew installed it.
 
 ### Windows
 
-For Windows 10 or later, on x86_64. A preview: it passes the same tests, but has had little real
-use. [Tell us](https://github.com/tyldra/markyn/issues) what does not work.
+For Windows 10 or later, on Intel or AMD. A preview: it passes the same tests, but has had little real
+use. Please [report](https://github.com/tyldra/markyn/issues/new/choose) what does not work.
 
 Download the [installer](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-windows-x86_64-setup.exe) (`.exe`). If you see
 "Windows protected your PC", choose **More info**, then **Run anyway**. Markyn updates itself.
 
 ### Linux
 
-For x86_64 and aarch64. A preview, like Windows.
+For Intel or AMD and for ARM. A preview, like Windows.
 
 **Debian and Ubuntu**
 
@@ -80,9 +80,19 @@ sudo curl -fsSLo /etc/yum.repos.d/tyldra.repo https://tyldra.github.io/packages/
 sudo dnf install markyn
 ```
 
-**Any other:** download the AppImage for [x86_64](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-x86_64.AppImage) or
-[aarch64](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-aarch64.AppImage) and allow it to run with `chmod +x markyn-*.AppImage`. It uses the desktop's own graphics libraries. On a bare
-Debian or Ubuntu system, add them with `sudo apt install libegl1 libgles2`.
+**Any other:** download the AppImage for [Intel or AMD](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-x86_64.AppImage) or
+[ARM](https://github.com/tyldra/markyn/releases/download/v1.2.0/markyn-1.2.0-linux-aarch64.AppImage), then
+allow it to run:
+
+```sh
+chmod +x markyn-*.AppImage
+```
+
+It uses the desktop's own graphics libraries. A bare Debian or Ubuntu system needs them first:
+
+```sh
+sudo apt install libegl1 libgles2
+```
 
 apt and dnf update Markyn with the system, or when you choose **Update and Restart** in Markyn. The
 AppImage updates itself.
@@ -100,20 +110,18 @@ gh attestation verify <file> --repo tyldra/markyn
 
 ## Features
 
-- **Your file stays yours.** Line endings, table spacing and list markers stay as they are, so Git
-  diffs stay small.
-- **Looks like GitHub.** Tables, task lists, alerts, footnotes, code colors, HTML and `<picture>`
-  images that follow light and dark, plus math and Mermaid diagrams.
-- **Edit in place.** Type in table cells, tick boxes, and change the properties between `---` as
-  text, dates and tags. Typing `/` on an empty line lists what you can insert.
-- **Holds a whole folder.** The sidebar lists its files, and `⌘⇧O` opens one by name.
-- **Space shows it in the Finder.** On a Mac, Quick Look shows a file as the same finished page, in
-  your theme.
-- **Images and pages.** Paste or drop an image and it is saved beside the document. Export a PDF
+- **Small Git diffs.** Saving leaves line endings, table spacing and list markers as they were.
+- **GitHub's Markdown, and more.** Tables, task lists, alerts, footnotes, code colors, HTML and
+  `<picture>` images that follow light and dark, plus math and Mermaid diagrams.
+- **Tables and properties as fields.** Type in table cells, tick boxes, and change the properties
+  between `---` as text, dates and tags. Typing `/` on an empty line lists what you can insert.
+- **Folders and the Finder.** The sidebar lists a folder's files, and `⌘⇧O` (`Ctrl+Shift+O`) opens one by
+  name. On a Mac, pressing Space on a file in the Finder shows the same finished page, in your theme.
+- **Images and export.** Paste or drop an image and it is saved beside the document. Export a PDF
   or one HTML file with everything in it. With [Pandoc](https://pandoc.org) installed, also Word,
   OpenDocument, EPUB, LaTeX and more.
-- **Made to be changed.** 15 themes, each light and dark, any installed font, every shortcut, and
-  [your own themes, styles and icons](docs/customization.md).
+- **Themes, fonts and shortcuts.** 15 themes, each light and dark, any installed font, every shortcut,
+  and [your own themes, styles and icons](docs/customization.md).
 
 <table>
   <tr>
