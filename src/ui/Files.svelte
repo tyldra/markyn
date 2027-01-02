@@ -1,4 +1,5 @@
 <script lang="ts">
+import { isComposing } from "../keys";
 import type { Session } from "../session.svelte";
 
 const { session }: { session: Session } = $props();
@@ -6,7 +7,7 @@ const { files } = $derived(session);
 let naming = $state(false);
 
 async function onkeydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
-  if (event.isComposing) return;
+  if (isComposing(event)) return;
   if (event.key === "Escape") naming = false;
   else if (event.key === "Enter") {
     const name = event.currentTarget.value.trim();

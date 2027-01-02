@@ -1,6 +1,7 @@
 <script lang="ts">
 import { tick, untrack } from "svelte";
 import { fontStack, isPictorial, monospaced } from "../fonts";
+import { isComposing } from "../keys";
 import type { Session } from "../session.svelte";
 
 interface Props {
@@ -70,6 +71,7 @@ function choose(name: string | null | undefined): void {
 }
 
 function onkeydown(event: KeyboardEvent): void {
+  if (isComposing(event)) return;
   const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
   if (step !== 0 && found.length > 0) {
     active = (active + step + found.length) % found.length;

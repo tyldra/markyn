@@ -19,19 +19,22 @@ const attachEditor = (element: HTMLElement) => session.attach(element);
 
 <TitleBar {session} />
 
-{#if session.notice}
-  <div id="notice" class="notice" role="status">
-    <span>{session.notice.text}</span>
-    {#each session.notice.actions as action (action.title)}
-      <button type="button" onclick={() => action.run()}>{action.title}</button>
-    {/each}
-    <button type="button" class="quiet" onclick={() => (session.notice = null)}
-      >{session.notice.close ?? "Dismiss"}</button
-    >
-  </div>
-{/if}
+<!-- Always here, as a screen reader only speaks of changes in a region it already knows. -->
+<div class="notices" role="status">
+  {#if session.notice}
+    <div id="notice" class="notice" inert={session.covered}>
+      <span>{session.notice.text}</span>
+      {#each session.notice.actions as action (action.title)}
+        <button type="button" onclick={() => action.run()}>{action.title}</button>
+      {/each}
+      <button type="button" class="quiet" onclick={() => (session.notice = null)}
+        >{session.notice.close ?? "Dismiss"}</button
+      >
+    </div>
+  {/if}
+</div>
 
-<div class="workspace">
+<div class="workspace" inert={session.covered}>
   <div class="document" inert={session.page !== null}>
     {#if session.sidebar}
       <Sidebar {session} />
@@ -75,11 +78,15 @@ const attachEditor = (element: HTMLElement) => session.attach(element);
     min-width: 0;
   }
 
+  .notices {
+    display: flex;
+    justify-content: center;
+  }
+
   .notice {
     display: flex;
     gap: 12px;
     align-items: center;
-    align-self: center;
     max-width: min(680px, calc(100vw - 32px));
     margin-block: 2px 8px;
     padding: 8px 8px 8px 14px;

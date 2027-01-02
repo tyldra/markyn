@@ -86,6 +86,14 @@ export function keyText(event: KeyPress, mac: boolean): string | null {
   return parts.filter(Boolean).join("-");
 }
 
+/**
+ * Whether a key belongs to an input method, as Enter does when it accepts a word. WebKit ends the
+ * composition before it sends that key, which then only has this code to tell it by.
+ */
+export function isComposing(event: Pick<KeyboardEvent, "isComposing" | "keyCode">): boolean {
+  return event.isComposing || event.keyCode === 229;
+}
+
 /** Whether a key would still leave every character free to be typed. */
 export function isFreeToUse(key: string): boolean {
   return /^(?:(?:Alt|Shift)-)*F\d{1,2}$/.test(key) || /(?:^|-)(?:Mod|Ctrl|Meta)-/.test(key);

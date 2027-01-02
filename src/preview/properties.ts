@@ -1,5 +1,6 @@
 import { type EditorView, WidgetType } from "@codemirror/view";
 import { iconMarkup } from "../icons";
+import { isComposing } from "../keys";
 import {
   add,
   type Change,
@@ -287,7 +288,7 @@ class PropertiesView {
     };
     field.addEventListener("focusout", commit);
     field.addEventListener("keydown", (event) => {
-      if (event.isComposing) return;
+      if (isComposing(event)) return;
       if (event.key === "," || event.key === "Enter") {
         if (!commit() && event.key === "Enter") return;
         event.preventDefault();
@@ -315,7 +316,7 @@ class PropertiesView {
     };
     field.addEventListener("focusout", () => finish(false));
     field.addEventListener("keydown", (event) => {
-      if (event.isComposing || !["Enter", "Tab", "Escape"].includes(event.key)) return;
+      if (isComposing(event) || !["Enter", "Tab", "Escape"].includes(event.key)) return;
       event.preventDefault();
       event.stopPropagation();
       if (event.key === "Escape") field.textContent = "";
@@ -328,7 +329,7 @@ class PropertiesView {
   }
 
   #key(event: KeyboardEvent): void {
-    if (event.isComposing || !(event.target instanceof HTMLElement)) return;
+    if (isComposing(event) || !(event.target instanceof HTMLElement)) return;
     const { target } = event;
     if (event.key === "Escape") {
       event.preventDefault();

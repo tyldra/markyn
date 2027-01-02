@@ -1,6 +1,6 @@
 <script lang="ts">
 import { tick } from "svelte";
-import { commands, displayKey, systemCommands } from "../keys";
+import { commands, displayKey, isComposing, systemCommands } from "../keys";
 import type { Session } from "../session.svelte";
 import { builtInThemes } from "../themes";
 
@@ -91,6 +91,7 @@ async function move(step: number): Promise<void> {
 }
 
 function onkeydown(event: KeyboardEvent): void {
+  if (isComposing(event)) return;
   if (event.key === "ArrowDown") void move(1);
   else if (event.key === "ArrowUp") void move(-1);
   else if (event.key === "Enter") choose(found[selected]);
