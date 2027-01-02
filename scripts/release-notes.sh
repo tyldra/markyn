@@ -3,8 +3,7 @@
 #
 # Usage: scripts/release-notes.sh <version> [--draft]
 #
-# --draft takes what scripts/changelog.sh has for the next release when the version has no section yet, for
-# dry runs.
+# --draft takes the Unreleased section when the version has none yet, for dry runs.
 #
 # Fails when the section is missing or has no Action needed and, after 1.2.0, when it does not open with
 # one sentence in bold that sums the release up.
@@ -20,7 +19,7 @@ section() {
 notes=$(section "## [$version]")
 draft=false
 if [ -z "$notes" ] && [ "${2:-}" = --draft ]; then
-  notes=$(scripts/changelog.sh print)
+  notes=$(section '## [Unreleased]')
   draft=true
 fi
 if [ -z "$notes" ]; then
@@ -31,7 +30,7 @@ grep -q '^### Action needed' <<<"$notes" || {
   echo "release-notes.sh: the section of $version has no Action needed" >&2
   exit 1
 }
-# Versions up to 1.2.0 stay as published, and a draft gets its summary with its version.
+# Versions up to 1.2.0 stay as published, and Unreleased gets its summary with its version.
 after_1_2_0() {
   local major minor patch
   IFS=. read -r major minor patch <<<"$1"

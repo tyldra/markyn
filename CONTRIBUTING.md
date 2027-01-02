@@ -53,9 +53,9 @@ run `scripts/check.sh page rust app`.
 1. Fork the repository, branch from `main` and keep to one purpose.
 2. Add a test that fails without the change.
 3. For anything visible, add before and after screenshots, light and dark.
-4. Add a small file to [`changelog.d/`](changelog.d/README.md) when users will notice. Say what they now
-   see, and end it with `by @your-handle` to be credited. Leave `CHANGELOG.md` alone. CI asks for the
-   file on every `feat`, `fix` and `perf`. If users will not notice, put `No changelog:` and the reason
+4. Add a line to `CHANGELOG.md` under Unreleased when users will notice. Say what they now see, and link
+   your pull request once it has a number: the release finds whom to credit through that link. CI asks for
+   the line on every `feat`, `fix` and `perf`. If users will not notice, put `No changelog:` and the reason
    on a line of the description instead.
 5. Run `scripts/check.sh`.
 6. Open a pull request and fill in its template. Link the issue with `Closes #<number>`.

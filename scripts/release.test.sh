@@ -21,10 +21,10 @@ if [[ "$(scripts/release-notes.sh 1.0.0)" == */compare/* ]]; then fail 'the firs
 
 # A copy of the script with a changelog of its own.
 mkdir "$work/scripts"
-cp scripts/release-notes.sh scripts/changelog.sh "$work/scripts/"
+cp scripts/release-notes.sh "$work/scripts/"
 action='### Action needed\n\nNone. This release needs no changes from you.\n\n### Fixed\n\n- It stays.\n'
 printf '## [Unreleased]\n\n%b' "$action" >"$work/CHANGELOG.md"
-"$work/scripts/release-notes.sh" 1.2.1 --draft >/dev/null || fail 'a dry run asked for the summary of a version that has none yet'
+"$work/scripts/release-notes.sh" 1.2.1 --draft >/dev/null || fail 'a dry run asked Unreleased for its summary'
 printf '## [1.2.1]\n\n%b' "$action" >"$work/CHANGELOG.md"
 if "$work/scripts/release-notes.sh" 1.2.1 >/dev/null 2>&1; then fail 'a version without a summary passed'; fi
 printf '## [1.2.1]\n\n**It stays.**\n\n%b' "$action" >"$work/CHANGELOG.md"
