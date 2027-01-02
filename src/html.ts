@@ -10,7 +10,7 @@ export interface RenderContext {
   readonly remoteImages: boolean;
   readonly mediaBase: string;
   /** The document is MDX, whose components are shown as code. */
-  readonly mdx?: boolean;
+  readonly mdx: boolean;
 }
 
 const markdown = new MarkdownIt({ html: true, linkify: true });
