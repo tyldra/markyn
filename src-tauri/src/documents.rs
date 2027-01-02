@@ -53,9 +53,20 @@ pub struct Quitting {
     on: AtomicBool,
     uninstall: AtomicBool,
     restart: AtomicBool,
+    ending: AtomicBool,
 }
 
 impl Quitting {
+    /// The app is about to end, maybe after putting a new version in place, which takes a moment.
+    /// True once, so nothing is installed twice or cut short.
+    pub fn end(&self) -> bool {
+        !self.ending.swap(true, Ordering::Relaxed)
+    }
+
+    pub fn is_ending(&self) -> bool {
+        self.ending.load(Ordering::Relaxed)
+    }
+
     #[cfg(target_os = "macos")]
     pub fn begin(&self) {
         self.on.store(true, Ordering::Relaxed);
@@ -325,6 +336,16 @@ mod tests {
         let documents = Documents::default();
         documents.read("main", &path).unwrap();
         (folder, path, documents)
+    }
+
+    #[test]
+    fn the_app_ends_once_and_nothing_stops_that() {
+        let quitting = Quitting::default();
+        assert!(!quitting.is_ending());
+        assert!(quitting.end());
+        quitting.cancel();
+        assert!(quitting.is_ending());
+        assert!(!quitting.end());
     }
 
     #[test]

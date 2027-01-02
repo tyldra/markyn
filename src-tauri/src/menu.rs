@@ -23,6 +23,7 @@ mod mac {
     use tauri::{AppHandle, Emitter, Manager, Wry};
 
     use crate::customization::Customization;
+    use crate::documents::Quitting;
     use crate::recent::Recent;
     use crate::updates::{self, Updates};
     use crate::{commands, windows};
@@ -323,14 +324,13 @@ mod mac {
         if app.webview_windows().is_empty() {
             // No window is left whose closing would put a downloaded version in place.
             if app.state::<Updates>().is_ready() {
-                let app = app.clone();
-                tauri::async_runtime::spawn_blocking(move || updates::finish(&app, false));
-            } else {
+                updates::finish(app, false);
+            } else if !app.state::<Quitting>().is_ending() {
                 app.exit(0);
             }
             return;
         }
-        app.state::<crate::documents::Quitting>().begin();
+        app.state::<Quitting>().begin();
         windows::close_all(app);
     }
 

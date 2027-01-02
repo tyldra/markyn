@@ -602,8 +602,16 @@ pub fn restart(app: &AppHandle) {
     windows::close_all(app);
 }
 
-/// Puts the new version in place of this one, once every window has closed, and ends the app.
+/// Puts the new version in place of this one, once every window has closed, and ends the app. A second
+/// call changes nothing, as ending the app halfway could leave it without its program.
 pub fn finish(app: &AppHandle, restart: bool) {
+    if app.state::<Quitting>().end() {
+        let app = app.clone();
+        tauri::async_runtime::spawn_blocking(move || install_and_end(&app, restart));
+    }
+}
+
+fn install_and_end(app: &AppHandle, restart: bool) {
     let updates = app.state::<Updates>();
     // Automatic updates may have been turned off after the download.
     let goes_in = restart || updates.lock().wanted || installs_by_itself(app);
