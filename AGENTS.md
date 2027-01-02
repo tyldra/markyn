@@ -25,6 +25,8 @@ publish a release only when the user asks.
 - Every entry in `CHANGELOG.md` links its pull request: `scripts/credits.sh` finds whom to credit
   through that link, and checks nothing without it. On release, that version opens with one bold sentence
   that sums it up, then Action needed. `scripts/changelog-check.sh` checks all of it in every pull request.
+- README download links name the version. Move them to the new one right after a release is out, not in
+  the release pull request: the files do not exist before. The same script refuses older links.
 - Colors come from the `--md-*` properties in `public/themes`. A new one goes in every theme there.
 - A path that no list in `scripts/ci-scope.sh` names makes CI run everything. Add it to a list, with
   a case in `scripts/ci-scope.test.sh`.
