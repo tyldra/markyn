@@ -66,6 +66,7 @@ scripts() {
   scripts/ci-scope.test.sh
   scripts/together.test.sh
   scripts/release.test.sh
+  scripts/changelog-check.test.sh
   actionlint
   zizmor --offline .github
 }

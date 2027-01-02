@@ -4,6 +4,9 @@
 # Usage: scripts/release-notes.sh <version> [--draft]
 #
 # --draft takes the Unreleased section when the version has none yet, for dry runs.
+#
+# Fails when the section is missing or has no Action needed and, after 1.2.0, when it does not open with
+# one sentence in bold that sums the release up.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 version=${1:?Usage: scripts/release-notes.sh <version> [--draft]}
@@ -14,7 +17,11 @@ section() {
     take { print }' CHANGELOG.md
 }
 notes=$(section "## [$version]")
-if [ -z "$notes" ] && [ "${2:-}" = --draft ]; then notes=$(section '## [Unreleased]'); fi
+draft=false
+if [ -z "$notes" ] && [ "${2:-}" = --draft ]; then
+  notes=$(section '## [Unreleased]')
+  draft=true
+fi
 if [ -z "$notes" ]; then
   echo "release-notes.sh: CHANGELOG.md has nothing about $version" >&2
   exit 1
@@ -23,6 +30,19 @@ grep -q '^### Action needed' <<<"$notes" || {
   echo "release-notes.sh: the section of $version has no Action needed" >&2
   exit 1
 }
+# Versions up to 1.2.0 stay as published, and Unreleased gets its summary with its version.
+after_1_2_0() {
+  local major minor patch
+  IFS=. read -r major minor patch <<<"$1"
+  ((major > 1 || (major == 1 && (minor > 2 || (minor == 2 && patch > 0)))))
+}
+if [ "$draft" = false ] && after_1_2_0 "$version"; then
+  first=$(sed -n '/[^[:space:]]/{p;q;}' <<<"$notes")
+  [[ $first =~ ^\*\*.+\*\*$ ]] || {
+    echo "release-notes.sh: the section of $version must open with one sentence in bold, on one line, that sums it up" >&2
+    exit 1
+  }
+fi
 # GitHub shows a line break where the file only wraps.
 awk '
   function flush() { if (held != "") print held; held = "" }

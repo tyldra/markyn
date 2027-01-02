@@ -19,6 +19,17 @@ notes=$(scripts/release-notes.sh 1.1.0)
 [[ "$notes" == *'not notarized'* ]] || fail 'the notes do not say that the systems stop the first start'
 if [[ "$(scripts/release-notes.sh 1.0.0)" == */compare/* ]]; then fail 'the first version is compared with nothing'; fi
 
+# A copy of the script with a changelog of its own.
+mkdir "$work/scripts"
+cp scripts/release-notes.sh "$work/scripts/"
+action='### Action needed\n\nNone. This release needs no changes from you.\n\n### Fixed\n\n- It stays.\n'
+printf '## [Unreleased]\n\n%b' "$action" >"$work/CHANGELOG.md"
+"$work/scripts/release-notes.sh" 1.2.1 --draft >/dev/null || fail 'a dry run asked Unreleased for its summary'
+printf '## [1.2.1]\n\n%b' "$action" >"$work/CHANGELOG.md"
+if "$work/scripts/release-notes.sh" 1.2.1 >/dev/null 2>&1; then fail 'a version without a summary passed'; fi
+printf '## [1.2.1]\n\n**It stays.**\n\n%b' "$action" >"$work/CHANGELOG.md"
+[[ "$("$work/scripts/release-notes.sh" 1.2.1)" == *'**It stays.**'* ]] || fail 'the notes lost the summary'
+
 printf '## [9.9.9]\n\n- A change without a link.\n' >"$work/changelog.md"
 said=$(GITHUB_REPOSITORY=tyldra/markyn scripts/credits.sh 9.9.9 "$work/changelog.md")
 [[ "$said" == *"nobody's credit was checked"* ]] || fail "credits.sh hid that it checked nothing: $said"

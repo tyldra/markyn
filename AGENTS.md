@@ -23,7 +23,8 @@ publish a release only when the user asks.
 - `bun test test/table.test.ts` runs one test file, `scripts/check.sh page` one part of the checks.
 - happy-dom cannot test HTML cleaning; `src/smoke.ts` does.
 - Every entry in `CHANGELOG.md` links its pull request: `scripts/credits.sh` finds whom to credit
-  through that link, and checks nothing without it.
+  through that link, and checks nothing without it. On release, that version opens with one bold sentence
+  that sums it up, then Action needed. `scripts/changelog-check.sh` checks all of it in every pull request.
 - Colors come from the `--md-*` properties in `public/themes`. A new one goes in every theme there.
 - A path that no list in `scripts/ci-scope.sh` names makes CI run everything. Add it to a list, with
   a case in `scripts/ci-scope.test.sh`.
