@@ -1996,7 +1996,7 @@ dependencies = [
 
 [[package]]
 name = "markyn"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "dirs",
  "mime_guess",
