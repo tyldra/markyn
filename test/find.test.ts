@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { SearchQuery } from "@codemirror/search";
+import { openSearchPanel, SearchQuery, setSearchQuery } from "@codemirror/search";
 import { EditorState } from "@codemirror/state";
-import { describeMatches, findMatches } from "../src/find";
+import { EditorView } from "@codemirror/view";
+import { describeMatches, find, findMatches } from "../src/find";
 
 const state = EditorState.create({ doc: "one two One\ntwo a.b axb" });
 const say = (search: string, at = 0, options = {}) => {
@@ -31,4 +32,20 @@ describe("find", () => {
     expect(say("zebra")).toBe("No results");
     expect(say("(", 0, { regexp: true })).toBe("Not valid");
   });
+});
+
+test("Enter that accepts a word of an input method does not leave the field", () => {
+  const view = new EditorView({ doc: "一 一", extensions: find, parent: document.body });
+  openSearchPanel(view);
+  view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: "一", literal: true })) });
+  const before = view.state.selection.main;
+  const field = view.dom.querySelector("input");
+  const press = (keyCode: number) =>
+    field?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", keyCode, bubbles: true }));
+  // WebKit sends it after the composition has ended.
+  press(229);
+  expect(view.state.selection.main.eq(before)).toBe(true);
+  press(13);
+  expect(view.state.selection.main.eq(before)).toBe(false);
+  view.destroy();
 });

@@ -20,6 +20,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { iconMarkup } from "./icons";
+import { isComposing } from "./keys";
 
 /** Counting stops here, so a single letter in a huge file stays quick. */
 const countLimit = 10_000;
@@ -235,7 +236,7 @@ class FindBar implements Panel {
   }
 
   #key(event: KeyboardEvent): void {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (runScopeHandlers(this.#view, event, "search-panel")) {
       event.preventDefault();
     } else if (event.key === "Enter" && event.target instanceof HTMLInputElement) {

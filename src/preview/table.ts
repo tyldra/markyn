@@ -2,6 +2,7 @@ import { isolateHistory } from "@codemirror/commands";
 import { type EditorView, WidgetType } from "@codemirror/view";
 import { renderFragment } from "../html";
 import { iconMarkup, iconName } from "../icons";
+import { isComposing } from "../keys";
 import type { PreviewOptions } from "./state";
 import {
   type Align,
@@ -472,7 +473,7 @@ export class TableView {
   #keydown(event: KeyboardEvent): void {
     const at = this.#active;
     const cell = at && this.#cell(at.row, at.column);
-    if (!at || !cell || !this.#table || event.isComposing) return;
+    if (!at || !cell || !this.#table || isComposing(event)) return;
     const rows = this.#table.rows.length;
     const columns = this.#table.align.length;
     const { row, column } = at;

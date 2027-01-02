@@ -17,7 +17,7 @@ import { edits } from "./format";
 import type { Heading } from "./headings";
 import { iconStyles } from "./icons";
 import { imageMarkdown, pictureName, picturesIn, tooLarge, webPictureIn } from "./images";
-import { commands, matches, parseKey, systemCommands } from "./keys";
+import { commands, isComposing, matches, parseKey, systemCommands } from "./keys";
 import { activeTable } from "./preview/table";
 import { releasePage, type UpdateState } from "./updates";
 import { relativePath } from "./urls";
@@ -146,6 +146,11 @@ export class Session {
   /** The page that stands in place of the document, if any. */
   get page(): "settings" | null {
     return this.panel === "settings" ? this.panel : null;
+  }
+
+  /** A dialog is open over the window and has the keyboard. */
+  get covered(): boolean {
+    return ["palette", "files", "recent", "rename"].includes(this.panel ?? "");
   }
 
   keyFor(id: string, fallback: string): string {
@@ -706,7 +711,7 @@ export class Session {
   handleKey(event: KeyboardEvent): void {
     this.#lastKey = Date.now();
     // The dialog has the keyboard, and closes itself with Esc.
-    if (event.isComposing || this.offer) return;
+    if (isComposing(event) || this.offer) return;
     if (this.recorder) {
       event.preventDefault();
       event.stopPropagation();

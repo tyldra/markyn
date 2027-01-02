@@ -9,7 +9,7 @@ const hint = (title: string, id: string, key: string) =>
   `${title} (${displayKey(session.keyFor(id, key), session.mac)})`;
 </script>
 
-<header id="title-bar" data-tauri-drag-region>
+<header id="title-bar" data-tauri-drag-region inert={session.covered}>
 {#if session.page}
   <div class="name" data-tauri-drag-region>
     <span class="file">Settings</span>
