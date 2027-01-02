@@ -19,7 +19,7 @@ import { iconStyles } from "./icons";
 import { imageMarkdown, pictureName, picturesIn, tooLarge, webPictureIn } from "./images";
 import { commands, isComposing, matches, parseKey, systemCommands } from "./keys";
 import { activeTable } from "./preview/table";
-import { releasePage, type UpdateState } from "./updates";
+import { isNewer, type News, type UpdateState } from "./updates";
 import { relativePath } from "./urls";
 
 export type Panel = "palette" | "files" | "recent" | "look" | "settings" | "rename" | null;
@@ -77,6 +77,8 @@ export class Session {
   update: UpdateState = $state.raw({ kind: "idle" });
   /** Whether this window offers the new version. */
   offer = $state(false);
+  /** What is new, the first time this version runs. It comes before an offer. */
+  news: News | null = $state.raw(null);
   notice: Notice | null = $state.raw(null);
   headings: readonly Heading[] = $state.raw([]);
   topPosition = $state(0);
@@ -201,7 +203,7 @@ export class Session {
     });
     host.onUpdateFound(() => this.#offerUpdate());
     if (this.#start.updateFound) this.offer = true;
-    this.#tellReplaced();
+    this.#report(this.#tellNews(), "Could not show what is new");
     host.onCloseRequested(() => this.#report(this.#close(), "Could not close the window"));
     const opened = this.#start.folder ? this.#openReadme() : Promise.resolve();
     this.#report(opened, "Could not open the file");
@@ -216,20 +218,25 @@ export class Session {
     return () => editor.view.destroy();
   }
 
-  /** An update that went in by itself says so once. */
-  #tellReplaced(): void {
-    if (this.#start.replaced === null || this.notice) return;
-    const page = releasePage(this.version);
-    this.notice = {
-      text: `This is Markyn ${this.version} now. You had ${this.#start.replaced}.`,
-      actions: [{ title: "What’s New", run: () => this.openLink(page) }],
-      close: "Done",
-    };
+  /** After an update, however it went in, one window says once what it brought. */
+  async #tellNews(): Promise<void> {
+    const from = this.#start.replaced;
+    if (from === null || !isNewer(this.version, from)) return;
+    const [{ releaseNotes }, { default: changelog }] = await Promise.all([
+      import("./changelog"),
+      import("../CHANGELOG.md?raw"),
+    ]);
+    this.news = { from, notes: releaseNotes(changelog, this.version) };
+  }
+
+  closeNews(): void {
+    this.news = null;
+    this.#focusText();
   }
 
   /** A command must not change a document that a page or the offer of an update covers. */
   #canRun(id: string): boolean {
-    return (this.page === null && !this.offer) || /^(?:app|file)\./.test(id);
+    return (this.page === null && !this.offer && !this.news) || /^(?:app|file)\./.test(id);
   }
 
   run(id: string): void {
@@ -426,8 +433,13 @@ export class Session {
 
   #closeOffer(): void {
     this.offer = false;
+    this.#focusText();
+  }
+
+  /** Once what covered the text is gone, as it cannot be focused before. */
+  #focusText(): void {
     void tick().then(() => {
-      if (this.panel === null) this.#editor?.view.focus();
+      if (this.panel === null && !this.offer) this.#editor?.view.focus();
     });
   }
 

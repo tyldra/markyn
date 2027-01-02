@@ -1,18 +1,22 @@
 <script lang="ts">
 import icon from "../../src-tauri/icons/128x128@2x.png";
+import { firstSentence } from "../changelog";
 import type { Session } from "../session.svelte";
-import { releasePage } from "../updates";
+import { type News, releasePage } from "../updates";
 
-const { session }: { session: Session } = $props();
+/** With news, it says what this version brought instead of offering the next one. */
+const { session, news }: { session: Session; news?: News } = $props();
 const state = $derived(session.update);
 const version = $derived("version" in state ? state.version : null);
 const working = $derived(state.kind === "downloading" || state.kind === "installing");
 
 const title = $derived.by(() => {
+  if (news) return `What’s new in Markyn ${session.version}`;
   if (working) return "Updating Markyn";
   return state.kind === "failed" ? "Markyn was not updated" : "A new Markyn is here";
 });
 const summary = $derived.by(() => {
+  if (news) return `Updated from ${news.from}`;
   if (working) return `Version ${version}`;
   if (state.kind === "failed") return `You still have ${session.version}. Nothing was changed.`;
   return `Version ${version}. You have ${session.version}.`;
@@ -26,10 +30,27 @@ function show(dialog: HTMLDialogElement): void {
 
 function cancel(event: Event): void {
   event.preventDefault();
-  if (state.kind === "downloading") session.cancelUpdate();
+  if (news) session.closeNews();
+  else if (state.kind === "downloading") session.cancelUpdate();
   else if (state.kind !== "installing") session.postponeUpdate();
 }
 </script>
+
+{#snippet changes(lines: readonly string[])}
+  {#if lines.length > 0}
+    <ul>
+      {#each lines as line, index (index)}
+        <li>{line}</li>
+      {/each}
+    </ul>
+  {/if}
+{/snippet}
+
+{#snippet everything(version: string)}
+  <button type="button" class="link" onclick={() => session.openLink(releasePage(version))}
+    >Everything that’s new</button
+  >
+{/snippet}
 
 <dialog
   id="update"
@@ -45,7 +66,19 @@ function cancel(event: Event): void {
       <p>{summary}</p>
     </div>
   </header>
-  {#if working}
+  {#if news}
+    {#if news.notes?.action}
+      <p class="reason"><strong>Action needed.</strong> {news.notes.action}</p>
+    {/if}
+    {#if news.notes?.summary}
+      <p class="reason">{news.notes.summary}</p>
+    {/if}
+    {@render changes(news.notes?.changes.slice(0, 6) ?? [])}
+    {@render everything(session.version)}
+    <footer>
+      <button type="button" class="main" onclick={() => session.closeNews()}>Continue</button>
+    </footer>
+  {:else if working}
     <progress
       max="100"
       value={state.kind === "downloading" ? (state.percent ?? undefined) : undefined}
@@ -73,18 +106,8 @@ function cancel(event: Event): void {
       <button type="button" class="main" onclick={() => session.installUpdate()}>Try Again</button>
     </footer>
   {:else if state.kind === "available" || state.kind === "ready"}
-    {#if state.notes.length > 0}
-      <ul>
-        {#each state.notes as note, index (index)}
-          <li>{note}</li>
-        {/each}
-      </ul>
-    {/if}
-    <button
-      type="button"
-      class="link"
-      onclick={() => session.openLink(releasePage(state.version))}>Everything that’s new</button
-    >
+    {@render changes(state.notes.map(firstSentence))}
+    {@render everything(state.version)}
     {#if state.kind === "available" && state.way === "package"}
       <p class="small">Your system asks for your password, as it does for every package.</p>
     {/if}

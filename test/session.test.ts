@@ -30,8 +30,8 @@ afterEach(() => {
   for (const clean of cleanups.splice(0)) clean();
 });
 
-function open() {
-  const session = new Session(start);
+function open(changed: Partial<Start> = {}) {
+  const session = new Session({ ...start, ...changed });
   const calls: string[] = [];
   const watch = (name: "updateSettings" | "close" | "keepOpen", answer: () => Promise<unknown>) => {
     const spy = spyOn(host, name).mockImplementation((...values: unknown[]) => {
@@ -69,6 +69,20 @@ test("a window whose settings cannot be written stays open once, and says why", 
   session.run("file.close");
   await soon();
   expect(calls.at(-1)).toBe("close");
+});
+
+test("what is new shows once after an update, before an offer, and not after going back", async () => {
+  const { session } = open({ version: "1.2.0", replaced: "1.1.0", updateFound: true });
+  await soon();
+  expect(session.news?.from).toBe("1.1.0");
+  expect(session.news?.notes?.changes).not.toBeEmpty();
+  session.closeNews();
+  expect(session.news).toBeNull();
+  expect(session.offer).toBe(true);
+
+  const older = open({ version: "1.1.0", replaced: "1.2.0" });
+  await soon();
+  expect(older.session.news).toBeNull();
 });
 
 test("a list of what uninstalling removes that cannot be read is reported", async () => {
