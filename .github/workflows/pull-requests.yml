@@ -85,6 +85,7 @@ jobs:
               # What builds, signs, tests and lists a release.
               scripts/package*.sh | scripts/join-mac.sh | scripts/rpm-vendor.sh | scripts/quicklook.sh | src-tauri/quicklook/* | scripts/e2e-test.sh | scripts/update-feed.sh | scripts/cask.sh | scripts/unpin.sh | scripts/check-cask.sh) return 0 ;;
               scripts/version.sh | scripts/release-notes.sh | scripts/credits.sh) return 0 ;;
+              scripts/notices.*) return 0 ;;
             esac
             return 1
           }

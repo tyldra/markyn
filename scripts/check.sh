@@ -4,7 +4,7 @@
 # Usage: scripts/check.sh [stage...]     Stages: page rust app scripts (default: these four)
 #
 #   page     lint, types, tests and build of the TypeScript and Svelte page
-#   rust     format, Clippy and tests of the app around it
+#   rust     format, Clippy and tests of the app around it, and the licenses of what goes into it
 #   app      build the app and check it in its real web view, light and dark, without a window
 #   native   the part of rust that differs between systems: Clippy and tests
 #   open     the part of app that does: every element, saving, and on a Mac Quick Look
@@ -27,6 +27,7 @@ page() {
 
 rust() {
   cargo fmt --manifest-path src-tauri/Cargo.toml --check
+  bun scripts/notices.ts src-tauri/target/notices.txt
   native
 }
 

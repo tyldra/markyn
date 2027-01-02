@@ -44,6 +44,10 @@ wait_for() {
   done
   echo "ok: $what"
 }
+# The licenses of Markyn and of what is built into it.
+has_licenses() {
+  [ -s "$1/LICENSE.txt" ] && [ -s "$1/THIRD-PARTY-NOTICES.txt" ] || fail "no licenses in $1"
+}
 gone() { [ ! -e "$1" ]; }
 all_gone() {
   local place
@@ -94,6 +98,7 @@ case $(uname -s) in
     tar -xzf "$new/markyn-$version-macos.app.tar.gz" -C /Applications
     is_version || fail "the archive holds another version"
     codesign --verify --strict --verbose=2 "$app"
+    has_licenses "$app/Contents/Resources"
     rm -rf "$app"
 
     say 'The disk image'
@@ -108,6 +113,7 @@ case $(uname -s) in
     picture disk-image
     hdiutil detach -quiet /Volumes/Markyn || hdiutil detach -quiet -force /Volumes/Markyn
     codesign --verify --strict "$app"
+    has_licenses "$app/Contents/Resources"
     [ "$(lipo -archs "$program" | wc -w | tr -d ' ')" = 2 ] || fail 'not for both kinds of Mac'
     types=$(plutil -extract CFBundleDocumentTypes raw "$app/Contents/Info.plist")
     for ((type = 0; type < types; type++)); do
@@ -198,6 +204,8 @@ case $(uname -s) in
     say 'The AppImage'
     cp "$new/markyn-$version-linux-$(uname -m).AppImage" "$program"
     chmod +x "$program"
+    (cd "$work" && "$program" --appimage-extract 'usr/lib/Markyn/*' >/dev/null)
+    has_licenses "$work/squashfs-root/usr/lib/Markyn"
     "$program" "$page" >"$work/app.log" 2>&1 &
     wait_for 60 'the app to open' running
     sleep 12
@@ -221,6 +229,7 @@ case $(uname -s) in
     say 'The installer'
     MSYS_NO_PATHCONV=1 "$new/markyn-$version-windows-x86_64-setup.exe" /S
     wait_for 60 'the app to be installed' is_version
+    has_licenses "$folder"
     "$program" "$page" &
     wait_for 30 'the app to open' running
     sleep 12

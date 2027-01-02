@@ -22,12 +22,15 @@ expect 'false false false false' .github/ISSUE_TEMPLATE/bug_report.yml .github/M
 expect 'true false false false' demo/Everything.md
 expect 'true false false false' src/editor.ts
 expect 'true false false false' public/themes/nord-dark.css test/find.test.ts index.html
-expect 'true false false false' bun.lock bunfig.toml biome.json tsconfig.json vite.config.ts .editorconfig .gitignore
+expect 'true false false false' bunfig.toml biome.json tsconfig.json vite.config.ts .editorconfig .gitignore
 expect 'false true true false' src-tauri/src/main.rs rust-toolchain.toml
 # Read by the page and the app.
 expect 'true true true false' src/commands.json
 expect 'true true true false' examples/user.css
 expect 'true true true false' package.json
+expect 'true true true false' bun.lock
+expect 'true true true false' scripts/notices.ts
+expect 'true false false false' scripts/notices.test.ts
 # Shown by a Mac only.
 expect 'true false true false' quicklook.html src/quicklook.ts
 expect 'false false true false' src-tauri/quicklook/Preview.swift

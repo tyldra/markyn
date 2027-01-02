@@ -22,7 +22,7 @@ is_full() {
 is_page() {
   case $1 in
     src/* | public/* | test/* | demo/* | examples/* | *.html | scripts/smoke.sh | scripts/together.sh) return 0 ;;
-    package.json | bun.lock | bunfig.toml | biome.json | tsconfig.json | vite.config.ts) return 0 ;;
+    scripts/notices*.ts | package.json | bun.lock | bunfig.toml | biome.json | tsconfig.json | vite.config.ts) return 0 ;;
     .editorconfig | .gitignore) return 0 ;;
   esac
   return 1
@@ -33,7 +33,9 @@ is_rust() {
     # uninstall.rs builds it into the app.
     scripts/unpin.sh) return 0 ;;
     src-tauri/quicklook/* | src-tauri/dmg/*) return 1 ;;
-    src-tauri/* | rust-toolchain.toml | src/commands.json | examples/* | package.json) return 0 ;;
+    src-tauri/* | rust-toolchain.toml | src/commands.json | examples/*) return 0 ;;
+    # The licenses of what goes into the app.
+    scripts/notices.ts | package.json | bun.lock) return 0 ;;
   esac
   return 1
 }
