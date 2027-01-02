@@ -729,12 +729,16 @@ button {
 }
 
 /* A new theme arrives everywhere at once. */
-[data-switching] :is(*, ::before, ::after) {
+[data-switching] *,
+[data-switching] ::before,
+[data-switching] ::after {
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(*, ::before, ::after) {
+  *,
+  ::before,
+  ::after {
     animation: none !important;
     transition: none !important;
   }
