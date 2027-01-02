@@ -7,7 +7,9 @@ labels:
 body:
   - type: markdown
     attributes:
-      value: Want to build it yourself? Say so, and wait for a yes before you write it.
+      value: |
+        Title: what you want to do, such as "See the word count while I write".
+        Want to build it yourself? Say so, and wait for a yes before you write it.
   - type: dropdown
     id: area
     attributes:

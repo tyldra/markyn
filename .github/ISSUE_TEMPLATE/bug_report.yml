@@ -8,6 +8,7 @@ body:
   - type: markdown
     attributes:
       value: |
+        Title: what goes wrong and when, such as "The cursor jumps when I edit a table".
         One problem per report. [Already reported](https://github.com/tyldra/markyn/issues)? Add what you saw to that issue instead.
         Security problem? Report it [privately](https://github.com/tyldra/markyn/security/advisories/new), not here.
   - type: dropdown
