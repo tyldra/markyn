@@ -1,89 +1,74 @@
 # Contributing to Markyn
 
-Bug reports, ideas, themes and pull requests are welcome.
+People open the only copy of their notes in Markyn. Saving may change the lines they edited and
+nothing else, and a change that breaks that is not merged, whatever else it does.
 
-## Before you start
+## Bug reports help most
 
-- The [Code of Conduct](CODE_OF_CONDUCT.md) applies everywhere the project operates.
-- Search the [existing issues](https://github.com/tyldra/markyn/issues) first.
-- For more than a small fix, open an issue and agree on the approach before writing code.
-- Report security problems through [SECURITY.md](SECURITY.md), never in public.
+Use the [bug form](https://github.com/tyldra/markyn/issues/new/choose) and include the smallest
+piece of Markdown that still shows the problem. One problem per issue. If it is already reported,
+add what you saw there instead.
+
+## Pull requests
+
+Send one for a bug you hit, or for a theme. Open an issue and wait for a yes before a new feature, a
+new dependency, or changing how something already behaves.
+
+A pull request can follow every rule here and still be closed.
+
+## Write it yourself
+
+Use whatever tools you like. You answer for every line: read it, run it and be able to explain it.
+Write the issue, the description and your replies yourself, and keep them short; translation help is
+fine. These are closed without a long explanation: a problem you never hit or reproduced, code you
+can't explain, and anything an unattended agent opened.
 
 ## Set up
 
-Install [Bun](https://bun.sh), [Rust](https://rustup.rs) and
-[Tauri's system packages](https://tauri.app/start/prerequisites/). Then:
+Install [Bun](https://bun.sh), [Rust](https://rustup.rs) and [Tauri's system
+packages](https://tauri.app/start/prerequisites/).
 
 ```sh
 git clone https://github.com/tyldra/markyn.git
 cd markyn
 bun install
-bun run demo
+./scripts/check.sh
 ```
 
-| Command | What it does |
-| --- | --- |
-| `bun run demo [file.md]` | Runs the app with temporary settings |
-| `MARKYN_FILE=demo/README.md bun run dev` | Runs only the page, in a browser at `http://127.0.0.1:5317`. It cannot save |
-| `bun test` | Page tests |
-| `bun run fix` | Fixes formatting |
-| `scripts/smoke.sh file.md dark` | Opens a file in the real app without a window and reports what loaded |
-| `scripts/check.sh` | Everything CI runs. One part: `scripts/check.sh page`. CI runs the parts your change needs: the page on Linux, and the Rust side on Linux, macOS and Windows |
-| `scripts/ci-scope.sh areas origin/main` | Which parts CI will run for your branch |
+`./scripts/check.sh` runs what CI runs; add a name, such as `page`, for one part.
+[docs/development.md](docs/development.md) has the other commands and says where things are.
 
-`bun run app` runs the app with live reload, but with your real Markyn settings. Set
-`MARKYN_CONFIG_DIR` to a folder of your own to keep them apart.
+### Keep your own settings out of it
 
-The `scripts` part of the check needs [ShellCheck](https://www.shellcheck.net),
-[actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh). Without them,
-run `scripts/check.sh page rust app`.
+`bun run demo` runs the app with temporary settings. `bun run app` reloads as you work but uses your
+real ones, unless `MARKYN_CONFIG_DIR` names another folder.
 
-## How it fits together
+## The change
 
-- `src/`: the page. [CodeMirror 6](https://codemirror.net) holds the Markdown text itself, and
-  `src/preview/` only decorates it. Nothing converts the document to another form and back; that is
-  what keeps files unchanged.
-- `src/bridge.ts`: every call between the page and the app.
-- `src-tauri/`: the app in Rust. Files, the customization folder, menus and windows.
-- `src/commands.json`: every command and default shortcut, read by both.
-- `public/themes/`: the built-in themes, listed in `src/themes.ts`.
-
-## Make a change
-
-1. Fork the repository, branch from `main` and keep to one purpose.
-2. Add a test that fails without the change.
-3. For anything visible, add before and after screenshots, light and dark.
-4. Add a line to `CHANGELOG.md` under Unreleased when users will notice. Say what they now see, and link
-   your pull request once it has a number: the release finds whom to credit through that link. CI asks for
-   the line on every `feat`, `fix` and `perf`. If users will not notice, put `No changelog:` and the reason
-   on a line of the description instead.
-5. Run `scripts/check.sh`.
-6. Open a pull request and fill in its template. Link the issue with `Closes #<number>`.
-
-Pull requests are squash merged, so the title becomes the commit subject. Write it as a
-[Conventional Commit](https://www.conventionalcommits.org), such as
-`fix(tables): keep the cursor in its cell`: one change, imperative, lowercase, no period, at most 64
-characters. The types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
-`chore` and `revert`; `!` marks a breaking change.
-
-Every required check must pass. You are responsible for every line you submit, whatever tools you
-used: read it, test it and be able to explain it.
+- Branch from `main`, one purpose.
+- Add a test that fails without the change, or say why there is none.
+- For anything visible, show before and after, light and dark.
+- If users will notice, add a line to `CHANGELOG.md` under Unreleased: what they now see ("Exports
+  no longer drop images", not "fix buffer reuse"), ending in the pull request link. CI asks for it
+  on every `feat`, `fix` and `perf`; if users won't notice, write `No changelog: <reason>` in the
+  description.
+- Title it `type(scope): summary`, such as `fix(tables): keep the cursor in its cell
+  `: one change by its effect, lowercase, at most 64 characters. It becomes the commit. The types are `feat`, `fix
+  `, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`; `!` marks a
+  breaking change ([Conventional Commits](https://www.conventionalcommits.org/)).
+- Link the issue with `Closes #<number>`, `Refs` for part of it, or `Based on` when you continue
+  someone's pull request. The release credits people from these links.
 
 ## Files only maintainers change
 
-A pull request from anyone not in [`.github/MAINTAINERS`](.github/MAINTAINERS) fails the
-`protected-files` check when it touches one of these. Open an issue describing the change instead.
+The `protected-files` check fails a pull request from anyone not in
+[`.github/MAINTAINERS`](.github/MAINTAINERS) that touches `.github/`, the license and policy files,
+agent instructions, what the app is allowed to do (`src-tauri/tauri.conf.json`,
+`src-tauri/capabilities/`), or the scripts that check, build and release. Open an issue instead. The
+exact list is in [`pull-requests.yml`](.github/workflows/pull-requests.yml).
 
-- `.github/`, the license, and the policy files such as this one.
-- `AGENTS.md` and other agent instructions or settings.
-- The scripts that decide what CI checks.
-- The scripts and folders that build, sign and list a release, the disk image and the Quick Look
-  preview included.
-- `src-tauri/tauri.conf.json` and `src-tauri/capabilities/`, which decide what the app may do.
+## Conduct, security, license
 
-The exact list is in [`pull-requests.yml`](.github/workflows/pull-requests.yml), under `protected()`.
-
-## License
-
-Contributions are under the project's [Apache-2.0 license](LICENSE). Submit only work you have the
-right to license that way.
+The [Code of Conduct](CODE_OF_CONDUCT.md) applies. Report security problems as
+[SECURITY.md](SECURITY.md) says. Contributions are under [Apache-2.0](LICENSE); send only work you
+have the right to license that way.

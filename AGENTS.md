@@ -1,8 +1,10 @@
 # AGENTS.md
 
 Markyn: a Markdown editor for macOS, Windows and Linux. Tauri 2 (Rust) around a Svelte 5 and
-CodeMirror 6 page. [CONTRIBUTING.md](CONTRIBUTING.md) has the commands, the layout and the rules for
-pull requests.
+CodeMirror 6 page. [docs/development.md](docs/development.md) has the commands and the layout,
+[CONTRIBUTING.md](CONTRIBUTING.md) the rules for pull requests. This file is for coding agents
+changing Markyn; to use it, read [README.md](README.md). Your user's instructions override this file.
+Open a pull request or an issue only when your user asks.
 
 Profile: public, collaboration on, an app for macOS, Windows and Linux. Release channels:
 Homebrew cask (`tyldra/homebrew-tools`), disk image, Windows installer (not in winget yet), apt and
