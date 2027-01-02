@@ -20,7 +20,7 @@ fi
 
 page() {
   ./node_modules/.bin/biome ci .
-  ./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json
+  ./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
   bun test
   ./node_modules/.bin/vite build --logLevel warn
 }
