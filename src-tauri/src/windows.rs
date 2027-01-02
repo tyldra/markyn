@@ -13,7 +13,7 @@ use tauri::{
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use crate::customization::Customization;
-use crate::documents::Documents;
+use crate::documents::{Documents, Quitting};
 use crate::folders::Folders;
 use crate::menu;
 use crate::recent::Recent;
@@ -54,6 +54,10 @@ pub fn smoke_report_path() -> Option<PathBuf> {
 /// Shows a file in a window of its own, a folder beside an empty document, or only that
 /// document. Says why when it cannot, and returns whether it is open now.
 pub fn open(app: &AppHandle, path: Option<PathBuf>) -> bool {
+    // The app would end without asking about what was typed in it.
+    if app.state::<Quitting>().is_ending() {
+        return false;
+    }
     let documents = app.state::<Documents>();
     if let Some(window) = path
         .as_deref()

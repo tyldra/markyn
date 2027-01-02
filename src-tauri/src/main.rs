@@ -148,8 +148,7 @@ fn on_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
         {
             api.prevent_exit();
             let restart = app.state::<Quitting>().take_restart();
-            let app = app.clone();
-            tauri::async_runtime::spawn_blocking(move || updates::finish(&app, restart));
+            updates::finish(app, restart);
         }
         #[cfg(target_os = "macos")]
         tauri::RunEvent::Opened { urls } => {
