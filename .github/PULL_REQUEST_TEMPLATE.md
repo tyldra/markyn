@@ -2,8 +2,8 @@
 Title: the commit subject. type(scope): summary, one change, imperative,
 under 64 characters. One problem per pull request; split independent fixes.
 Write in your own words and in prose, not a list of files. Don't hard-wrap
-paragraphs. A change users notice needs its line in CHANGELOG.md, and the docs
-that describe it. CI asks for that line on every feat, fix and perf; if users
+paragraphs. A change users notice needs its file in changelog.d/, and the docs
+that describe it. CI asks for that file on every feat, fix and perf; if users
 will not notice, say so on a line of its own: "No changelog: <reason>". A breaking one has `!` in the title and says here what people
 must do. Report security problems privately (SECURITY.md), not here.
 -->

@@ -5,7 +5,8 @@ Each version's section is its page on GitHub. It opens with one sentence in bold
 would repeat. Then come Action needed (always there; "None. This release needs no changes from you." when
 there is nothing to do), Security, Highlights (3 to 5, only for large releases), Added, Changed, Deprecated,
 Removed and Fixed, without the empty ones. Each entry says what people now see and links its pull request.
-On release, rename Unreleased to [x.y.z] - YYYY-MM-DD and put an empty Unreleased above it.
+New entries go in changelog.d/, a file for each pull request. On release, scripts/changelog.sh release x.y.z
+puts them here, with their links.
 scripts/changelog-check.sh and scripts/release-notes.sh check this.
 -->
 
